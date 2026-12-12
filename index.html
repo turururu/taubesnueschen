@@ -83,8 +83,8 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v12</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 89</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v13</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 95</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -119,18 +119,20 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
 if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
 if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
 if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
+if(BEST.literatur==null)BEST.literatur=0; // alter Spielstand ohne Literatur
+if(BEST.kunst==null)BEST.kunst=0; // alter Spielstand ohne Kunst
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 89'}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 95'}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -304,6 +306,62 @@ const GEOMETRIE=[
 ];
 function buildGeometrieRound(){
   return [...GEOMETRIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Deutsche Literatur ---------- */
+const LITERATUR=[
+{q:'Wer hat „Aschenputtel" und „Hänsel und Gretel" gesammelt und aufgeschrieben?',options:['Die Brüder Grimm','Hans Christian Andersen','Wilhelm Busch','Otfried Preußler'],a:0,hint:'Die Brüder Grimm – Jacob und Wilhelm.'},
+{q:'Wie viele Zwerge wohnen im Häuschen von Schneewittchen?',options:['7','5','9','3'],a:0,hint:'Sieben – bekannt aus dem Märchen und dem Film.'},
+{q:'Was warfen Hänsel und Gretel in der zweiten Nacht auf den Weg, um ihn wiederzufinden?',options:['Semmelbrösel','Kieselsteine','Reis','Blüten'],a:0,hint:'Semmelbrösel – die Kieselsteine der ersten Nacht hatten die Vögel weggepickt.'},
+{q:'Wie viele Tiere spielen in der Bremer Stadtmusikanten mit?',options:['4','3','5','6'],a:0,hint:'Esel, Hund, Katze und Hahn.'},
+{q:'Was musste die Müllerstochter in „Rumpelstilzchen" spinnen?',options:['Stroh zu Gold','Lein zu Faden','Wolle zu Garn','Holz zu Gold'],a:0,hint:'Stroh zu Gold – das war die unmögliche Aufgabe.'},
+{q:'Was brachte Rotkäppchen der Großmutter mit?',options:['Kuchen und Wein','Süßigkeiten','Blumen','Brot'],a:0,hint:'Im Originalmärchen sind es wirklich Kuchen und Wein.'},
+{q:'Wer hat „Max und Moritz" geschrieben?',options:['Wilhelm Busch','Brüder Grimm','Erich Kästner','Otfried Preußler'],a:0,hint:'Wilhelm Busch – Max und Moritz spielen 7 Streiche.'},
+{q:'Wie heißt der Junge mit den langen, ungekämmten Haaren?',options:['Struwwelpeter','Max','Moritz','Conrad'],a:0,hint:'Struwwelpeter – das Buch von Heinrich Hoffmann ist nach ihm benannt.'},
+{q:'Was verliert Emil im Zug in „Emil und die Detektive"?',options:['Sein Geld','Seinen Hut','Sein Ticket','Seinen Koffer'],a:0,hint:'Sein Geld – 50 Mark, die er der Großmutter bringen sollte.'},
+{q:'In welcher Stadt sucht Emil die Taschendiebe?',options:['Berlin','Hamburg','München','Köln'],a:0,hint:'Berlin – mit Hilfe seiner Klasse und der Detektive.'},
+{q:'Wer hat „Das kleine Krokodil" geschrieben?',options:['Otfried Preußler','Wilhelm Busch','Erich Kästner','Paul Maar'],a:0,hint:'Otfried Preußler – er schrieb auch „Räuber Hotzenplotz".'},
+{q:'Was stiehlt Räuber Hotzenplotz von Kasperl?',options:['Die Kaffeemühle','Ein Fahrrad','Eine Teekanne','Ein Radio'],a:0,hint:'Die Kaffeemühle – Kasperl und Seppel wollen sie zurück.'},
+{q:'Auf welcher Insel lebt Jim Knopf?',options:['Linden','Kehrum','Melmutt','Kirkandor'],a:0,hint:'Linden – dort wohnen Jim Knopf und Lukas der Lokomotivführer.'},
+{q:'Wie heißt das Kind in „Die unendliche Geschichte", das das Buch liest?',options:['Bastian','Atreyu','Luck','Rocky'],a:0,hint:'Bastian Balthasar Bux – Atreyu ist eine Figur im Buch.'},
+{q:'Was sammelt Momo, was die Menschen verschwenden?',options:['Zeit','Steine','Blumen','Münzen'],a:0,hint:'Zeit – die grauen Männer stehlen sie, und Momo will sie zurückbringen.'},
+{q:'Was macht Das Sams, wenn jemand etwas wünscht?',options:['Erfüllt den Wunsch – aber durcheinander','Fliegt davon','Wird böse','Schläft ein'],a:0,hint:'Das Sams ist ein kleines blaues Wesen aus dem Buch von Paul Maar.'},
+{q:'Wie viele Jahre schlief das ganze Schloss von Dornröschen ein?',options:['100','50','1000','10'],a:0,hint:'100 Jahre – bis ein Prinz kam.'},
+{q:'Woran steckte sich Dornröschen den Finger?',options:['An eine Spindel','An eine Rose','An eine Nadel','An ein Messer'],a:0,hint:'An eine Spindel – deshalb schlief das ganze Schloss ein.'},
+{q:'Wer hat „Emil und die Detektive" geschrieben?',options:['Erich Kästner','Otfried Preußler','Wilhelm Busch','Cornelia Funke'],a:0,hint:'Erich Kästner – Emil erlebt viele Abenteuer in Berlin.'},
+{q:'Was kann Meggies Vater in „Tintenherz" von Cornelia Funke?',options:['Menschen in Bücher lesen','Fliegen','Unsichtbar werden','Die Zukunft sehen'],a:0,hint:'Er kann Menschen in Bücher lesen – und das Buch hat ein dunkles Geheimnis.'},
+{q:'Wer hat „Faust" geschrieben – eines der berühmtesten deutschen Werke?',options:['Johann Wolfgang von Goethe','Friedrich Schiller','Gotthold Lessing','Thomas Mann'],a:0,hint:'Goethe – Faust ist sein Meisterwerk.'}
+];
+function buildLiteraturRound(){
+  return [...LITERATUR].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Kunst & Kultur ---------- */
+const KUNST=[
+{q:'Wie nennt man jemand, der Figuren aus Stein oder Holz meißelt?',options:['Bildhauer','Maler','Musiker','Schriftsteller'],a:0,hint:'Bildhauer formen Stein, Holz oder Metall.'},
+{q:'Was ist ein Porträt?',options:['Ein Bild von einem Menschen','Eine Landschaft','Ein Tier','Ein Gebäude'],a:0,hint:'Ein Porträt zeigt das Gesicht einer Person.'},
+{q:'Wie nennt man ein Bild, das die Natur zeigt?',options:['Landschaft','Porträt','Stilleben','Karikatur'],a:0,hint:'Landschaft = Land – wie Wiesen, Berge und Wälder.'},
+{q:'Wie nennt man ein Bild von sich selbst?',options:['Selbstbildnis','Landschaft','Mosaik','Collage'],a:0,hint:'Ein Selbstbildnis – der Künstler malt sich selbst.'},
+{q:'Welche Farbe entsteht, wenn man Blau und Gelb mischt?',options:['Grün','Lila','Orange','Braun'],a:0,hint:'Blau + Gelb = Grün – bekannt aus der Farbkasten.'},
+{q:'Was ist ein Mosaik?',options:['Ein Bild aus vielen kleinen bunten Steinchen','Eine Skulptur','Ein Lied','Ein Tanz'],a:0,hint:'Mosaiken waren schon bei den Römern beliebt – kleine Steinchen ergeben ein Bild.'},
+{q:'Was ist eine Collage?',options:['Ein Bild, das man aus Buntem zusammenklebt','Ein Bild, das man mit Wörtern malt','Eine Skulptur','Ein Foto'],a:0,hint:'Collage – man klebt Papier, Tickets oder Stoff auf Pappe.'},
+{q:'Was ist Architektur?',options:['Die Kunst des Bauens','Die Kunst des Singens','Die Kunst des Kochens','Die Kunst des Rennens'],a:0,hint:'Architektur ist die Baukunst – wie der Kölner Dom.'},
+{q:'Was ist ein Orchester?',options:['Eine große Gruppe von Musikern','Eine Gruppe von Malern','Eine Tanzgruppe','Ein Filmteam'],a:0,hint:'Ein Orchester – viele Musiker spielen zusammen.'},
+{q:'Welches Instrument hat Saiten und wird mit einem Bogen gespielt?',options:['Geige','Flöte','Trommel','Trompete'],a:0,hint:'Die Geige – sie hat 4 Saiten.'},
+{q:'Wer hat das berühmte Bild „Mona Lisa" gemalt?',options:['Leonardo da Vinci','Vincent van Gogh','Pablo Picasso','Claude Monet'],a:0,hint:'Leonardo da Vinci – es hängt im Louvre in Paris.'},
+{q:'Wer malte „Die Sternennacht" mit den wirbelnden Sternen?',options:['Vincent van Gogh','Pablo Picasso','Claude Monet','Salvador Dalí'],a:0,hint:'Van Gogh malte sie 1889 – heute hängt sie in New York.'},
+{q:'In welcher Stadt liegt der Louvre – das Museum mit der Mona Lisa?',options:['Paris','London','Rom','Wien'],a:0,hint:'Paris – der Louvre ist eines der größten Museen der Welt.'},
+{q:'Welches Tor ist ein Wahrzeichen von Berlin?',options:['Das Brandenburger Tor','Das Rathaus','Der Fernsehturm','Der Hauptbahnhof'],a:0,hint:'Das Brandenburger Tor – das berühmteste Tor der Stadt.'},
+{q:'Welcher berühmte Dom steht in Köln?',options:['Der Kölner Dom','Die Frauenkirche','Der Petersdom','Die Gendarmenmarktkirche'],a:0,hint:'Der Kölner Dom – sein Bau dauerte über 600 Jahre.'},
+{q:'Welches Märchenschloss von König Ludwig II. liegt in Bayern?',options:['Schloss Neuschwanstein','Schloss Hohenzollern','Die Wartburg','Schloss Aichelberg'],a:0,hint:'Neuschwanstein – es diente als Vorbild für das Disney-Schloss.'},
+{q:'Wie heißen die Farben der deutschen Flagge (von oben nach unten)?',options:['Schwarz-Rot-Gold','Schwarz-Weiß-Rot','Rot-Gold-Schwarz','Gold-Schwarz-Rot'],a:0,hint:'Schwarz-Rot-Gold – wie auf der Flagge von Deutschland.'},
+{q:'Welches Tier ist das Wappentier von Deutschland?',options:['Adler','Löwe','Bär','Drache'],a:0,hint:'Der Bundesadler – das Wappentier von Deutschland.'},
+{q:'Welcher berühmte Komponist war aus Bonn und wurde später taub?',options:['Ludwig van Beethoven','Johann Sebastian Bach','Wolfgang Amadeus Mozart','Johannes Brahms'],a:0,hint:'Beethoven – er komponierte die „Ode an die Freude", obwohl er taub war.'},
+{q:'Was ist das Oktoberfest?',options:['Ein großes Fest in München','Ein Museum','Ein Schloss','Ein Gemälde'],a:0,hint:'Das Oktoberfest – das größte Volksfest der Welt, jedes Jahr im Herbst in München.'},
+{q:'Was ist der Karneval?',options:['Ein Fest mit Kostümen und Umzügen','Ein Museum','Ein Sport','Ein Brot'],a:0,hint:'Karneval wird vor allem am Rhein gefeiert – mit Kostümen und Umzügen.'}
+];
+function buildKunstRound(){
+  return [...KUNST].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
 /* ---------- Mathe-Entdeckungen & Geometrie (aus dem PDF) ---------- */
@@ -798,12 +856,12 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>Taubesnüschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Englisch, Portugiesisch &amp; Französisch – und Geschichten lesen mit dem Leseschlitten.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
     '<h2>So funktioniert\'s</h2>'+
-    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Englisch, Portugiesisch, Französisch, Lesen oder den Adventskalender 🎄<br>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Lesen oder den Adventskalender 🎄<br>'+
     '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
     '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
   '</div>'+
@@ -834,6 +892,11 @@ function renderMenu(){
     '<div><h2>Deutsch</h2><p>Wörter, Regeln, Wortspiele</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.deutsch)+'</div>'+
   '</div>'+
+  '<div class="card menu-card" id="m-literatur">'+
+    '<div class="menu-emoji">📚</div>'+
+    '<div><h2>Deutsche Literatur</h2><p>Von den Brüdern Grimm bis Michael Ende</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.literatur)+'</div>'+
+  '</div>'+
   '<div class="card menu-card" id="m-englisch">'+
     '<div class="menu-emoji">🇬🇧</div>'+
     '<div><h2>Englisch</h2><p>Vokabeln, Zahlen, kleine Grammatik</p></div>'+
@@ -849,6 +912,11 @@ function renderMenu(){
     '<div><h2>Französisch</h2><p>Bonjour! Vokabeln, Zahlen &amp; Grüße</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.francais)+'</div>'+
   '</div>'+
+  '<div class="card menu-card" id="m-kunst">'+
+    '<div class="menu-emoji">🎨</div>'+
+    '<div><h2>Kunst &amp; Kultur</h2><p>Maler, Musik, Schlösser &amp; Traditionen</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.kunst)+'</div>'+
+  '</div>'+
   '<div class="card menu-card" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
     '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
@@ -863,9 +931,11 @@ function renderMenu(){
   $id('m-entdecken').onclick=()=>{S={screen:'entdecken'};render()};
   $id('m-geometrie').onclick=()=>startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
   $id('m-deutsch').onclick=()=>startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
+  $id('m-literatur').onclick=()=>startQuiz('Deutsche Literatur',buildLiteraturRound(),'literatur',null);
   $id('m-englisch').onclick=()=>startQuiz('Englisch',buildEnglischRound(),'englisch',null);
   $id('m-portugues').onclick=()=>startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
   $id('m-francais').onclick=()=>startQuiz('Französisch',buildFrancaisRound(),'francais',null);
+  $id('m-kunst').onclick=()=>startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
   $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
   $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
 }
@@ -949,6 +1019,8 @@ function finishQuiz(){
     else if(S.label==='Portugiesisch')startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
     else if(S.label==='Französisch')startQuiz('Französisch',buildFrancaisRound(),'francais',null);
     else if(S.label==='Geometrie')startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
+    else if(S.label==='Deutsche Literatur')startQuiz('Deutsche Literatur',buildLiteraturRound(),'literatur',null);
+    else if(S.label==='Kunst & Kultur')startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
     else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
   };
   $id('menu').onclick=()=>{S={screen:'menu'};render()};
