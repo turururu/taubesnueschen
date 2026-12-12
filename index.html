@@ -89,8 +89,8 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 TaubesNüsschen · v15</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 101</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 TaubesNüsschen · v16</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 122</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -125,7 +125,7 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,biologie:0,chemie:0,geographie:0,gesundheit:0,informatik:0,geschichte:0,philosophie:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
 if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
 if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
@@ -133,14 +133,21 @@ if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
 if(BEST.literatur==null)BEST.literatur=0; // alter Spielstand ohne Literatur
 if(BEST.kunst==null)BEST.kunst=0; // alter Spielstand ohne Kunst
 if(BEST.physik==null)BEST.physik=0; // alter Spielstand ohne Physik
+if(BEST.biologie==null)BEST.biologie=0; // alter Spielstand ohne Biologie
+if(BEST.chemie==null)BEST.chemie=0; // alter Spielstand ohne Chemie
+if(BEST.geographie==null)BEST.geographie=0; // alter Spielstand ohne Geographie
+if(BEST.gesundheit==null)BEST.gesundheit=0; // alter Spielstand ohne Körper & Gesundheit
+if(BEST.informatik==null)BEST.informatik=0; // alter Spielstand ohne Informatik
+if(BEST.geschichte==null)BEST.geschichte=0; // alter Spielstand ohne Geschichte
+if(BEST.philosophie==null)BEST.philosophie=0; // alter Spielstand ohne Philosophie
 if(BEST.simon==null)BEST.simon=0; // alter Spielstand ohne Sternchen-Simon
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.physik+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 101'}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.physik+BEST.biologie+BEST.chemie+BEST.geographie+BEST.gesundheit+BEST.informatik+BEST.geschichte+BEST.philosophie+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 122'}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -400,6 +407,200 @@ function buildPhysikRound(){
   return [...PHYSIK].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
+/* ---------- Biologie ---------- */
+const BIOLOGIE=[
+{q:'Wie viele Beine hat ein Insekt?',options:['Acht','Sechs','Vier','Zehn'],a:1,hint:'Ameisen, Käfer und Schmetterlinge haben immer sechs Beine.'},
+{q:'Welches ist das schnellste Landtier der Welt?',options:['Der Gepard','Der Löwe','Das Pferd','Der Hund'],a:0,hint:'Der Gepard läuft sprintartig über 100 km/h – aber nur kurze Zeit.'},
+{q:'Welches ist das größte Tier der Erde?',options:['Der Blauwal','Der Elefant','Das Nashorn','Der Flusspferd'],a:0,hint:'Der Blauwal kann so viel wiegen wie viele Autos zusammen.'},
+{q:'Was produzieren Bienen aus dem Nektar der Blumen?',options:['Honig','Butter','Marmelade','Salz'],a:0,hint:'Im Bienenstock wird aus Nektar köstlicher Honig.'},
+{q:'Was brauchen Pflanzen zum Wachsen?',options:['Sonne, Wasser und Luft','Schokolade und Musik','Steine und Salz','Nur Regenbögen'],a:0,hint:'Mit Sonnenlicht, Wasser und Luft bauen die Pflanzen ihre Nahrung her.'},
+{q:'Wie nennt man es, wenn Pflanzen aus Licht, Wasser und Luft Nahrung bauen?',options:['Verdunstung','Photosynthese','Erosion','Migration'],a:1,hint:'Bei der Photosynthese nutzen die Blätter das Sonnenlicht als Energiequelle.'},
+{q:'Wie atmen Fische unter Wasser?',options:['Mit Nase und Mund','Mit Kiemen','Über den Schwanz','Über die Schuppen'],a:1,hint:'Die Kiemen holen den Sauerstoff direkt aus dem Wasser.'},
+{q:'Welches dieser Tiere ist ein Säugetier?',options:['Der Delfin','Der Hai','Das Krokodil','Der Adler'],a:0,hint:'Delfine atmen Luft und trinken Muttermilch – wie alle Säugetiere.'},
+{q:'Was fressen Raubtiere überwiegend?',options:['Fleisch','Blätter','Nüsse','Wurzeln'],a:0,hint:'Löwen, Wölfe und Adler ernähren sich hauptsächlich von Fleisch.'},
+{q:'Was bedeutet Migration bei Vögeln?',options:['Sie ziehen im Winter in wärmere Länder weg','Sie schlafen den ganzen Winter','Sie wechseln ihre Federn','Sie bauen neue Nester'],a:0,hint:'Viele Vögel fliegen im Herbst in wärmere Länder und kommen im Frühling zurück.'},
+{q:'Was machen Bären und Igel im Winter?',options:['Sie haben Winterruhe und schlafen wenig','Sie ziehen in wärmere Länder weg','Sie jagen die ganze Zeit','Sie singen den ganzen Tag'],a:0,hint:'Im Winter sparen viele Tiere Energie und liegen in der Ruhe.'},
+{q:'Wie heißt der Teil des Baums, der unter der Erde wächst?',options:['Die Blätter','Die Wurzeln','Die Äste','Die Blüten'],a:1,hint:'Die Wurzeln saugen Wasser und halten den Baum fest im Boden.'},
+{q:'In was verwandelt sich eine Raupe nach der Puppenphase?',options:['In einen Schmetterling','In einen Fisch','In einen Vogel','In eine Eidechse'],a:0,hint:'Erst die Raupe, dann die Puppe – zum Schluss der Schmetterling.'},
+{q:'Welches Tier gilt als besonders klug und kann fast alles öffnen?',options:['Die Krake','Der Seestern','Die Qualle','Die Koralle'],a:0,hint:'Kraken haben viele Nervenzellen und öffnen fast jeden Deckel.'},
+{q:'Wie viele Beine hat eine Spinne?',options:['Sechs','Acht','Zehn','Vier'],a:1,hint:'Spinnen sind keine Insekten – sie haben acht Beine.'},
+{q:'Womit bauen Biber ihre Dämme?',options:['Mit Ästen, Schlamm und Steinen','Mit Eis und Schnee','Mit Wolken','Nur mit Sand'],a:0,hint:'Biber sind fleißige Baumeister – mit Ästen und Schlamm bauen sie Dämme.'},
+{q:'Was passiert mit den Blättern im Herbst?',options:['Sie färben sich bunt und fallen ab','Sie bleiben das ganze Jahr grün','Sie wachsen im Herbst am schnellsten','Sie verwandeln sich in Steine'],a:0,hint:'Im Herbst gibt es weniger Sonnenlicht – die Blätter werden gelb und rot und fallen ab.'},
+{q:'Was ist ein Lebensraum?',options:['Der Ort, an dem ein Tier oder eine Pflanze lebt','Ein Foto von einem Wald','Ein Buch über Tiere','Ein Werkzeug zum Gärtnern'],a:0,hint:'Lebensraum bedeutet zu Hause in der Natur – zum Beispiel Wald, Wiese oder Meer.'},
+{q:'Welches Gas geben uns Bäume zum Atmen?',options:['Kohlendioxid','Sauerstoff','Helium','Rauch'],a:1,hint:'Bei Tageslicht geben Pflanzen Sauerstoff ab – den brauchen wir zum Atmen.'},
+{q:'Was fressen Kühe?',options:['Fleisch','Gras und Heu','Fische','Sonnenlicht'],a:1,hint:'Kühe sind Wiederkäuer – sie kauen ihr Gras noch einmal.'},
+{q:'Wie heißt das Junge des Froschs?',options:['Das Küken','Die Kaulquappe','Der Welpe','Die Raupe'],a:1,hint:'Aus der Kaulquappe wird nach und nach ein Frosch.'}
+];
+function buildBiologieRound(){
+  return [...BIOLOGIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Chemie ---------- */
+const CHEMIE=[
+{q:'Aus welchen zwei Stoffen besteht Wasser?',options:['Wasserstoff und Sauerstoff','Salz und Zucker','Eisen und Gold','Stickstoff und Helium'],a:0,hint:'Wasser besteht aus H2O – zwei Wasserstoffatome und ein Sauerstoffatom.'},
+{q:'Was passiert, wenn man Salz in Wasser rührt?',options:['Es löst sich auf','Es gefriert','Es wird zu Zucker','Es brennt'],a:0,hint:'Salz löst sich in Wasser – daraus stellt man Salzwasser her.'},
+{q:'Aus welchem Stoff wird meist Glas hergestellt?',options:['Aus Butter','Aus Sand','Aus Wolle','Aus Holz'],a:1,hint:'Feiner Sand wird im Ofen sehr heiß und schmilzt zu Glas.'},
+{q:'Ohne welches Gas geht ein Feuer nicht?',options:['Sauerstoff aus der Luft','Salz','Sand','Milch'],a:0,hint:'Feuer braucht Brennstoff, Hitze und Luft – ohne Sauerstoff geht es aus.'},
+{q:'Wodurch entsteht Rost auf Eisen?',options:['Durch Wasser und Sauerstoff','Durch Zucker und Salz','Durch Sand','Durch Licht und Musik'],a:0,hint:'Eisen reagiert mit Wasser und Sauerstoff – daraus entsteht roter Rost.'},
+{q:'Welche Frucht ist bekanntlich sauer?',options:['Die Banane','Die Zitrone','Die Melone','Die Kirsche'],a:1,hint:'Zitronen enthalten Zitronensäure – darum zieht man dabei das Gesicht zusammen.'},
+{q:'Warum geht Hefeteig im Ofen auf?',options:['Weil die Hefe Gase erzeugt','Weil der Teig kalt wird','Weil man ihn schüttelt','Weil er Salz enthält'],a:0,hint:'Die Hefe erzeugt Kohlensäure-Bläschen – darum geht der Teig auf.'},
+{q:'Warum prickelt Limonade auf der Zunge?',options:['Weil Kohlensäuregas entweicht','Weil das Glas kalt ist','Weil man zu schnell trinkt','Weil Zucker herausfällt'],a:0,hint:'In der Limonade ist Kohlensäure gelöst – beim Öffnen entweicht sie als Prickeln.'},
+{q:'Wie entsteht Salz aus Salzwasser?',options:['Das Wasser verdunstet, das Salz bleibt zurück','Das Salz schwimmt immer an der Oberfläche','Es gefriert zu Eiswürfeln','Es wird durch Rühren größer'],a:0,hint:'An der Sonne verdunstet das Wasser – zurück bleibt das Salz.'},
+{q:'Woraus bestehen alle Stoffe?',options:['Aus Autos','Aus Atomen','Aus Wolken','Aus Steinen'],a:1,hint:'Alle Stoffe bestehen aus winzigen Teilchen – den Atomen.'},
+{q:'Gold, Eisen und Kupfer sind …',options:['Chemische Elemente','Gartengeräte','Nur Legierungen','Nur Farbstoffe'],a:0,hint:'Elemente wie Gold, Eisen und Kupfer sind reine Stoffe.'},
+{q:'Was entsteht, wenn man Backpulver und Zitrone mischt?',options:['Es blubert – es entsteht Gas','Es gefriert','Es wird steinhart','Es passiert gar nichts'],a:0,hint:'Backpulver und Säure reagieren – es entstehen Gasbläschen.'},
+{q:'Warum schwimmt ein Eiswürfel auf Wasser?',options:['Weil das Wasser zu kalt ist','Weil Eis weniger dicht ist als Wasser','Weil das Eis zu groß ist','Weil es Salz enthält'],a:1,hint:'Eis ist weniger dicht als flüssiges Wasser – darum treibt es auf.'},
+{q:'Welcher Stoff ist wasserdicht?',options:['Kunststoff','Papier','Schwamm','Holz'],a:0,hint:'Kunststoff lässt kein Wasser durch – darum sind Regenschirme daraus.'},
+{q:'Welcher Stoff saugt Wasser auf?',options:['Das Glas','Der Schwamm','Der Stein','Blech'],a:1,hint:'Ein Schwamm hat winzige Löcher und nimmt viel Wasser auf.'},
+{q:'Aus was wird Mehl hergestellt?',options:['Aus Getreide','Aus Plastik','Aus Glas','Aus Sand'],a:0,hint:'Mehl wird aus Getreide wie Weizen oder Roggen hergestellt.'},
+{q:'Woraus wird Papier hergestellt?',options:['Aus Holz','Aus Plastik','Aus Stein','Aus Glas'],a:0,hint:'Papier wird aus Holz hergestellt – die Holzfasern werden zu feinen Schichten gepresst.'},
+{q:'Was passiert, wenn man Öl und Wasser mischt?',options:['Das Öl schwimmt oben auf dem Wasser','Sie vermischen sich sofort','Das Öl sinkt auf den Grund','Es gefriert sofort'],a:0,hint:'Öl und Wasser mischen sich nicht – Öl ist leichter und schwimmt oben.'},
+{q:'Was ist Sand?',options:['Flüssiges Glas','Zerkleinertes Gestein','Gefrorenes Wasser','Ein Kunststoff'],a:1,hint:'Sand besteht aus winzigen Gesteinsbröckeln – daraus werden Glas und Beton.'},
+{q:'Was passiert, wenn man Spaghetti in heißem Wasser kocht?',options:['Sie werden weich','Sie schmelzen zu Suppe','Sie gefrieren','Sie verwandeln sich in Stein'],a:0,hint:'Beim Kochen nimmt die Nudel Wasser auf und wird weich.'},
+{q:'Welches Beispiel ist ein Brennstoff?',options:['Holz','Stein','Wasser','Sand'],a:0,hint:'Holz, Kohle und Gas sind Brennstoffe – man kann ihnen Energie entziehen.'}
+];
+function buildChemieRound(){
+  return [...CHEMIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Geographie ---------- */
+const GEOGRAPHIE=[
+{q:'Wie heißt der größte Ozean der Erde?',options:['Der Pazifik','Der Atlantik','Der Indik','Die Arktis'],a:0,hint:'Der Pazifik ist der größte Ozean – er deckt fast ein Drittel der Erdoberfläche ab.'},
+{q:'Wie viele Kontinente gibt es auf der Erde?',options:['Fünf','Sieben','Vier','Zehn'],a:1,hint:'Europa, Asien, Afrika, Nordamerika, Südamerika, Australien und die Antarktis.'},
+{q:'Welcher ist der größte Kontinent?',options:['Asien','Europa','Australien','Südamerika'],a:0,hint:'Asien ist der größte Kontinent – dort leben die meisten Menschen der Erde.'},
+{q:'Welcher Fluss fließt durch Ägypten?',options:['Der Rhein','Der Nil','Die Elbe','Die Seine'],a:1,hint:'Der Nil ist einer der längsten Flüsse der Welt – er fließt durch Ägypten ins Mittelmeer.'},
+{q:'Wie heißt die Hauptstadt von Deutschland?',options:['Berlin','München','Hamburg','Köln'],a:0,hint:'Berlin ist die Hauptstadt und größte Stadt von Deutschland.'},
+{q:'Wie heißt die Hauptstadt von Frankreich?',options:['Paris','London','Rom','Madrid'],a:0,hint:'Paris liegt an der Seine und wird auch die Stadt der Lichter genannt.'},
+{q:'Wie heißt der höchste Berg der Welt?',options:['Der Mount Everest','Die Zugspitze','Der Mont Blanc','Der Kilimandscharo'],a:0,hint:'Der Mount Everest ist etwa 8849 Meter hoch – die Zugspitze ist der höchste Berg in Deutschland.'},
+{q:'Wie heißt die größte heiße Wüste der Welt?',options:['Die Sahara','Die Gobi','Die Kalahari','Die Atacama'],a:0,hint:'Die Sahara ist die größte heiße Wüste – sie bedeckt große Teile von Nordafrika.'},
+{q:'Welcher dieser Flüsse fließt durch Deutschland?',options:['Die Seine','Die Themse','Die Donau','Der Nil'],a:2,hint:'Die Donau fließt durch Deutschland und mündet ins Schwarze Meer.'},
+{q:'Wie viele Bundesländer hat Deutschland?',options:['Zwölf','Zehn','Zwanzig','Sechzehn'],a:3,hint:'Deutschland hat sechzehn Bundesländer – zum Beispiel Bayern, Sachsen und Schleswig-Holstein.'},
+{q:'Auf welchem Kontinent liegt Ägypten?',options:['Afrika','Asien','Europa','Australien'],a:0,hint:'Ägypten liegt in Nordafrika – durch es fließt der Nil.'},
+{q:'Welcher Vogel lebt in der kalten Antarktis und kann nicht fliegen?',options:['Der Pinguin','Der Adler','Die Eule','Der Papagei'],a:0,hint:'Pinguine leben fast ausschließlich auf der Südhalbkugel und sind gute Schwimmer.'},
+{q:'Welches Meer liegt zwischen Europa und Afrika?',options:['Das Mittelmeer','Die Nordsee','Die Ostsee','Das Schwarze Meer'],a:0,hint:'Das Mittelmeer liegt zwischen Europa, Afrika und Asien.'},
+{q:'In welcher Stadt steht der Big Ben?',options:['London','Paris','New York','Berlin'],a:0,hint:'Der Big Ben steht in London, im Turm des Parlamentsgebäudes.'},
+{q:'Welche ist die größte Insel der Welt?',options:['Grönland','Sizilien','Kuba','Madagaskar'],a:0,hint:'Grönland ist die größte Insel der Welt – sie gehört zu Dänemark.'},
+{q:'In welchem Land wurde Pizza erfunden?',options:['Italien','Frankreich','Spanien','Griechenland'],a:0,hint:'Die Pizza wurde in Neapel in Italien erfunden.'},
+{q:'Wie nennt man die Grenzlinie zwischen zwei Ländern?',options:['Die Grenze','Die Brücke','Die Straße','Die Karte'],a:0,hint:'Grenzen verlaufen zwischen Ländern – zum Beispiel zwischen Deutschland und Österreich.'},
+{q:'Was bedeckt mehr von der Erdoberfläche: Wasser oder Land?',options:['Mehr Wasser als Land','Mehr Land als Wasser','Genau halb und halb','Nur an den Polen'],a:0,hint:'Mehr als drei Viertel der Erdoberfläche besteht aus Wasser – darum sieht die Erde aus dem Weltall blau aus.'},
+{q:'Auf welchem Kontinent liegt der Amazonas?',options:['Südamerika','Nordamerika','Afrika','Asien'],a:0,hint:'Der Amazonas liegt in Südamerika – er führt am meisten Wasser aller Flüsse.'},
+{q:'Wie heißt die Hauptstadt von Österreich?',options:['Salzburg','Wien','Zürich','München'],a:1,hint:'Wien liegt an der Donau und ist die Hauptstadt von Österreich.'},
+{q:'In welcher amerikanischen Stadt steht die Freiheitsstatue?',options:['New York','Washington','Los Angeles','Chicago'],a:0,hint:'Die Freiheitsstatue steht in New York – sie war ein Geschenk Frankreichs.'}
+];
+function buildGeographieRound(){
+  return [...GEOGRAPHIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Körper & Gesundheit ---------- */
+const GESUNDHEIT=[
+{q:'Wie viele Sinne unterscheidet man klassisch?',options:['Vier','Fünf','Drei','Sieben'],a:1,hint:'Sehen, Hören, Riechen, Schmecken und Tasten.'},
+{q:'Mit welchem Körperteil riechen wir?',options:['Die Nase','Das Ohr','Die Zunge','Das Auge'],a:0,hint:'Die Nase erkennt tausende verschiedene Gerüche.'},
+{q:'Mit welchem Körperteil schmecken wir?',options:['Die Zunge','Die Nase','Die Finger','Die Haut'],a:0,hint:'Die Zunge schmeckt süß, sauer, salzig, bitter und umami.'},
+{q:'Was pumpt das Blut durch den Körper?',options:['Das Herz','Die Leber','Die Lunge','Der Magen'],a:0,hint:'Das Herz pumpt ununterbrochen – etwa 70-mal pro Minute.'},
+{q:'Mit welchen Organen atmen wir?',options:['Die Lunge','Der Magen','Die Muskeln','Die Knochen'],a:0,hint:'Die Lunge nimmt Sauerstoff aus der Luft auf und gibt Kohlendioxid ab.'},
+{q:'Was schützt dein Gehirn?',options:['Der Schädel','Die Rippen','Die Wirbelsäule','Der Bart'],a:0,hint:'Der Schädel ist eine harte Knochenbox und schützt das Gehirn.'},
+{q:'Was hält unseren Körper zusammen und schützt die Organe?',options:['Die Knochen','Die Haare','Die Nägel','Die Haut'],a:0,hint:'Die Knochen bilden das Skelett – Erwachsene haben etwa 206 Knochen.'},
+{q:'Was zerkleinert dein Essen im Mund?',options:['Die Zähne','Die Zunge','Die Nase','Die Ohren'],a:0,hint:'Die Zähne zerkleinern, die Zunge vermischt – dann wird das Essen hinuntergeschluckt.'},
+{q:'Wie viele Milchzähne haben Kinder meist?',options:['Etwa zwanzig','Etwa vierzig','Etwa zehn','Etwa hundert'],a:0,hint:'Kinder haben etwa zwanzig Milchzähne, später kommen die bleibenden Zähne.'},
+{q:'Was solltest du vor dem Essen tun?',options:['Die Hände waschen','Hausaufgaben machen','Das Licht ausmachen','Ein Lied singen'],a:0,hint:'Saubere Hände tragen keine Keime in den Mund.'},
+{q:'Wie oft solltest du die Zähne putzen?',options:['Nur am Wochenende','Morgens und abends','Nur, wenn sie wehtun','Gar nicht'],a:1,hint:'Zweimal am Tag hält die Zähne gesund und verhindert Karies.'},
+{q:'Was solltest du täglich essen, damit der Körper gesund bleibt?',options:['Gemüse und Obst','Nur Süßigkeiten','Nur Pommes','Nur Limonade'],a:0,hint:'Gemüse und Obst liefern Vitamine, die der Körper braucht.'},
+{q:'Was macht der Körper im Schlaf?',options:['Er regeneriert und wächst','Er wird sofort schwerer','Er blinkt wie eine Lampe','Er kühlt ab'],a:0,hint:'Im Schlaf repariert sich der Körper und das Gehirn sortiert die Erlebnisse des Tages.'},
+{q:'Was ist vor dem Sport wichtig?',options:['Ein Aufwärmen','Eine Limonade','Schlafen gehen','Ein Bad'],a:0,hint:'Aufwärmen vorbereitet die Muskeln und verhindert Verletzungen.'},
+{q:'Was solltest du tun, wenn sich jemand verletzt?',options:['Eine erwachsene Person rufen und vorsichtig helfen','Fester drücken','Weg schauen','Lachen'],a:0,hint:'Bei Verletzungen: ruhig bleiben, einer erwachsenen Person Bescheid sagen und die Wunde sauber halten.'},
+{q:'Wo werden Nährstoffe aus dem Essen im Blut aufgenommen?',options:['Im Darm','In den Lungen','In den Muskeln','In den Haaren'],a:0,hint:'Der Dünndarm nimmt die Nährstoffe in das Blut auf.'},
+{q:'Was bekämpft Keime im Körper?',options:['Das Immunsystem','Der Magen','Die Muskeln','Die Knochen'],a:0,hint:'Das Immunsystem bekämpft Bakterien und Viren.'},
+{q:'Was braucht das Auge zum Sehen?',options:['Licht','Lärm','Geruch','Geschmack'],a:0,hint:'Ohne Licht können die Augen nicht sehen – die Pupille entscheidet, wie viel Licht eintritt.'},
+{q:'Wie viele Herzkammern hat das Herz?',options:['Zwei','Vier','Sechs','Acht'],a:1,hint:'Das Herz hat vier Herzkammern – zwei Vorhöfe und zwei Ventrikel.'},
+{q:'Was schützt die Haut am Strand?',options:['Sonnencreme','Eine dicke Jacke','Zucker','Sand'],a:0,hint:'Sonnencreme schützt die Haut vor schädlichen UV-Strahlen.'},
+{q:'Was machen Muskeln?',options:['Sie lassen den Körper bewegen','Sie produzieren Licht','Sie verdauen das Essen','Sie filtern das Blut'],a:0,hint:'Muskeln ziehen sich zusammen und entspannen – darum können wir uns bewegen.'}
+];
+function buildGesundheitRound(){
+  return [...GESUNDHEIT].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+/* ---------- Informatik ---------- */
+const INFORMATIK=[
+{q:'Was ist ein Programm?',options:['Anweisungen für den Computer','Eine Art Nudel','Ein Spielzeug','Ein Kabel'],a:0,hint:'Ein Programm sagt dem Computer, Schritt für Schritt, was er tun soll.'},
+{q:'Wie heißt das Gehirn des Computers?',options:['Der Prozessor','Der Monitor','Die Maus','Die Tastatur'],a:0,hint:'Der Prozessor rechnet und steuert alles im Computer.'},
+{q:'Welches Gerät benutzt man zum Tippen von Text?',options:['Die Tastatur','Der Monitor','Der Drucker','Die Lautsprecher'],a:0,hint:'Mit der Tastatur tippst du Text und Befehle in den Computer.'},
+{q:'Was macht der Monitor?',options:['Er zeigt das Bild an','Er druckt Texte','Er spielt Musik','Er löscht Dateien'],a:0,hint:'Der Monitor zeigt dir Bilder und Texte am Bildschirm.'},
+{q:'Was ist das Internet?',options:['Ein Weltnetz aller Computer','Eine Art Software','Ein Spiel','Eine Computermarke'],a:0,hint:'Das Internet verbindet Computer auf der ganzen Welt, damit sie Informationen austauschen können.'},
+{q:'Wie nennt man ein Programm, mit dem man Websites ansieht?',options:['Der Browser','Der Drucker','Die Maus','Der Prozessor'],a:0,hint:'Firefox und Safari sind Beispiele für Browser.'},
+{q:'Was ist ein Algorithmus?',options:['Eine Art Computervirus','Ein Schritt-für-Schritt-Plan','Eine Sprache für Roboter','Ein Spielkonsole'],a:1,hint:'Ein Algorithmus ist ein Schritt-für-Schritt-Plan, um eine Aufgabe zu lösen.'},
+{q:'Was ist ein Computervirus?',options:['Ein schädliches Programm','Ein hilfreiches Spiel','Eine Art Hardware','Eine Internetverbindung'],a:0,hint:'Ein Computervirus kann Dateien beschädigen und den Computer verlangsamen.'},
+{q:'Was macht ein gutes Passwort aus?',options:['Kurz und einfach','Lang und schwer zu erraten','Gleich wie der Name','Für alle leicht merkbar'],a:1,hint:'Ein gutes Passwort ist lang, nutzt Groß- und Kleinbuchstaben und ist schwer zu erraten.'},
+{q:'Was bedeutet Speichern?',options:['Daten löschen','Daten dauerhaft sichern','Den Computer ausschalten','Daten drucken'],a:1,hint:'Beim Speichern werden Daten gesichert, damit sie nicht verloren gehen.'},
+{q:'Was ist Hardware?',options:['Die körperlichen Bauteile des Computers','Die Programme','Das Internet','Die E-Mails'],a:0,hint:'Hardware sind Monitor, Tastatur, Maus und der Computer selbst – alles, was man anfassen kann.'},
+{q:'Was macht ein Roboter?',options:['Er folgt Programmen und Anweisungen','Er schläft den ganzen Tag','Er malt nur Bilder','Er bellt wie ein Hund'],a:0,hint:'Roboter führen Anweisungen aus, die in ihrem Programm stehen.'},
+{q:'Womit rechnet der Computer im Innersten?',options:['Mit 1 und 0','Nur mit Buchstaben','Mit Farben','Mit Musik'],a:0,hint:'Computer arbeiten mit Binärcode – nur mit 1 und 0.'},
+{q:'Was sorgt WLAN für?',options:['Drahtloses Internet','Mehr Speicherplatz','Ein helleres Display','Lautere Musik'],a:0,hint:'Mit WLAN verbinden sich Geräte ohne Kabel mit dem Internet.'},
+{q:'Was bedeutet Datenschutz?',options:['Persönliche Daten nicht sorglos teilen','Alle Programme löschen','Den Computer ausschalten','Nur Zahlen als Passwort nutzen'],a:0,hint:'Beim Datenschutz geht es darum, persönliche Daten wie Namen und Adressen sorgfältig zu behandeln.'},
+{q:'Was ist ein Emoji?',options:['Ein kleines Bild für Gefühle','Eine Art Computer','Ein Spiel','Ein E-Mail-Programm'],a:0,hint:'Emojis sind kleine Piktogramme für Gefühle und Dinge – ursprünglich stammen sie aus Japan.'},
+{q:'Was macht die Maus?',options:['Sie steuert den Zeiger am Bildschirm','Sie druckt Dokumente','Sie spielt Musik','Sie lädt den Akku'],a:0,hint:'Wenn du die Maus bewegst, bewegt sich der Zeiger am Bildschirm mit.'},
+{q:'Was ist eine Datei?',options:['Eine gespeicherte Dateneinheit','Ein Kabeltyp','Eine Computermarke','Ein Tastaturlayout'],a:0,hint:'In Dateien werden Daten wie Texte, Bilder oder Musik gespeichert.'},
+{q:'Was macht der Power-Button?',options:['Er schaltet den Computer ein oder aus','Er druckt Texte','Er löscht alle Dateien','Er verbindet das WLAN'],a:0,hint:'Mit dem Power-Button schaltest du den Computer ein oder in den Ruhezustand.'},
+{q:'Was ist eine App?',options:['Ein Programm für Smartphones und Tablets','Ein Kabeltyp','Ein Computervirus','Eine Spielkonsole'],a:0,hint:'Apps sind Programme, die du auf dem Smartphone oder Tablet installierst.'},
+{q:'Was ist gesund am PC-Arbeiten?',options:['Regelmäßige Pausen und gute Haltung','Möglichst still sitzen','Im Dunkeln arbeiten','Den Hunger ignorieren'],a:0,hint:'Regelmäßige Pausen und eine gute Haltung schützen Rücken und Augen.'}
+];
+function buildInformatikRound(){
+  return [...INFORMATIK].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Geschichte ---------- */
+const GESCHICHTE=[
+{q:'In welchem Zeitalter lebten Ritter?',options:['Im Mittelalter','In der Steinzeit','In der Zukunft','In der Eiszeit'],a:0,hint:'Ritter mit Burgen und Turnieren lebten im Mittelalter.'},
+{q:'Was waren die Pyramiden in Ägypten?',options:['Kornspeicher','Grabmäler der Pharaonen','Wachtürme','Ställe'],a:1,hint:'Die Pharaonen ließen sich Pyramiden als Grabmäler bauen – die größte ist die Cheops-Pyramide.'},
+{q:'Wofür bauten die Römer Aquädukte?',options:['Um Wasser in die Städte zu bringen','Um Häuser zu heizen','Um Mauern zu bauen','Um Schmuck herzustellen'],a:0,hint:'Die Römer bauten Aquädukte, um sauberes Wasser weit in die Städte zu leiten.'},
+{q:'Wann fiel die Berliner Mauer?',options:['1961','1989','2001','1945'],a:1,hint:'Die Berliner Mauer fiel 1989 – 1990 wurde Deutschland wiedervereinigt.'},
+{q:'Wer überquerte 1492 den Atlantik?',options:['Christoph Kolumbus','Julius Caesar','Otto von Bismarck','Neil Armstrong'],a:0,hint:'Christoph Kolumbus überquerte 1492 den Atlantik und erreichte Amerika.'},
+{q:'Wer erfand die Buchdruckerei mit beweglichen Lettern?',options:['Johannes Gutenberg','Albert Einstein','Marie Curie','William Shakespeare'],a:0,hint:'Johannes Gutenberg druckte um 1440 die ersten Bücher mit beweglichen Metalllettern.'},
+{q:'Wodurch ist die Steinzeit gekennzeichnet?',options:['Durch Steinwerkzeuge','Durch Fernsehen','Durch Flugzeuge','Durch Smartphones'],a:0,hint:'In der Steinzeit stellten Menschen Werkzeuge und Waffen aus Stein her.'},
+{q:'Warum bauten Ritter Burgen?',options:['Zum Schutz und als Wohnsitz','Nur um Korn zu lagern','Als Museen','Als Stall für Autos'],a:0,hint:'Burgen schützten die Ritter und dienten zugleich als ihr Wohnsitz.'},
+{q:'Wo entstanden die Olympischen Spiele?',options:['In Griechenland','In Deutschland','In Ägypten','In Italien'],a:0,hint:'Die Olympischen Spiele entstanden im alten Griechenland – zu Ehren des Gottes Zeus.'},
+{q:'Womit fuhren die Wikinger über die Meere?',options:['Mit hölzernen Segelschiffen','Mit Raumschiffen','Mit Dampfschiffen','Mit Heißluftballons'],a:0,hint:'Die Wikinger fuhren mit schnellen hölzernen Schiffen, den Langschiffen, über die Meere.'},
+{q:'Was sind Hieroglyphen?',options:['Eine altägyptische Schrift','Eine Art Brot','Alte Waffen','Römische Straßen'],a:1,hint:'Hieroglyphen sind die altägyptische Bilderschrift auf Tempelwänden und Papyrus.'},
+{q:'Wann lebten die Dinosaurier?',options:['Vor Millionen Jahren vor den Menschen','Zur gleichen Zeit wie die Menschen','Gestern','In der Zukunft'],a:0,hint:'Dinosaurier lebten vor Millionen von Jahren – lange bevor es die ersten Menschen gab.'},
+{q:'Wofür ist Marie Curie bekannt?',options:['Für ihre Forschung zur Radioaktivität','Für ihre Bilder','Für den Bau von Pyramiden','Für ihre Schiffe'],a:0,hint:'Marie Curie erforschte die Radioaktivität – sie war die erste Frau mit einem Nobelpreis.'},
+{q:'Was war das Trojanische Pferd?',options:['Ein hölzernes Pferd aus der griechischen Sage','Ein echtes Pferd','Eine Art Rüstung','Ein römisches Gott'],a:0,hint:'In der Sage von Troja versteckten sich griechische Krieger in einem großen hölzernen Pferd.'},
+{q:'Wer wurde 1871 erster Reichskanzler des deutschen Reichs?',options:['Otto von Bismarck','Wilhelm I.','Konrad Adenauer','Ludwig Erhard'],a:0,hint:'Otto von Bismarck wurde 1871 erster Reichskanzler des deutschen Reichs.'},
+{q:'Wer ist bekannt für die Verbesserung der Krankenpflege?',options:['Florence Nightingale','Amelia Earhart','Kleopatra','Rosa Parks'],a:0,hint:'Florence Nightingale verbesserte die Pflege verwundeter Soldaten – man nennt sie die Dame mit der Lampe.'},
+{q:'Was übten Ritter bei Turnieren?',options:['Kampfkunst und Reiten','Tanzen','Lesen','Kochen'],a:0,hint:'Bei Turnieren übten Ritter Kampfkunst und Reiten vor Publikum.'},
+{q:'Warum bauten die Römer so viele Straßen?',options:['Um Städte im Reich zu verbinden','Für Turniere','Für Wagenrennen','Um Sümpfe abzupumpen'],a:0,hint:'Römische Straßen verbanden Städte im ganzen Reich – viele davon gibt es heute noch.'},
+{q:'Wann landeten Menschen erstmals auf dem Mond?',options:['1959','1979','1969','1989'],a:2,hint:'1969 betrat Neil Armstrong als erster Mensch den Mond.'},
+{q:'Wer kämpfte im Kolosseum in Rom?',options:['Gladiatoren','Ritter','Wikinger','Pharaonen'],a:0,hint:'Im Kolosseum kämpften Gladiatoren in öffentlichen Spielen des alten Rom.'},
+{q:'Warum lernen wir Geschichte?',options:['Um zu verstehen, wie die Dinge entstanden','Um Daten nur auswendig zu lernen','Weil es nichts anderes zu tun gibt','Um das Wetter vorauszusagen'],a:0,hint:'Geschichte hilft zu verstehen, wie die Welt entstanden ist und wie sie heute ist.'}
+];
+function buildGeschichteRound(){
+  return [...GESCHICHTE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Philosophie & Psychologie ---------- */
+const PHILOSOPHIE=[
+{q:'Was bedeutet Einfühlung?',options:['Mitfühlen, was andere fühlen','Über andere lachen','Einschlafen','Ein Buch lesen'],a:0,hint:'Einfühlung bedeutet, sich in andere hineinzuversetzen und zu fühlen, was sie fühlen.'},
+{q:'Was ist eine Meinung?',options:['Was jemand denkt','Wie das Wetter ist','Eine Art Essen','Ein Brettspiel'],a:0,hint:'Eine Meinung ist, was jemand über etwas denkt – jede Person darf eine andere haben.'},
+{q:'Was hilft, wenn man wütend ist?',options:['Tief atmen und darüber reden','Schreien und toben','Etwas zerbrechen','Für immer schweigen'],a:0,hint:'Bei Wut helfen tiefe Atemzüge und das Reden über das, was ärgert.'},
+{q:'Was bedeutet Mut?',options:['Trotz der Angst etwas tun','Nie Angst haben','Schnell einschlafen','Viel essen'],a:1,hint:'Mut bedeutet, etwas zu tun, auch wenn man Angst hat.'},
+{q:'Was ist Geduld?',options:['Ruhig warten können','Sehr schnell sein','Hunger haben','Müde sein'],a:0,hint:'Geduld bedeutet, ruhig auf etwas warten zu können, ohne ungeduldig zu werden.'},
+{q:'Was bedeutet Fairness?',options:['Andere gerecht behandeln','Alles nur für sich behalten','Immer gewinnen','Nichts teilen'],a:0,hint:'Fairness bedeutet, alle gleich und gerecht zu behandeln und andere mitzudenken.'},
+{q:'Was hilft, wenn eine Aufgabe zu schwer ist?',options:['Hilfe bitten oder eine Pause machen','Ganz aufgeben','Weglaufen','Schreien'],a:0,hint:'Wenn etwas zu schwer ist, hilft es, um Hilfe zu bitten oder eine kurze Pause zu machen.'},
+{q:'Was ist Dankbarkeit?',options:['Sich bei anderen bedanken','Sich beschweren','Sich etwas ausleihen','Sich verstecken'],a:0,hint:'Dankbarkeit bedeutet, das Gute zu bemerken und sich dafür zu bedanken.'},
+{q:'Was passiert im Gehirn, wenn man etwas Neues lernt?',options:['Es entstehen neue Verbindungen','Das Gehirn schrumpft','Nichts passiert','Das Gehirn geht aus'],a:0,hint:'Beim Lernen entstehen im Gehirn neue Verbindungen – je öfter man übt, desto besser klappt es.'},
+{q:'Was ist Konzentration?',options:['Die Aufmerksamkeit auf eine Sache richten','An viele Dinge gleichzeitig denken','Träumen','Einschlafen'],a:0,hint:'Konzentration bedeutet, die Aufmerksamkeit auf eine Sache zu lenken und Ablenkungen auszublenden.'},
+{q:'Was sollte man tun, wenn man einen Fehler gemacht hat?',options:['Den Fehler eingestehen und daraus lernen','So tun, als wäre nichts passiert','Andere beschuldigen','Nie wieder darüber reden'],a:0,hint:'Fehler sind erlaubt – wichtig ist, sie einzugestehen und daraus etwas zu lernen.'},
+{q:'Was braucht eine Freundschaft?',options:['Vertrauen, Ehrlichkeit und Zeit','Geld','Schnelligkeit','Stille'],a:0,hint:'Freundschaft wächst mit Vertrauen, Ehrlichkeit und Zeit, die man zusammen verbringt.'},
+{q:'Was sollte man tun, wenn man jemandem wehgetan hat?',options:['Sich entschuldigen','Lachen','Gehen','Schweigen'],a:0,hint:'Eine ehrliche Entschuldigung zeigt, dass man den Fehler bemerkt hat und ihn beheben möchte.'},
+{q:'Woraus bestehen Träume?',options:['Aus Bildern und Gedanken im Schlaf','Nur aus Musik','Aus Zahlen','Aus nichts'],a:0,hint:'Im Schlaf erzeugt das Gehirn Bilder und Gedanken – das sind Träume.'},
+{q:'Was ist Motivation?',options:['Der innere Antrieb, etwas zu tun','Lärm von außen','Hunger','Müdigkeit'],a:0,hint:'Motivation ist der innere Antrieb, etwas zu tun – sie kommt aus dir selbst.'},
+{q:'Was bedeutet Zuhören?',options:['Aufmerksam sein und nicht unterbrechen','Laut sprechen','Auf das Handy schauen','Einschlafen'],a:0,hint:'Zuhören bedeutet, jemandem volle Aufmerksamkeit zu schenken und nicht zu unterbrechen.'},
+{q:'Was ist ein Wert in der Philosophie?',options:['Ein Leitprinzip wie Ehrlichkeit','Eine Art Essen','Ein Brettspiel','Eine Sportart'],a:1,hint:'Werte wie Ehrlichkeit, Fairness und Freundlichkeit leiten unser Handeln.'},
+{q:'Was sollte man vor einer Entscheidung tun?',options:['Über die Konsequenzen nachdenken','Sofort entscheiden','Niemanden fragen','Die Augen schließen'],a:0,hint:'Vor einer Entscheidung ist es klug, über die möglichen Konsequenzen nachzudenken.'},
+{q:'Was bedeutet Selbstvertrauen?',options:['Auf die eigenen Fähigkeiten vertrauen','Angst vor allem haben','Nichts versuchen','Andere immer brauchen'],a:0,hint:'Selbstvertrauen bedeutet, an die eigenen Fähigkeiten zu glauben und Schwierige anzupacken.'},
+{q:'Was ist ein Kompromiss?',options:['Alle geben ein wenig nach','Eine Seite gewinnt immer','Niemand bekommt, was er will','Die Eltern entscheiden'],a:0,hint:'Ein Kompromiss bedeutet, dass alle ein wenig nachgeben, damit es für alle passt.'},
+{q:'Ist Glück für alle gleich?',options:['Nein, für jeden anders','Ja, immer gleich','Nur im Sommer','Nur für Kinder'],a:0,hint:'Was Menschen glücklich macht, ist für jeden anders – dem einen reicht ein kleines Ding, dem anderen ein großes Ziel.'}
+];
+function buildPhilosophieRound(){
+  return [...PHILOSOPHIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
 /* ---------- Mathe-Entdeckungen & Geometrie (aus dem PDF) ---------- */
 const ENTDECKUNGEN=[
 {titel:'x – Die Geheimzahl',emoji:'🎁',
@@ -892,12 +1093,12 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>TaubesNüsschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Sternchen-Simon – und Geschichten lesen mit dem Leseschlitten.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Biologie, Chemie, Geographie, Körper &amp; Gesundheit, Informatik, Geschichte, Philosophie &amp; Psychologie, Sternchen-Simon – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
     '<h2>So funktioniert\'s</h2>'+
-    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Sternchen-Simon, Lesen oder den Adventskalender 🎄<br>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Biologie, Chemie, Geographie, Körper &amp; Gesundheit, Informatik, Geschichte, Philosophie &amp; Psychologie, Sternchen-Simon, Lesen oder den Adventskalender 🎄<br>'+
     '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
     '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
   '</div>'+
@@ -958,6 +1159,41 @@ function renderMenu(){
     '<div><h2>Physik</h2><p>Kräfte, Magnete, Licht und Strom</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.physik)+'</div>'+
   '</div>'+
+  '<div class="card menu-card" id="m-biologie">'+
+    '<div class="menu-emoji">🌿</div>'+
+    '<div><h2>Biologie</h2><p>Tiere, Pflanzen und die Natur</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.biologie)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-chemie">'+
+    '<div class="menu-emoji">⚗️</div>'+
+    '<div><h2>Chemie</h2><p>Stoffe, Mischungen und kleine Versuche</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.chemie)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-geographie">'+
+    '<div class="menu-emoji">🌍</div>'+
+    '<div><h2>Geographie</h2><p>Kontinente, Meere, Flüsse und Länder</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.geographie)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-gesundheit">'+
+    '<div class="menu-emoji">🩺</div>'+
+    '<div><h2>Körper &amp; Gesundheit</h2><p>Unser Körper, Sinne und gesunde Gewohnheiten</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.gesundheit)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-informatik">'+
+    '<div class="menu-emoji">💻</div>'+
+    '<div><h2>Informatik</h2><p>Computer, Programme und Internet</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.informatik)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-geschichte">'+
+    '<div class="menu-emoji">🏰</div>'+
+    '<div><h2>Geschichte</h2><p>Ritter, Pyramiden und große Entdecker</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.geschichte)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-philosophie">'+
+    '<div class="menu-emoji">🤔</div>'+
+    '<div><h2>Philosophie &amp; Psychologie</h2><p>Gefühle, Denken und die Menschen</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.philosophie)+'</div>'+
+  '</div>'+
   '<div class="card menu-card" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
     '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
@@ -983,6 +1219,13 @@ function renderMenu(){
   $id('m-francais').onclick=()=>startQuiz('Französisch',buildFrancaisRound(),'francais',null);
   $id('m-kunst').onclick=()=>startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
   $id('m-physik').onclick=()=>startQuiz('Physik',buildPhysikRound(),'physik',null);
+  $id('m-biologie').onclick=()=>startQuiz('Biologie',buildBiologieRound(),'biologie',null);
+  $id('m-chemie').onclick=()=>startQuiz('Chemie',buildChemieRound(),'chemie',null);
+  $id('m-geographie').onclick=()=>startQuiz('Geographie',buildGeographieRound(),'geographie',null);
+  $id('m-gesundheit').onclick=()=>startQuiz('Körper & Gesundheit',buildGesundheitRound(),'gesundheit',null);
+  $id('m-informatik').onclick=()=>startQuiz('Informatik',buildInformatikRound(),'informatik',null);
+  $id('m-geschichte').onclick=()=>startQuiz('Geschichte',buildGeschichteRound(),'geschichte',null);
+  $id('m-philosophie').onclick=()=>startQuiz('Philosophie & Psychologie',buildPhilosophieRound(),'philosophie',null);
   $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
   $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
   $id('m-simon').onclick=()=>startSimon();
@@ -1070,6 +1313,13 @@ function finishQuiz(){
     else if(S.label==='Deutsche Literatur')startQuiz('Deutsche Literatur',buildLiteraturRound(),'literatur',null);
     else if(S.label==='Kunst & Kultur')startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
     else if(S.label==='Physik')startQuiz('Physik',buildPhysikRound(),'physik',null);
+    else if(S.label==='Biologie')startQuiz('Biologie',buildBiologieRound(),'biologie',null);
+    else if(S.label==='Chemie')startQuiz('Chemie',buildChemieRound(),'chemie',null);
+    else if(S.label==='Geographie')startQuiz('Geographie',buildGeographieRound(),'geographie',null);
+    else if(S.label==='Körper & Gesundheit')startQuiz('Körper & Gesundheit',buildGesundheitRound(),'gesundheit',null);
+    else if(S.label==='Informatik')startQuiz('Informatik',buildInformatikRound(),'informatik',null);
+    else if(S.label==='Geschichte')startQuiz('Geschichte',buildGeschichteRound(),'geschichte',null);
+    else if(S.label==='Philosophie & Psychologie')startQuiz('Philosophie & Psychologie',buildPhilosophieRound(),'philosophie',null);
     else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
   };
   $id('menu').onclick=()=>{S={screen:'menu'};render()};

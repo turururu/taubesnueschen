@@ -1,6 +1,6 @@
 # 🛷 TaubesNüsschen – Das Lernspiel
 
-Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
+Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Biologie, Chemie, Geographie, Körper & Gesundheit, Informatik, Geschichte, Philosophie, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
 
 ## 🎮 Spielen
 
@@ -21,11 +21,18 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, E
 | 🇫🇷 Französisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
 | 🎨 Kunst & Kultur | 21 Fragen: Malerei, Musik, Wahrzeichen & Traditionen |
 | ⚛️ Physik | 21 Fragen: Kräfte, Magnete, Strom & Licht |
+| 🌿 Biologie | 21 Fragen: Tiere, Pflanzen & die Natur |
+| ⚗️ Chemie | 21 Fragen: Stoffe, Mischungen & kleine Versuche |
+| 🌍 Geographie | 21 Fragen: Kontinente, Meere, Flüsse & Länder |
+| 🩺 Körper & Gesundheit | 21 Fragen: Sinne, Organe & gesunde Gewohnheiten |
+| 💻 Informatik | 21 Fragen: Computer, Programme & Internet |
+| 🏰 Geschichte | 21 Fragen: Ritter, Pyramiden & große Entdecker |
+| 🤔 Philosophie & Psychologie | 21 Fragen: Gefühle, Denken & die Menschen |
 | 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
 | 🎄 Adventskalender | 24 Türchen – im Dezember öffnet jeden Tag ein Türchen |
 | 🌟 Sternchen-Simon | Merkspiel: Sternchen-Reihe merken, piepsen & nachtippen – immer eine Runde länger |
 
-⭐ **Sternesammeln:** max. 101 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Simon 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
+⭐ **Sternesammeln:** max. 122 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Biologie 3 + Chemie 3 + Geographie 3 + Gesundheit 3 + Informatik 3 + Geschichte 3 + Philosophie 3 + Simon 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
 
 ## 🧪 Tests
 
@@ -44,6 +51,7 @@ Der Runner extrahiert den Spielcode aus `index.html` und prüft pro Suite:
 - **Geometrie:** Daten-Audit, Runden-Smoke, Perfekt-Lauf, Nochmal-Button
 - **Literatur & Kunst:** Daten-Audits, Runden-Smokes, Perfekt-Läufe, Nochmal-Buttons
 - **Physik:** Daten-Audit, Runden-Smoke, Perfekt-Lauf, Nochmal-Button
+- **Neue Fächer:** Biologie, Chemie, Geographie, Körper & Gesundheit, Informatik, Geschichte, Philosophie – Daten-Audits, Runden-Smokes, Perfekt-Läufe, Nochmal-Buttons
 - **Sternchen-Simon:** Sterne-Schwellen, Spielablauf (Runden, Richtig/Falsch tippen, Ergebnis, Menükarte)
 - **Migration:** alter Spielstand ohne neue Fächer → korrekt ergänzt
 - **Adventskalender:** Daten-Audit aller 24 Türchen, Datumlogik (Öffnung pro Tag), Türchen-Flüsse, Klickschutz
