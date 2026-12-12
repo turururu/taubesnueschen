@@ -82,5 +82,19 @@ startQuiz('Lesen: '+GESCH[0].titel,buildStoryRound(0),null,0,'geschichten');
 for(let q=0;q<3;q++){answer(S.items[S.i].a);_els['next'].onclick();}
 assert(BEST.geschichten[0]===3,'perfekte Geschichte -> 3 Sterne (bekam '+BEST.geschichten[0]+')');
 
+/* --- v9: animierte Erklaerbilder (VIS) --- */
+assert(VIS.length===ENTDECKUNGEN.length,'VIS hat '+VIS.length+' Bilder (erwartet 19)');
+VIS.forEach((v,i)=>{
+  assert(typeof v==='string'&&v.length>300,'VIS['+i+'] zu kurz');
+  const open=(v.match(/<svg/g)||[]).length,close=(v.match(/<\/svg>/g)||[]).length;
+  assert(open===1&&close===1,'VIS['+i+'] svg nicht eindeutig');
+  assert(v.indexOf('<svg')<v.indexOf('</svg>'),'VIS['+i+'] svg-Reihenfolge');
+});
+for(let i=0;i<ENTDECKUNGEN.length;i++){
+  readTopic(i);
+  assert(app.innerHTML.indexOf('topic-visual')>0,'readTopic('+i+') zeigt Bild');
+  assert(app.innerHTML.indexOf(VIS[i])>0,'readTopic('+i+') bettet VIS['+i+'] ein');
+}
+
 console.log(fails===0?'ENTDECKUNGEN TESTS PASSED':'FAILURES: '+fails);
 process.exit(fails===0?0:1);

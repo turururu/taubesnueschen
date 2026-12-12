@@ -60,13 +60,30 @@ h2{margin:.2em 0 .4em}
 .door-locked:hover{border-color:#cfd8dc;transform:none}
 .door-today{border-color:var(--red);animation:doorpulse 1.3s ease-in-out infinite}
 @keyframes doorpulse{0%,100%{box-shadow:0 0 0 0 #c6282866}50%{box-shadow:0 0 0 7px #c6282800}}
+.topic-visual{background:#fff;border:2px solid #cfd8dc;border-radius:14px;padding:10px 8px;margin:12px 0}
+.topic-visual svg{width:100%;height:auto;display:block}
+.vt{font-size:12px;font-weight:bold;fill:#37474f}
+.vs{font-size:10px;fill:#78909c}
+.vb{font-size:13px;font-weight:bold;fill:#263238}
+@keyframes vfadein{to{opacity:1}}
+@keyframes vpopin{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes vdrawin{to{stroke-dashoffset:0}}
+@keyframes vpulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes vslide3{to{transform:translateX(-78px)}}
+@keyframes vsettle2{0%{transform:rotate(6deg)}55%{transform:rotate(-2.5deg)}100%{transform:rotate(0deg)}}
+.vfade{opacity:0;animation:vfadein .6s ease forwards}
+.vpop{opacity:0;transform-box:fill-box;transform-origin:center;animation:vpopin .55s ease forwards}
+.vdraw{stroke-dasharray:1;stroke-dashoffset:1;animation:vdrawin 1.1s ease forwards}
+.vpulse{transform-box:fill-box;transform-origin:center;animation:vpulse2 1.4s ease-in-out infinite}
+.vslide{animation:vslide3 1.4s ease .6s forwards}
+.vsettle{transform-origin:160px 58px;animation:vsettle2 2.4s ease .3s forwards}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 </style>
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v8</div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v9</div>
   <div class="h-right"><span id="starcount">⭐ 0 / 80</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
@@ -320,6 +337,278 @@ fragen:[
 ]}
 ];
 function buildTopicRound(i){return ENTDECKUNGEN[i].fragen.map(shuffleOpts)}
+
+/* ---------- Mathe-Entdeckungen: animierte Erklärbilder (v9) ---------- */
+const VIS=[
+// 1 Geheimzahl: Ratse-Box -> Gleichung -> aufgeschlossen
+'<svg viewBox="0 0 320 150">'
++'<g class="vfade"><rect x="12" y="38" width="66" height="56" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><text x="45" y="77" text-anchor="middle" font-size="26" font-weight="bold" fill="#c62828" class="vpulse">?</text><text x="45" y="118" text-anchor="middle" class="vs">1. x ist geheim</text></g>'
++'<text x="95" y="72" text-anchor="middle" font-size="20" fill="#90a4ae" class="vfade" style="animation-delay:.4s">→</text>'
++'<g class="vfade" style="animation-delay:.7s"><rect x="112" y="38" width="96" height="56" rx="10" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><text x="160" y="73" text-anchor="middle" class="vb" fill="#1976d2">x + 3 = 7</text><text x="160" y="118" text-anchor="middle" class="vs">2. als Gleichung</text></g>'
++'<text x="222" y="72" text-anchor="middle" font-size="20" fill="#90a4ae" class="vfade" style="animation-delay:1.1s">→</text>'
++'<g class="vpop" style="animation-delay:1.4s"><rect x="238" y="38" width="70" height="56" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/><text x="273" y="64" text-anchor="middle" font-size="17">💎</text><text x="273" y="86" text-anchor="middle" class="vb" fill="#2e7d32">x = 4</text><text x="273" y="118" text-anchor="middle" class="vs">3. entdeckt!</text></g>'
++'<text x="160" y="142" text-anchor="middle" class="vs vfade" style="animation-delay:1.8s">Probe: 4 + 3 = 7 ✓</text>'
++'</svg>',
+// 2 Quadratzahlen: 2x2- und 3x3-Raster
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Gleich viele Zeilen und Spalten!</text>'
++'<rect x="48" y="32" width="20" height="20" rx="4" fill="#1976d2" opacity=".85" class="vpop"/><rect x="70" y="32" width="20" height="20" rx="4" fill="#1976d2" opacity=".85" class="vpop" style="animation-delay:.12s"/><rect x="48" y="54" width="20" height="20" rx="4" fill="#1976d2" opacity=".85" class="vpop" style="animation-delay:.24s"/><rect x="70" y="54" width="20" height="20" rx="4" fill="#1976d2" opacity=".85" class="vpop" style="animation-delay:.36s"/>'
++'<text x="69" y="96" text-anchor="middle" class="vb" fill="#1976d2">2² = 2 × 2 = 4</text>'
++'<text x="150" y="62" text-anchor="middle" font-size="18" fill="#90a4ae" class="vfade" style="animation-delay:.5s">→</text>'
++'<rect x="196" y="26" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:.6s"/><rect x="218" y="26" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:.72s"/><rect x="240" y="26" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:.84s"/><rect x="196" y="48" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:.96s"/><rect x="218" y="48" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:1.08s"/><rect x="240" y="48" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:1.2s"/><rect x="196" y="70" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:1.32s"/><rect x="218" y="70" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:1.44s"/><rect x="240" y="70" width="20" height="20" rx="4" fill="#2e7d32" opacity=".85" class="vpop" style="animation-delay:1.56s"/>'
++'<text x="228" y="112" text-anchor="middle" class="vb" fill="#2e7d32">3² = 3 × 3 = 9</text>'
++'<text x="160" y="138" text-anchor="middle" class="vs">Quadratzahl = Zahl × sich selbst</text>'
++'</svg>',
+// 3 Quadratwurzel: 4x4-Fläche -> Seite 4
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Die Wurzel gibt die Seite zurück!</text>'
++'<rect x="40" y="35" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop"/><rect x="57" y="35" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.05s"/><rect x="74" y="35" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.1s"/><rect x="91" y="35" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.15s"/><rect x="40" y="52" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.2s"/><rect x="57" y="52" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.25s"/><rect x="74" y="52" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.3s"/><rect x="91" y="52" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.35s"/><rect x="40" y="69" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.4s"/><rect x="57" y="69" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.45s"/><rect x="74" y="69" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.5s"/><rect x="91" y="69" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.55s"/><rect x="40" y="86" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.6s"/><rect x="57" y="86" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.65s"/><rect x="74" y="86" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.7s"/><rect x="91" y="86" width="15" height="15" fill="#bbdefb" stroke="#1976d2" class="vpop" style="animation-delay:.75s"/>'
++'<line x1="34" y1="35" x2="34" y2="101" stroke="#c62828" stroke-width="3" class="vfade" style="animation-delay:.9s"/>'
++'<text x="24" y="68" text-anchor="middle" transform="rotate(-90 24 68)" font-size="10" font-weight="bold" fill="#c62828" class="vfade" style="animation-delay:.9s">Seite = 4</text>'
++'<text x="73" y="122" text-anchor="middle" class="vb" fill="#1976d2">Fläche = 16</text>'
++'<text x="128" y="72" text-anchor="middle" font-size="22" fill="#90a4ae" class="vfade" style="animation-delay:1s">→</text>'
++'<text x="215" y="62" text-anchor="middle" font-size="22" font-weight="bold" fill="#2e7d32" class="vpop" style="animation-delay:1.2s">√16 = 4</text>'
++'<g class="vfade" style="animation-delay:1.5s"><rect x="150" y="78" width="130" height="26" rx="13" fill="#e8f5e9"/><text x="215" y="95" text-anchor="middle" font-size="11" fill="#2e7d32">weil 4 × 4 = 16</text></g>'
++'<text x="160" y="142" text-anchor="middle" class="vs">1. Fläche bekannt → 2. Seite berechnet</text>'
++'</svg>',
+// 4 Negative Zahlen: Zahlenstrahl, Punkt rutscht 0 -> -3
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Zahlenstrahl: minus ist links von null!</text>'
++'<line x1="30" y1="85" x2="290" y2="85" stroke="#546e7a" stroke-width="2"/>'
++'<line x1="30" y1="81" x2="30" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="30" y="103" text-anchor="middle" font-size="9" fill="#78909c">-5</text>'
++'<line x1="56" y1="81" x2="56" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="56" y="103" text-anchor="middle" font-size="9" fill="#78909c">-4</text>'
++'<line x1="82" y1="81" x2="82" y2="89" stroke="#c62828" stroke-width="2"/><text x="82" y="103" text-anchor="middle" font-size="10" font-weight="bold" fill="#c62828">-3</text>'
++'<line x1="108" y1="81" x2="108" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="108" y="103" text-anchor="middle" font-size="9" fill="#78909c">-2</text>'
++'<line x1="134" y1="81" x2="134" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="134" y="103" text-anchor="middle" font-size="9" fill="#78909c">-1</text>'
++'<line x1="160" y1="77" x2="160" y2="93" stroke="#c62828" stroke-width="2.5"/><text x="160" y="103" text-anchor="middle" font-size="10" font-weight="bold" fill="#c62828">0</text>'
++'<line x1="186" y1="81" x2="186" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="186" y="103" text-anchor="middle" font-size="9" fill="#78909c">1</text>'
++'<line x1="212" y1="81" x2="212" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="212" y="103" text-anchor="middle" font-size="9" fill="#78909c">2</text>'
++'<line x1="238" y1="81" x2="238" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="238" y="103" text-anchor="middle" font-size="9" fill="#78909c">3</text>'
++'<line x1="264" y1="81" x2="264" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="264" y="103" text-anchor="middle" font-size="9" fill="#78909c">4</text>'
++'<line x1="290" y1="81" x2="290" y2="89" stroke="#90a4ae" stroke-width="1.5"/><text x="290" y="103" text-anchor="middle" font-size="9" fill="#78909c">5</text>'
++'<path d="M160,70 Q121,48 82,70" stroke="#c62828" stroke-width="2" fill="none" stroke-dasharray="5,4" class="vfade" style="animation-delay:.5s"/>'
++'<text x="121" y="44" text-anchor="middle" font-size="9" fill="#c62828" class="vfade" style="animation-delay:.5s">3 Schritte links</text>'
++'<circle cx="160" cy="85" r="7" fill="#1976d2" class="vslide"/>'
++'<text x="160" y="130" text-anchor="middle" class="vb">Beispiel: 0 - 3 = -3</text>'
++'</svg>',
+// 5 Brüche: Pizza 1/2 vs. 3/4
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Brüche: Stück vom Ganzen</text>'
++'<circle cx="75" cy="72" r="36" fill="#ffe0b2" stroke="#bcaaa4" stroke-width="2"/>'
++'<line x1="75" y1="36" x2="75" y2="108" stroke="#bcaaa4" stroke-width="1.5"/>'
++'<path d="M75,72 L75,36 A36,36 0 0 1 75,108 Z" fill="#ef5350" opacity=".85" class="vpop" style="animation-delay:.4s"/>'
++'<circle cx="88" cy="60" r="4" fill="#c62828" class="vfade" style="animation-delay:.7s"/><circle cx="92" cy="84" r="4" fill="#c62828" class="vfade" style="animation-delay:.7s"/>'
++'<text x="75" y="126" text-anchor="middle" class="vb">1/2 = Hälfte</text>'
++'<text x="155" y="76" text-anchor="middle" font-size="12" fill="#78909c" class="vfade" style="animation-delay:.9s">vs</text>'
++'<circle cx="235" cy="72" r="36" fill="#ffe0b2" stroke="#bcaaa4" stroke-width="2"/>'
++'<line x1="235" y1="36" x2="235" y2="108" stroke="#bcaaa4" stroke-width="1.5"/>'
++'<line x1="199" y1="72" x2="271" y2="72" stroke="#bcaaa4" stroke-width="1.5"/>'
++'<path d="M235,72 L235,36 A36,36 0 1 1 199,72 Z" fill="#ef5350" opacity=".85" class="vpop" style="animation-delay:1s"/>'
++'<circle cx="222" cy="55" r="4" fill="#c62828" class="vfade" style="animation-delay:1.3s"/><circle cx="250" cy="60" r="4" fill="#c62828" class="vfade" style="animation-delay:1.3s"/><circle cx="215" cy="85" r="4" fill="#c62828" class="vfade" style="animation-delay:1.3s"/>'
++'<text x="235" y="126" text-anchor="middle" class="vb">3/4 = drei Viertel</text>'
++'<text x="160" y="146" text-anchor="middle" class="vb vfade" fill="#c62828" style="font-size:12px;animation-delay:1.5s">3/4 ist größer als 1/2!</text>'
++'</svg>',
+// 6 Klammern: (2+3)x4 mit Klammer-Highlight
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Klammer zuerst!</text>'
++'<rect x="70" y="28" width="86" height="26" rx="9" fill="#ffe082" class="vpulse"/>'
++'<text x="160" y="47" text-anchor="middle" font-size="19" font-weight="bold" fill="#263238">(2 + 3) × 4 = 20</text>'
++'<g class="vfade" style="animation-delay:.5s"><rect x="18" y="72" width="136" height="36" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="86" y="87" text-anchor="middle" font-size="10" fill="#546e7a">1. Klammer zuerst:</text><text x="86" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#2e7d32">2 + 3 = 5</text></g>'
++'<g class="vfade" style="animation-delay:.9s"><rect x="166" y="72" width="136" height="36" rx="10" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="234" y="87" text-anchor="middle" font-size="9.5" fill="#546e7a">2. Dann multiplizieren:</text><text x="234" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#1976d2">5 × 4 = 20</text></g>'
++'<text x="160" y="128" text-anchor="middle" class="vs">Ohne Klammer: 2 + 3 × 4 = 14 – anders!</text>'
++'<text x="160" y="145" text-anchor="middle" class="vb vfade" fill="#c62828" style="font-size:12px;animation-delay:1.2s">Klammern ändern das Ergebnis!</text>'
++'</svg>',
+// 7 Gerade & Ungerade: Socken-Paare
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Socken paaren!</text>'
++'<text x="16" y="48" font-size="12" font-weight="bold" fill="#37474f">4 Socken:</text>'
++'<text x="90" y="48" font-size="16" class="vpop">🧦</text><text x="112" y="48" font-size="16" class="vpop" style="animation-delay:.1s">🧦</text><text x="134" y="48" font-size="16" class="vpop" style="animation-delay:.2s">🧦</text><text x="156" y="48" font-size="16" class="vpop" style="animation-delay:.3s">🧦</text>'
++'<rect x="82" y="32" width="42" height="24" rx="8" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="4,3" class="vfade" style="animation-delay:.6s"/><rect x="126" y="32" width="42" height="24" rx="8" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="4,3" class="vfade" style="animation-delay:.6s"/>'
++'<text x="180" y="48" font-size="11" font-weight="bold" fill="#2e7d32" class="vfade" style="animation-delay:.9s">2 + 2: gerade!</text>'
++'<text x="16" y="100" font-size="12" font-weight="bold" fill="#37474f">5 Socken:</text>'
++'<text x="90" y="100" font-size="16" class="vpop" style="animation-delay:.3s">🧦</text><text x="112" y="100" font-size="16" class="vpop" style="animation-delay:.4s">🧦</text><text x="134" y="100" font-size="16" class="vpop" style="animation-delay:.5s">🧦</text><text x="156" y="100" font-size="16" class="vpop" style="animation-delay:.6s">🧦</text><text x="178" y="100" font-size="16" class="vpop" style="animation-delay:.7s">🧦</text>'
++'<rect x="82" y="84" width="84" height="24" rx="8" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="4,3" class="vfade" style="animation-delay:.8s"/>'
++'<rect x="170" y="84" width="28" height="24" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="2" class="vpulse" style="animation-delay:1s"/>'
++'<text x="206" y="100" font-size="11" font-weight="bold" fill="#c62828" class="vfade" style="animation-delay:1.1s">1 übrig: ungerade!</text>'
++'<text x="160" y="138" text-anchor="middle" class="vs">Gerade = Paare komplett · Ungerade = 1 übrig</text>'
++'</svg>',
+// 8 Unendlichkeit: Eight-Form mit wanderndem Punkt
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="18" text-anchor="middle" class="vt">Zählen hört nie auf!</text>'
++'<path id="infpath" d="M160,72 C185,38 243,42 243,72 C243,102 185,106 160,72 C135,38 77,42 77,72 C77,102 135,106 160,72" stroke="#1976d2" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" class="vdraw"/>'
++'<circle r="6" fill="#c62828"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#infpath" xlink:href="#infpath"/></animateMotion></circle>'
++'<text x="14" y="76" font-size="10" fill="#78909c">1, 2, 3 …</text>'
++'<text x="306" y="76" text-anchor="end" font-size="10" fill="#78909c">(… für immer)</text>'
++'<g class="vfade" style="animation-delay:1.3s"><rect x="100" y="120" width="120" height="24" rx="12" fill="#e3f2fd"/><text x="160" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#1976d2">∞ + 1 = ∞</text></g>'
++'</svg>',
+// 9 Zahlenfolgen: 2,4,6,8 (+2) und 1,2,4,8,16 (x2)
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Jede Zahlenfolge hat eine Regel!</text>'
++'<text x="63" y="34" text-anchor="middle" font-size="9" fill="#78909c">+2</text><text x="107" y="34" text-anchor="middle" font-size="9" fill="#78909c">+2</text><text x="151" y="34" text-anchor="middle" font-size="9" fill="#78909c">+2</text><text x="195" y="34" text-anchor="middle" font-size="9" fill="#78909c">+2</text>'
++'<rect x="27" y="38" width="34" height="28" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5" class="vpop"/><text x="44" y="57" text-anchor="middle" font-size="14" font-weight="bold" fill="#1976d2">2</text>'
++'<rect x="71" y="38" width="34" height="28" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5" class="vpop" style="animation-delay:.1s"/><text x="88" y="57" text-anchor="middle" font-size="14" font-weight="bold" fill="#1976d2">4</text>'
++'<rect x="115" y="38" width="34" height="28" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5" class="vpop" style="animation-delay:.2s"/><text x="132" y="57" text-anchor="middle" font-size="14" font-weight="bold" fill="#1976d2">6</text>'
++'<rect x="159" y="38" width="34" height="28" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5" class="vpop" style="animation-delay:.3s"/><text x="176" y="57" text-anchor="middle" font-size="14" font-weight="bold" fill="#1976d2">8</text>'
++'<rect x="203" y="38" width="34" height="28" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5" class="vpop" style="animation-delay:.4s"/><text x="220" y="57" text-anchor="middle" font-size="14" font-weight="bold" fill="#c62828" class="vpulse">?</text>'
++'<text x="245" y="57" font-size="9.5" fill="#78909c">immer +2</text>'
++'<text x="55" y="88" text-anchor="middle" font-size="9" fill="#78909c">×2</text><text x="95" y="88" text-anchor="middle" font-size="9" fill="#78909c">×2</text><text x="135" y="88" text-anchor="middle" font-size="9" fill="#78909c">×2</text><text x="175" y="88" text-anchor="middle" font-size="9" fill="#78909c">×2</text><text x="215" y="88" text-anchor="middle" font-size="9" fill="#78909c">×2</text>'
++'<rect x="19" y="92" width="32" height="28" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" class="vpop" style="animation-delay:.5s"/><text x="35" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">1</text>'
++'<rect x="59" y="92" width="32" height="28" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" class="vpop" style="animation-delay:.6s"/><text x="75" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">2</text>'
++'<rect x="99" y="92" width="32" height="28" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" class="vpop" style="animation-delay:.7s"/><text x="115" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">4</text>'
++'<rect x="139" y="92" width="32" height="28" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" class="vpop" style="animation-delay:.8s"/><text x="155" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">8</text>'
++'<rect x="179" y="92" width="32" height="28" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" class="vpop" style="animation-delay:.9s"/><text x="195" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">16</text>'
++'<rect x="219" y="92" width="32" height="28" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5" class="vpop" style="animation-delay:1s"/><text x="235" y="111" text-anchor="middle" font-size="14" font-weight="bold" fill="#c62828" class="vpulse">?</text>'
++'<text x="259" y="111" font-size="9.5" fill="#78909c">immer ×2</text>'
++'<text x="160" y="142" text-anchor="middle" class="vs">Finde die Regel – dann geht es weiter!</text>'
++'</svg>',
+// 10 Teiler & Primzahlen: 12 Pünktchen-Rechteck vs. 7
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Zahlen als Pünktchen-Rechtecke</text>'
++'<line x1="152" y1="26" x2="152" y2="140" stroke="#cfd8dc" stroke-width="1.5" stroke-dasharray="4,4"/>'
++'<circle cx="34" cy="40" r="6" fill="#2e7d32" class="vpop"/><circle cx="50" cy="40" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.06s"/><circle cx="66" cy="40" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.12s"/><circle cx="82" cy="40" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.18s"/><circle cx="34" cy="56" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.24s"/><circle cx="50" cy="56" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.3s"/><circle cx="66" cy="56" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.36s"/><circle cx="82" cy="56" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.42s"/><circle cx="34" cy="72" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.48s"/><circle cx="50" cy="72" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.54s"/><circle cx="66" cy="72" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.6s"/><circle cx="82" cy="72" r="6" fill="#2e7d32" class="vpop" style="animation-delay:.66s"/>'
++'<text x="58" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32">12 Punkte</text>'
++'<text x="58" y="116" text-anchor="middle" font-size="10" fill="#546e7a">3 × 4 = 12</text>'
++'<text x="58" y="130" text-anchor="middle" font-size="10" fill="#546e7a">2 × 6 = 12</text>'
++'<text x="58" y="144" text-anchor="middle" font-size="10" font-weight="bold" fill="#2e7d32">→ 6 Teiler!</text>'
++'<circle cx="178" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:.7s"/><circle cx="193" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:.76s"/><circle cx="208" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:.82s"/><circle cx="223" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:.88s"/><circle cx="238" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:.94s"/><circle cx="253" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:1s"/><circle cx="268" cy="56" r="6" fill="#c62828" class="vpop" style="animation-delay:1.06s"/>'
++'<text x="223" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">7 Punkte</text>'
++'<text x="223" y="116" text-anchor="middle" font-size="10" fill="#546e7a">nur 1 × 7</text>'
++'<text x="223" y="130" text-anchor="middle" font-size="10" font-weight="bold" fill="#c62828">→ eine Primzahl!</text>'
++'</svg>',
+// 11 Gleichungen: Waage schwingt sich ein
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Eine Gleichung ist eine Waage</text>'
++'<rect x="156" y="56" width="8" height="66" rx="3" fill="#90a4ae"/>'
++'<rect x="126" y="122" width="68" height="9" rx="4" fill="#78909c"/>'
++'<g class="vsettle">'
++'<rect x="70" y="54" width="180" height="8" rx="4" fill="#546e7a"/>'
++'<circle cx="160" cy="58" r="6" fill="#37474f"/>'
++'<line x1="80" y1="62" x2="80" y2="84" stroke="#546e7a" stroke-width="2"/>'
++'<path d="M58,84 A22,11 0 0 0 102,84 Z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1.5"/>'
++'<text x="80" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#1976d2">x + 4</text>'
++'<line x1="240" y1="62" x2="240" y2="84" stroke="#546e7a" stroke-width="2"/>'
++'<path d="M218,84 A22,11 0 0 0 262,84 Z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1.5"/>'
++'<text x="240" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32">10</text>'
++'</g>'
++'<text x="160" y="145" text-anchor="middle" class="vb vfade" fill="#2e7d32" style="animation-delay:2.4s">x + 4 = 10 → x = 6 – im Gleichgewicht!</text>'
++'</svg>',
+// 12 Römische Zahlen: X + IV = XIV
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="16" text-anchor="middle" class="vt">Zahlen aus Buchstaben</text>'
++'<g class="vfade"><rect x="28" y="34" width="72" height="72" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><text x="64" y="74" text-anchor="middle" font-size="24" font-weight="bold" fill="#37474f">X</text><text x="64" y="96" text-anchor="middle" font-size="11" fill="#78909c">10</text></g>'
++'<text x="116" y="78" text-anchor="middle" font-size="22" fill="#546e7a" class="vfade" style="animation-delay:.3s">+</text>'
++'<g class="vfade" style="animation-delay:.3s"><rect x="132" y="34" width="72" height="72" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><text x="168" y="74" text-anchor="middle" font-size="24" font-weight="bold" fill="#37474f">IV</text><text x="168" y="96" text-anchor="middle" font-size="11" fill="#78909c">4</text></g>'
++'<text x="168" y="122" text-anchor="middle" font-size="9" fill="#78909c" class="vfade" style="animation-delay:.6s">1 vor 5 = 4</text>'
++'<text x="220" y="78" text-anchor="middle" font-size="22" fill="#546e7a" class="vfade" style="animation-delay:.6s">=</text>'
++'<g class="vpop" style="animation-delay:.9s"><rect x="236" y="34" width="72" height="72" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/><text x="272" y="74" text-anchor="middle" font-size="22" font-weight="bold" fill="#37474f">XIV</text><text x="272" y="96" text-anchor="middle" font-size="11" fill="#78909c">14</text></g>'
++'<text x="160" y="142" text-anchor="middle" class="vs">I = 1 · V = 5 · X = 10 · L = 50 – IV heißt: 1 vor 5</text>'
++'</svg>',
+// 13 Flächeninhalt & Umfang: Zaun malt sich, Rasen wächst
+'<svg viewBox="0 0 320 150">'
++'<rect x="110" y="28" width="120" height="90" fill="#c8e6c9" class="vfade" style="animation-delay:.9s"/>'
++'<text x="170" y="66" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32" class="vfade" style="animation-delay:1.3s">Fläche</text>'
++'<text x="170" y="84" text-anchor="middle" font-size="12" font-weight="bold" fill="#2e7d32" class="vfade" style="animation-delay:1.4s">4 × 3 = 12</text>'
++'<path d="M110,28 H230 V118 H110 Z" fill="none" stroke="#8d6e63" stroke-width="5" stroke-linejoin="round" pathLength="1" class="vdraw"/>'
++'<text x="170" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#5d4037">4</text>'
++'<text x="100" y="77" text-anchor="middle" font-size="11" font-weight="bold" fill="#5d4037">3</text>'
++'<text x="160" y="140" text-anchor="middle" class="vs">Zaun (Umfang): 4+3+4+3 = 14 · Rasen (Fläche): 4 × 3 = 12</text>'
++'</svg>',
+// 14 Potenzen: 2x2x2-Würfel + Bakterien
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">2 × 2 × 2 – kurz geschrieben</text>'
++'<g class="vfade">'
++'<polygon points="58,68 78,52 146,52 126,68" fill="#bbdefb" stroke="#1976d2" stroke-width="1.5"/>'
++'<polygon points="126,68 146,52 146,120 126,136" fill="#64b5f6" stroke="#1976d2" stroke-width="1.5"/>'
++'<rect x="58" y="68" width="68" height="68" fill="#90caf9" stroke="#1976d2" stroke-width="2"/>'
++'<line x1="92" y1="68" x2="92" y2="136" stroke="#1976d2" stroke-width="1"/>'
++'<line x1="58" y1="102" x2="126" y2="102" stroke="#1976d2" stroke-width="1"/>'
++'<line x1="68" y1="60" x2="136" y2="60" stroke="#1976d2" stroke-width="1"/>'
++'<line x1="92" y1="68" x2="112" y2="52" stroke="#1976d2" stroke-width="1"/>'
++'<line x1="136" y1="60" x2="136" y2="128" stroke="#1976d2" stroke-width="1"/>'
++'<line x1="126" y1="102" x2="146" y2="86" stroke="#1976d2" stroke-width="1"/>'
++'</g>'
++'<text x="222" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#37474f" class="vfade" style="animation-delay:.5s">2 × 2 × 2 = 8</text>'
++'<text x="222" y="92" text-anchor="middle" font-size="20" font-weight="bold" fill="#1976d2" class="vpop" style="animation-delay:.8s">2³ = 8</text>'
++'<text x="222" y="112" text-anchor="middle" font-size="9.5" fill="#78909c" class="vfade" style="animation-delay:1.1s">hoch 3 = dreimal 2</text>'
++'<text x="160" y="147" text-anchor="middle" font-size="9.5" fill="#78909c" class="vfade" style="animation-delay:1.4s">Bakterien verdoppeln sich: 1 → 2 → 4 → 8 → 16</text>'
++'</svg>',
+// 15 Koordinaten: Schatzsuche (3,3)
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Schatzsuche im Gitternetz</text>'
++'<g stroke="#cfd8dc" stroke-width="1"><line x1="60" y1="20" x2="60" y2="130"/><line x1="82" y1="20" x2="82" y2="130"/><line x1="104" y1="20" x2="104" y2="130"/><line x1="126" y1="20" x2="126" y2="130"/><line x1="148" y1="20" x2="148" y2="130"/><line x1="170" y1="20" x2="170" y2="130"/><line x1="60" y1="20" x2="170" y2="20"/><line x1="60" y1="42" x2="170" y2="42"/><line x1="60" y1="64" x2="170" y2="64"/><line x1="60" y1="86" x2="170" y2="86"/><line x1="60" y1="108" x2="170" y2="108"/><line x1="60" y1="130" x2="170" y2="130"/></g>'
++'<line x1="60" y1="130" x2="188" y2="130" stroke="#37474f" stroke-width="2"/><polygon points="188,130 180,126 180,134" fill="#37474f"/><text x="196" y="134" font-size="12" font-weight="bold" fill="#37474f">x</text>'
++'<line x1="60" y1="130" x2="60" y2="12" stroke="#37474f" stroke-width="2"/><polygon points="60,12 56,20 64,20" fill="#37474f"/><text x="48" y="16" font-size="12" font-weight="bold" fill="#37474f">y</text>'
++'<polyline points="60,130 126,130 126,64" stroke="#c62828" stroke-width="2.5" fill="none" stroke-dasharray="6,4" class="vfade" style="animation-delay:.5s"/>'
++'<text x="93" y="144" text-anchor="middle" font-size="9" fill="#78909c" class="vfade" style="animation-delay:.7s">3 nach rechts</text>'
++'<text x="54" y="100" text-anchor="end" font-size="9" fill="#78909c" class="vfade" style="animation-delay:.7s">3 hoch</text>'
++'<circle cx="126" cy="64" r="5" fill="#c62828" class="vpop" style="animation-delay:1s"/>'
++'<text x="126" y="52" text-anchor="middle" font-size="15" class="vpop" style="animation-delay:1.2s">💎</text>'
++'<text x="140" y="62" font-size="11" font-weight="bold" fill="#c62828" class="vfade" style="animation-delay:1.4s">(3, 3)</text>'
++'<text x="210" y="60" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:1s">x = wie weit rechts</text>'
++'<text x="210" y="80" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:1.1s">y = wie weit hoch</text>'
++'<text x="210" y="100" font-size="9" fill="#78909c" class="vfade" style="animation-delay:1.2s">(0, 0) ist der Anfang</text>'
++'</svg>',
+// 16 Symmetrie: Schmetterling mit Spiegelachse
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="12" text-anchor="middle" font-size="11" font-weight="bold" fill="#37474f">Eine Hälfte ist spiegelbildlich zur anderen</text>'
++'<line x1="160" y1="22" x2="160" y2="132" stroke="#c62828" stroke-width="2" stroke-dasharray="6,5" class="vfade" style="animation-delay:.3s"/>'
++'<g class="vfade">'
++'<g id="wingL"><path d="M156,66 C130,30 84,34 92,62 C97,80 130,84 156,78 Z" fill="#ff8a65" stroke="#e64a19" stroke-width="1.5"/><path d="M156,84 C134,92 104,100 112,118 C119,131 146,110 156,94 Z" fill="#ffab91" stroke="#e64a19" stroke-width="1.5"/><circle cx="116" cy="58" r="5" fill="#d84315"/><circle cx="126" cy="106" r="4" fill="#d84315"/></g>'
++'<use href="#wingL" xlink:href="#wingL" transform="matrix(-1,0,0,1,320,0)"/>'
++'<ellipse cx="160" cy="80" rx="5" ry="23" fill="#5d4037"/>'
++'<circle cx="160" cy="53" r="6" fill="#5d4037"/>'
++'<path d="M157,48 Q150,37 143,33 M163,48 Q170,37 177,33" stroke="#5d4037" stroke-width="2" fill="none"/>'
++'</g>'
++'<text x="160" y="146" text-anchor="middle" font-size="10" font-weight="bold" fill="#c62828" class="vfade" style="animation-delay:.8s">Spiegelachse</text>'
++'</svg>',
+// 17 Winkel: spitz, recht, stumpf – Linien zeichnen sich
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Wie weit klappt etwas auf?</text>'
++'<path d="M55,110 L110,110" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw"/>'
++'<path d="M55,110 L94,71" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw" style="animation-delay:.15s"/>'
++'<circle cx="55" cy="110" r="3" fill="#37474f"/>'
++'<path d="M85,110 A30,30 0 0 0 76.2,88.8" stroke="#2e7d32" stroke-width="2" fill="none" class="vfade" style="animation-delay:.8s"/>'
++'<text x="96" y="97" font-size="11" font-weight="bold" fill="#2e7d32" class="vfade" style="animation-delay:.9s">45°</text>'
++'<text x="55" y="132" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.9s">spitz</text>'
++'<path d="M160,110 L215,110" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw" style="animation-delay:.3s"/>'
++'<path d="M160,110 L160,55" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw" style="animation-delay:.45s"/>'
++'<circle cx="160" cy="110" r="3" fill="#37474f"/>'
++'<path d="M172,110 L172,98 L160,98" stroke="#c62828" stroke-width="2" fill="none" class="vfade" style="animation-delay:.9s"/>'
++'<text x="186" y="95" font-size="11" font-weight="bold" fill="#c62828" class="vfade" style="animation-delay:1s">90°</text>'
++'<text x="160" y="132" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:1s">recht</text>'
++'<path d="M265,110 L310,110" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw" style="animation-delay:.6s"/>'
++'<path d="M265,110 L233,78" stroke="#37474f" stroke-width="2.5" stroke-linecap="round" pathLength="1" class="vdraw" style="animation-delay:.75s"/>'
++'<circle cx="265" cy="110" r="3" fill="#37474f"/>'
++'<path d="M293,110 A28,28 0 0 0 245.2,90.2" stroke="#1976d2" stroke-width="2" fill="none" class="vfade" style="animation-delay:1.2s"/>'
++'<text x="276" y="80" text-anchor="middle" font-size="11" font-weight="bold" fill="#1976d2" class="vfade" style="animation-delay:1.3s">135°</text>'
++'<text x="265" y="132" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:1.3s">stumpf</text>'
++'<text x="160" y="148" text-anchor="middle" font-size="9.5" fill="#78909c" class="vfade" style="animation-delay:1.5s">spitz: unter 90° · recht: genau 90° · stumpf: über 90°</text>'
++'</svg>',
+// 18 Volumen: Quader + Formel
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Wie viele Würfel passen hinein?</text>'
++'<g class="vfade"><polygon points="75,52 99,34 189,34 165,52" fill="#bbdefb" stroke="#1976d2" stroke-width="1.5"/><polygon points="165,52 189,34 189,106 165,124" fill="#64b5f6" stroke="#1976d2" stroke-width="1.5"/><rect x="75" y="52" width="90" height="72" fill="#90caf9" stroke="#1976d2" stroke-width="2"/></g>'
++'<text x="120" y="140" text-anchor="middle" font-size="11" font-weight="bold" fill="#37474f" class="vfade" style="animation-delay:.5s">3 cm</text>'
++'<text x="158" y="92" text-anchor="end" font-size="11" font-weight="bold" fill="#37474f" class="vfade" style="animation-delay:.6s">4 cm</text>'
++'<text x="187" y="42" font-size="10" font-weight="bold" fill="#37474f" class="vfade" style="animation-delay:.7s">2 cm</text>'
++'<text x="205" y="58" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.9s">V = Länge × Breite</text>'
++'<text x="205" y="72" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.9s">× Höhe</text>'
++'<text x="205" y="92" font-size="11" font-weight="bold" fill="#1976d2" class="vpop" style="animation-delay:1.1s">3 × 2 × 4 = 24 cm³</text>'
++'<text x="205" y="110" font-size="9" fill="#78909c" class="vfade" style="animation-delay:1.3s">4 Schichten à 6 Würfel</text>'
++'</svg>',
+// 19 Wahrscheinlichkeit: Münze, Würfel, Gummibärchen
+'<svg viewBox="0 0 320 150">'
++'<text x="160" y="14" text-anchor="middle" class="vt">Wie wahrscheinlich ist es?</text>'
++'<g class="vfade"><g class="vpulse"><circle cx="60" cy="62" r="30" fill="#f9a825" stroke="#f57f17" stroke-width="3"/><circle cx="60" cy="62" r="23" fill="none" stroke="#f57f17" stroke-width="1.5" stroke-dasharray="3,3"/><text x="60" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#e65100">Kopf</text><text x="60" y="76" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">50 %</text></g></g>'
++'<text x="58" y="112" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.4s">Münze: 1 von 2</text>'
++'<g class="vfade" style="animation-delay:.3s"><rect x="130" y="34" width="56" height="56" rx="10" fill="#fff" stroke="#37474f" stroke-width="2.5"/><circle cx="144" cy="48" r="4" fill="#37474f"/><circle cx="172" cy="48" r="4" fill="#37474f"/><circle cx="144" cy="62" r="4" fill="#37474f"/><circle cx="172" cy="62" r="4" fill="#37474f"/><circle cx="144" cy="76" r="4" fill="#37474f"/><circle cx="172" cy="76" r="4" fill="#37474f"/></g>'
++'<text x="162" y="112" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.6s">Würfel: jede Seite 1/6</text>'
++'<g class="vfade" style="animation-delay:.6s"><circle cx="227" cy="44" r="2.5" fill="#e53935"/><circle cx="237" cy="44" r="2.5" fill="#e53935"/><circle cx="232" cy="48" r="6" fill="#e53935"/><rect x="225" y="53" width="14" height="20" rx="7" fill="#e53935"/><circle cx="249" cy="44" r="2.5" fill="#e53935"/><circle cx="259" cy="44" r="2.5" fill="#e53935"/><circle cx="254" cy="48" r="6" fill="#e53935"/><rect x="247" y="53" width="14" height="20" rx="7" fill="#e53935"/><circle cx="271" cy="44" r="2.5" fill="#e53935"/><circle cx="281" cy="44" r="2.5" fill="#e53935"/><circle cx="276" cy="48" r="6" fill="#e53935"/><rect x="269" y="53" width="14" height="20" rx="7" fill="#e53935"/><g class="vpulse"><circle cx="293" cy="44" r="2.5" fill="#1e88e5"/><circle cx="303" cy="44" r="2.5" fill="#1e88e5"/><circle cx="298" cy="48" r="6" fill="#1e88e5"/><rect x="291" y="53" width="14" height="20" rx="7" fill="#1e88e5"/></g></g>'
++'<text x="265" y="92" text-anchor="middle" font-size="10" fill="#546e7a" class="vfade" style="animation-delay:.9s">3 rote, 1 blaue</text>'
++'<text x="160" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="#1976d2" class="vfade" style="animation-delay:1.1s">Chance auf blau: 1 von 4 = 1/4</text>'
++'<text x="160" y="146" text-anchor="middle" font-size="9.5" fill="#78909c" class="vfade" style="animation-delay:1.3s">schreiben wir als Bruch oder Prozent</text>'
++'</svg>'
+];
 
 /* ---------- Adventskalender (24 Türchen, 1.–24. Dezember) ---------- */
 const ADVENT=[
@@ -606,6 +895,7 @@ function readTopic(i){
     '<div class="qmeta">Entdecker-Stunde '+(i+1)+' · lies das Thema genau!</div>'+
     '<h2>'+t.emoji+' '+t.titel+'</h2>'+
     '<div class="story-text">'+t.text+'</div>'+
+    '<div class="topic-visual">'+VIS[i]+'</div>'+
     '<button class="btn green" id="q">Ich habe gelesen – jetzt die Herausforderungen! 🧠</button>'+
   '</div>';
   $id('q').onclick=()=>startQuiz('Entdecken: '+t.titel,buildTopicRound(i),null,i,'entdeckungen');

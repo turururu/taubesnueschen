@@ -12,7 +12,7 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Entdeckun
 | Fach | Inhalt |
 |---|---|
 | ➕ Mathe | 3 Level (Leicht / Mittel / Schwer), 10 Fragen pro Runde |
-| 🧭 Mathe-Entdeckungen | 19 Themen à 2 Herausforderungen (Geheimzahlen, Brüche, Potenzen, …) |
+| 🧭 Mathe-Entdeckungen | 19 Themen à 2 Herausforderungen mit animierten Erklärbildern (Geheimzahlen, Brüche, Potenzen, …) |
 | 🔤 Deutsch | 21 Fragen: Gegenteile, Wortarten, Mehrzahl, Satzbau |
 | 🇬🇧 Englisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
 | 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
