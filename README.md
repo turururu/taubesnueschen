@@ -1,4 +1,4 @@
-# 🛷 Taubesnüschen – Das Lernspiel
+# 🛷 TaubesNüsschen – Das Lernspiel
 
 Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
 

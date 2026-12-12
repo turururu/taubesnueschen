@@ -40,7 +40,7 @@ assert(starsFrom(10,10)===3&&starsFrom(9,10)===3&&starsFrom(6,10)===2&&starsFrom
 assert(starsFrom(3,3)===3&&starsFrom(2,3)===2&&starsFrom(1,3)===1&&starsFrom(0,3)===0,'story star thresholds');
 const src={q:'x',options:['a','b','c','d'],a:2,hint:''};
 for(let r=0;r<200;r++){const s=shuffleOpts(src);assert(s.options[s.a]==='c','shuffle keeps answer correct');assert(s.options.length===4,'shuffle length')}
-// v7: Titel-Klick ("Taubesnüschen") zurück zum Anfang (Menü)
+// v7: Titel-Klick ("TaubesNüsschen") zurück zum Anfang (Menü)
 assert(typeof _els['htitle'].onclick==='function','htitle onclick registriert');
 startQuiz('Mathe',buildMathRound('leicht'),'mathe',null);
 assert(S.screen==='quiz','Quiz gestartet');
