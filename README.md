@@ -15,7 +15,7 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Entdeckun
 | 🧭 Mathe-Entdeckungen | 19 Themen à 2 Herausforderungen mit animierten Erklärbildern (Geheimzahlen, Brüche, Potenzen, …) |
 | 🔤 Deutsch | 21 Fragen: Gegenteile, Wortarten, Mehrzahl, Satzbau |
 | 🇬🇧 Englisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
-| 🇧🇷 Portugiesisch | 21 Fragen: Vokabeln, Zahlen, Grüße – aus Brasilien |
+| 🇵🇹 Portugiesisch | 21 Fragen: Vokabeln, Zahlen, Grüße – aus Portugal |
 | 🇫🇷 Französisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
 | 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
 | 🎄 Adventskalender | 24 Türchen – im Dezember öffnet jeden Tag ein Türchen |

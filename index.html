@@ -83,7 +83,7 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v10</div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v11</div>
   <div class="h-right"><span id="starcount">⭐ 0 / 86</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
@@ -221,7 +221,7 @@ function buildEnglischRound(){
   return [...ENGLISCH].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
-/* ---------- Portugiesisch-Fragen (Brasilien) ---------- */
+/* ---------- Portugiesisch-Fragen (Portugal) ---------- */
 const PORTUGUES=[
 {q:'Wie heißt „Hund" auf Portugiesisch?',options:['cachorro','gato','pássaro','peixe'],a:0,hint:'cachorro = Hund'},
 {q:'Wie heißt „Katze" auf Portugiesisch?',options:['gato','cachorro','vaca','porco'],a:0,hint:'gato = Katze'},
@@ -235,15 +235,15 @@ const PORTUGUES=[
 {q:'Wie heißt „die Sonne" auf Portugiesisch?',options:['sol','lua','estrela','céu'],a:0,hint:'sol = die Sonne'},
 {q:'Wie heißt „das Wasser" auf Portugiesisch?',options:['água','leite','suco','chá'],a:0,hint:'água = das Wasser'},
 {q:'Was bedeutet „obrigado"?',options:['Danke','Bitte','Entschuldigung','Tschüss'],a:0,hint:'obrigado = Danke'},
-{q:'Wie sagt man „Hallo" auf Portugiesisch?',options:['Oi','Tchau','Obrigado','Por favor'],a:0,hint:'Oi = Hallo – so grüßt man in Brasilien!'},
-{q:'Wie sagt man „Tschüss" auf Portugiesisch?',options:['Tchau','Oi','Por favor','Boa noite'],a:0,hint:'Tchau = Tschüss'},
+{q:'Wie sagt man „Hallo" auf Portugiesisch?',options:['Olá','Tchau','Obrigado','Por favor'],a:0,hint:'Olá = Hallo – so grüßt man in Portugal!'},
+{q:'Wie sagt man „Tschüss" auf Portugiesisch?',options:['Tchau','Olá','Por favor','Boa noite'],a:0,hint:'Tchau = Tschüss'},
 {q:'Wie heißt „der Vogel" auf Portugiesisch?',options:['pássaro','peixe','sapo','abelha'],a:0,hint:'pássaro = der Vogel'},
 {q:'Wie heißt „das Haus" auf Portugiesisch?',options:['escola','rua','casa','porta'],a:2,hint:'casa = das Haus'},
 {q:'Was bedeutet „por favor"?',options:['Bitte','Danke','Hallo','Sorry'],a:0,hint:'por favor = bitte'},
 {q:'Was bedeutet „de nada"?',options:['Bitte sehr','Danke','Hallo','Tschüss'],a:0,hint:'de nada = Bitte sehr – sagt man auf „Danke"'},
 {q:'Welche Farbe ist „amarelo"?',options:['Gelb','Rot','Grün','Blau'],a:0,hint:'amarelo = gelb'},
 {q:'Wie heißt „die Schule" auf Portugiesisch?',options:['escola','casa','mercado','parque'],a:0,hint:'escola = die Schule'},
-{q:'Wie sagt man „Gute Nacht" auf Portugiesisch?',options:['Boa noite','Bom dia','Boa tarde','Oi'],a:0,hint:'boa noite = Gute Nacht'}
+{q:'Wie sagt man „Gute Nacht" auf Portugiesisch?',options:['Boa noite','Bom dia','Boa tarde','Olá'],a:0,hint:'boa noite = Gute Nacht'}
 ];
 function buildPortuguesRound(){
   return [...PORTUGUES].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
@@ -806,8 +806,8 @@ function renderMenu(){
     '<div class="stars-mini">'+starStr(BEST.englisch)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-portugues">'+
-    '<div class="menu-emoji">🇧🇷</div>'+
-    '<div><h2>Portugiesisch</h2><p>Oi! Erste Wörter aus Brasilien</p></div>'+
+    '<div class="menu-emoji">🇵🇹</div>'+
+    '<div><h2>Portugiesisch</h2><p>Olá! Erste Wörter aus Portugal</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.portugues)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-francais">'+
