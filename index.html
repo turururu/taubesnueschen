@@ -66,7 +66,7 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v7</div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v8</div>
   <div class="h-right"><span id="starcount">⭐ 0 / 80</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
@@ -112,7 +112,7 @@ function saveBest(){store.set('best',BEST)}
 function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
 function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 80'}
 
-/* ---------- Mathe-Fragen (Anton-Stil) ---------- */
+/* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
   let q,ans;
   if(diff==='leicht'){
@@ -146,7 +146,7 @@ function buildMathRound(diff){
   return items;
 }
 
-/* ---------- Deutsch-Fragen (Anton-Stil) ---------- */
+/* ---------- Deutsch-Fragen ---------- */
 const DEUTSCH=[
 {q:'Welches Wort ist das Gegenteil von „groß“?',options:['klein','hoch','weit','dick'],a:0,hint:'Groß ↔ klein.'},
 {q:'Welches Wort ist das Gegenteil von „schnell“?',options:['langsam','fleißig','laut','frisch'],a:0,hint:'Schnell ↔ langsam.'},
@@ -174,7 +174,7 @@ function buildDeutschRound(){
   return [...DEUTSCH].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
-/* ---------- Englisch-Fragen (Anton-Stil) ---------- */
+/* ---------- Englisch-Fragen ---------- */
 const ENGLISCH=[
 {q:'Wie heißt „Hund" auf Englisch?',options:['dog','cat','bird','mouse'],a:0,hint:'dog = Hund'},
 {q:'Wie heißt „Katze" auf Englisch?',options:['cat','dog','cow','pig'],a:0,hint:'cat = Katze'},
@@ -350,14 +350,14 @@ const ADVENT=[
 ];
 function adventOpen(){const d=new Date();return d.getMonth()===11?d.getDate():0}
 
-/* ---------- Lesegeschichten (Antolin-Stil) ---------- */
+/* ---------- Lesegeschichten ---------- */
 const GESCH=[
 {titel:'Der Sternenschnee',emoji:'🌟',
-text:'Es schneite dick in Silbertäln. Auf dem Dach der Schule stand der Leseschlitten von Antolin und glomm im Mondlicht. Da rutschte es: Ein kleines Sternchen fiel vom Schlitten und verschwand im weißen Schnee.\n\n„Oh nein!“ rief Antolin. „Ohne Sternchen kann der Schlitten nicht fliegen. Dann kann er keine Bücher mehr zu den Kindern bringen!“\n\nAntolin suchte und suchte, doch nichts war zu sehen. Da hörte er ein leises Rufen: „Huiuiui – hier bin ich!“ Das Sternchen lag mitten im Schnee und leuchtete nur schwach.\n\n„Komm mit!“ sagte Antolin freundlich. „Zusammen sind wir wieder komplett.“ Und von da an flog der Schlitten wieder frei über die Dächer – mit neuem Sternchen und vielen, vielen Geschichten.',
+text:'Es schneite dick in Silbertäln. Auf dem Dach der Schule stand der Leseschlitten von Nils und glomm im Mondlicht. Da rutschte es: Ein kleines Sternchen fiel vom Schlitten und verschwand im weißen Schnee.\n\n„Oh nein!“ rief Nils. „Ohne Sternchen kann der Schlitten nicht fliegen. Dann kann er keine Bücher mehr zu den Kindern bringen!“\n\nNils suchte und suchte, doch nichts war zu sehen. Da hörte er ein leises Rufen: „Huiuiui – hier bin ich!“ Das Sternchen lag mitten im Schnee und leuchtete nur schwach.\n\n„Komm mit!“ sagte Nils freundlich. „Zusammen sind wir wieder komplett.“ Und von da an flog der Schlitten wieder frei über die Dächer – mit neuem Sternchen und vielen, vielen Geschichten.',
 fragen:[
  {q:'Was passierte auf dem Dach der Schule?',options:['Der Schlitten verlor ein Sternchen','Der Schlitten wurde gestohlen','Es begann zu regnen'],a:0,hint:'Ein Sternchen fiel vom Schlitten.'},
  {q:'Warum war das Sternchen so wichtig?',options:['Der Schlitten konnte ohne es nicht fliegen','Es war sehr teuer','Es gehörte der Schule'],a:0,hint:''},
- {q:'Wie fühlte sich Antolin, als das Sternchen fehlte?',options:['sorgt und traurig','freudig','ganz egal'],a:0,hint:''}
+ {q:'Wie fühlte sich Nils, als das Sternchen fehlte?',options:['sorgt und traurig','freudig','ganz egal'],a:0,hint:''}
 ]},
 {titel:'Fips und der goldene Herbst',emoji:'🍂',
 text:'Der Igel Fips lief durch den Wald. Es war Herbst, und die Bäume warfen bunte Blätter auf den Boden: goldgelb, rot und braun.\n\n„Ich suche das schönste Blatt!“ murmelte Fips. Stundenlang lief er umher, doch jedes Blatt gefiel ihm nur halb so gut wie das nächste. Müde setzte er sich auf einen Baumstumpf.\n\nDa kam das Eichhörnchen Husch gesprungen. „Du siehst traurig aus, Fips!“ „Ich finde kein einziges wirklich schönes Blatt“, seufzte der Igel.\n\nHusch lachte: „Nimm alle mit! Zusammen sind sie wie ein Regenbogen!“ Fips tat, wie das Eichhörnchen sagte. Zu Hause klebte er die Blätter zusammen – und es entstand das bunte, schönste Bilderbuch weit und breit.',
@@ -422,7 +422,7 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>Taubesnüschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe &amp; Entdeckungen, Deutsch &amp; Englisch im Anton-Stil – und Geschichten lesen mit dem Leseschlitten wie bei Antolin.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe &amp; Entdeckungen, Deutsch &amp; Englisch – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
@@ -440,7 +440,7 @@ function renderMenu(){
   '<div class="card"><h2>🎒 Wähle ein Fach</h2></div>'+
   '<div class="card menu-card" id="m-mathe">'+
     '<div class="menu-emoji">➕</div>'+
-    '<div><h2>Mathe</h2><p>Anton-Stil: Rechne dich hoch!</p></div>'+
+    '<div><h2>Mathe</h2><p>Rechne dich hoch!</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.mathe)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-entdecken">'+
@@ -450,17 +450,17 @@ function renderMenu(){
   '</div>'+
   '<div class="card menu-card" id="m-deutsch">'+
     '<div class="menu-emoji">🔤</div>'+
-    '<div><h2>Deutsch</h2><p>Anton-Stil: Wörter, Regeln, Wortspiele</p></div>'+
+    '<div><h2>Deutsch</h2><p>Wörter, Regeln, Wortspiele</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.deutsch)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-englisch">'+
     '<div class="menu-emoji">🇬🇧</div>'+
-    '<div><h2>Englisch</h2><p>Anton-Stil: Vokabeln, Zahlen, kleine Grammatik</p></div>'+
+    '<div><h2>Englisch</h2><p>Vokabeln, Zahlen, kleine Grammatik</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.englisch)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
-    '<div><h2>Lesen</h2><p>Antolin-Stil: Geschichten &amp; Sternchen</p></div>'+
+    '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
     '<div class="stars-mini">'+BEST.geschichten.reduce((a,b)=>a+b,0)+' / 9 ⭐</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-advent">'+
@@ -560,7 +560,7 @@ function finishQuiz(){
 function renderLesen(){
   app.innerHTML=
   '<div class="card"><h2>📖 Lies eine Geschichte</h2>'+
-  '<p>Lies genau – dann sammelst du Sternchen wie bei Antolin!</p></div>'+
+  '<p>Lies genau – dann sammelst du Sternchen!</p></div>'+
   GESCH.map((g,i)=>
     '<div class="card menu-card" data-s="'+i+'">'+
       '<div class="menu-emoji">'+g.emoji+'</div>'+
@@ -576,7 +576,7 @@ function readStory(i){
   const g=GESCH[i];
   app.innerHTML=
   '<div class="card">'+
-    '<div class="qmeta">Antolin-Lesestunde '+(i+1)+' · lies die Geschichte genau!</div>'+
+    '<div class="qmeta">Lesestunde '+(i+1)+' · lies die Geschichte genau!</div>'+
     '<h2>'+g.emoji+' '+g.titel+'</h2>'+
     '<div class="story-text">'+g.text+'</div>'+
     '<button class="btn green" id="q">Ich habe gelesen – jetzt die Fragen! 🐛</button>'+

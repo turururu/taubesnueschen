@@ -1,11 +1,11 @@
 # 🛷 Taubesnüschen – Das Lernspiel
 
-Ein einzelnes HTML-Lernspiel für Kinder – im Stil von **Anton** (Mathe-Quiz) und **Antolin** (Leseförderung mit Leseschlitten). Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
+Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Entdeckungen und Lesegeschichten mit Sternchen. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
 
 ## 🎮 Spielen
 
 - **Lokal:** `index.html` doppelklicken (läuft komplett offline im Browser)
-- **Online:** [GitHub Pages](https://turururu.github.io/anton-antolin/)
+- **Online:** [GitHub Pages](https://turururu.github.io/taubesnueschen/)
 
 ## ✨ Inhalte
 
@@ -15,7 +15,7 @@ Ein einzelnes HTML-Lernspiel für Kinder – im Stil von **Anton** (Mathe-Quiz) 
 | 🧭 Mathe-Entdeckungen | 19 Themen à 2 Herausforderungen (Geheimzahlen, Brüche, Potenzen, …) |
 | 🔤 Deutsch | 21 Fragen: Gegenteile, Wortarten, Mehrzahl, Satzbau |
 | 🇬🇧 Englisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
-| 📖 Lesen | 3 Lesegeschichten mit Fragen (Antolin-Stil) |
+| 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
 | 🎄 Adventskalender | 24 Türchen – im Dezember öffnet jeden Tag ein Türchen |
 
 ⭐ **Sternesammeln:** max. 80 Sterne (Mathe 3 + Deutsch 3 + Englisch 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
@@ -48,6 +48,3 @@ tests/stubs.js      – DOM/localStorage-Stub für Node
 tests/seed_old_save.js – alter Spielstand für Migrations-Tests
 ```
 
-## 📝 Hinweis
-
-Ein Lern-Spiel zum Ausprobieren – keine offizielle App von Anton oder Antolin.
