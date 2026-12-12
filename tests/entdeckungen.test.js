@@ -49,7 +49,7 @@ answer(S.items[S.i].a);_els['next'].onclick();
 answer(S.items[S.i].a);_els['next'].onclick();
 assert(BEST.entdeckungen[0]===2,'perfekte Thema-Runde -> 2 Sterne (bekam '+BEST.entdeckungen[0]+')');
 assert(totalStars()===2,'totalStars zaehlt Entdeckungen (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 95')>0,'Sterne-Anzeige / 95');
+assert($id('starcount').textContent.indexOf('/ 98')>0,'Sterne-Anzeige / 98');
 
 /* --- Nochmal-Button fuer Entdecken --- */
 _els['again'].onclick();

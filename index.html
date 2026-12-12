@@ -77,14 +77,20 @@ h2{margin:.2em 0 .4em}
 .vpulse{transform-box:fill-box;transform-origin:center;animation:vpulse2 1.4s ease-in-out infinite}
 .vslide{animation:vslide3 1.4s ease .6s forwards}
 .vsettle{transform-origin:160px 58px;animation:vsettle2 2.4s ease .3s forwards}
+.simon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:430px;margin:16px auto}
+.simon-star{aspect-ratio:1/1;border:none;border-radius:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:.5;transition:opacity .12s,transform .12s}
+.simon-star svg{width:64%;height:64%;pointer-events:none}
+.simon-star:disabled{cursor:default}
+.simon-star.lit{opacity:1;transform:scale(1.07)}
+.simon-star.lit svg{filter:drop-shadow(0 0 12px currentColor)}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 </style>
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v13</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 95</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v14</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 98</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -119,20 +125,21 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
 if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
 if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
 if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
 if(BEST.literatur==null)BEST.literatur=0; // alter Spielstand ohne Literatur
 if(BEST.kunst==null)BEST.kunst=0; // alter Spielstand ohne Kunst
+if(BEST.simon==null)BEST.simon=0; // alter Spielstand ohne Sternchen-Simon
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 95'}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 98'}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -856,12 +863,12 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>Taubesnüschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur – und Geschichten lesen mit dem Leseschlitten.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Sternchen-Simon – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
     '<h2>So funktioniert\'s</h2>'+
-    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Lesen oder den Adventskalender 🎄<br>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Sternchen-Simon, Lesen oder den Adventskalender 🎄<br>'+
     '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
     '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
   '</div>'+
@@ -926,6 +933,11 @@ function renderMenu(){
     '<div class="menu-emoji">🎄</div>'+
     '<div><h2>Adventskalender</h2><p>24 Türchen – im Dezember öffnet jeden Tag eins</p></div>'+
     '<div class="stars-mini">'+BEST.advent.filter(b=>b>0).length+' / 24 ⭐</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-simon">'+
+    '<div class="menu-emoji">🌟</div>'+
+    '<div><h2>Sternchen-Simon</h2><p>Merke dir die Sternchen-Reihe!</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.simon)+'</div>'+
   '</div>';
   $id('m-mathe').onclick=()=>{S={screen:'mathe-diff'};render()};
   $id('m-entdecken').onclick=()=>{S={screen:'entdecken'};render()};
@@ -938,6 +950,7 @@ function renderMenu(){
   $id('m-kunst').onclick=()=>startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
   $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
   $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
+  $id('m-simon').onclick=()=>startSimon();
 }
 
 function renderMathDiff(){
@@ -1170,9 +1183,94 @@ function adventAnswer(k){
   updateStars();
 }
 
+/* ---------- Sternchen-Simon ---------- */
+const SIMON_TONES=[262,330,392,523]; // C4 E4 G4 C5 – jede Sternchen hat eigenen Ton
+const SIMON_COLORS=['#e53935','#fdd835','#1e88e5','#43a047'];
+const SIMON_BG=['#ffcdd2','#fff9c4','#bbdefb','#c8e6c9'];
+const SIMON_STAR='50,9 61,39 93,40 67,60 76,90 50,72 24,90 33,60 7,40 39,39';
+function starsFromSimon(r){return r>=6?3:r>=4?2:r>=2?1:0}
+function simonLive(tok){return S.screen==='simon'&&S.token===tok} // alte Timers verwerfen, wenn man das Spiel verlassen hat
+function startSimon(){S={screen:'simon',phase:'intro',seq:[],pIdx:0,round:0,token:(S.token||0)+1};render()}
+function simonBegin(){S.token=(S.token||0)+1;S.seq=[];S.pIdx=0;S.round=0;S.phase='show';render();simonNextRound()}
+function simonNextRound(){S.round++;S.seq.push(rnd(0,3));S.pIdx=0;S.phase='show';render();simonPlay(0)}
+function simonPlay(i){
+  const tok=S.token;
+  if(i>=S.seq.length){setTimeout(()=>{if(!simonLive(tok))return;S.phase='input';render()},380);return}
+  const idx=S.seq[i];
+  beep(SIMON_TONES[idx],.3);
+  const els=app.querySelectorAll('.simon-star');
+  if(els[idx])els[idx].classList.add('lit');
+  setTimeout(()=>{
+    if(!simonLive(tok))return;
+    const e2=app.querySelectorAll('.simon-star');
+    if(e2[idx])e2[idx].classList.remove('lit');
+    setTimeout(()=>{if(!simonLive(tok))return;simonPlay(i+1)},200);
+  },480);
+}
+function simonTap(i){
+  if(S.phase!=='input')return;
+  const tok=S.token;
+  beep(SIMON_TONES[i],.25);
+  const els=app.querySelectorAll('.simon-star');
+  if(els[i]){els[i].classList.add('lit');setTimeout(()=>{if(simonLive(tok))els[i].classList.remove('lit')},200)}
+  if(i===S.seq[S.pIdx]){
+    S.pIdx++;
+    if(S.pIdx<S.seq.length){const pr=$id('simon-prog');if(pr)pr.textContent=S.pIdx+' / '+S.seq.length;return}
+    S.phase='wait';render();sndOk();
+    setTimeout(()=>{if(!simonLive(tok))return;simonNextRound()},850);
+  }else{
+    sndNo();
+    const done=S.round-1,stars=starsFromSimon(done);
+    if(stars>BEST.simon){BEST.simon=stars;saveBest()}
+    S.phase='over';render();
+    if(stars===3){sndWin();confetti()}
+  }
+}
+function renderSimon(){
+  if(S.phase==='intro'){
+    app.innerHTML=
+    '<div class="card" style="text-align:center">'+
+      '<div style="font-size:3rem">🌟</div>'+
+      '<h2>Sternchen-Simon</h2>'+
+      '<p>Die Sternchen leuchten in einer Reihe und piepsen. Merke dir die Reihe und tippe sie in gleicher Reihenfolge nach!</p>'+
+      '<p>Jede Runde wird die Reihe um ein Sternchen länger.<br>2 Runden geschafft → ⭐ · 4 Runden → ⭐⭐ · 6 Runden → ⭐⭐⭐</p>'+
+      '<button class="btn green" id="s-start">▶ Start</button>'+
+      '<button class="btn alt" id="back">← Zurück</button>'+
+    '</div>';
+    $id('s-start').onclick=()=>simonBegin();
+    $id('back').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
+  if(S.phase==='over'){
+    const done=S.round-1,stars=starsFromSimon(done);
+    app.innerHTML=
+    '<div class="card" style="text-align:center">'+
+      '<h2>🌟 Sternchen-Simon – Ergebnis</h2>'+
+      '<div class="bigstars">'+starStr(stars)+'</div>'+
+      '<p style="font-size:1.2rem"><b>'+(done===0?'Leider keine Runde geschafft – probier es nochmal!':done+(done===1?' Runde':' Runden')+' geschafft!')+'</b></p>'+
+      '<p>'+praise(stars)+'</p>'+
+      '<button class="btn" id="again">🔄 Nochmal</button>'+
+      '<button class="btn alt" id="menu">🎒 Zum Menü</button>'+
+    '</div>';
+    $id('again').onclick=()=>simonBegin();
+    $id('menu').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
+  const status=S.phase==='show'?'👀 Schau gut zu – die Sternchen leuchten…':S.phase==='wait'?'✨ Stark! Die Reihe wird länger…':'🌟 Jetzt du! Tippe die Reihe nach!';
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Sternchen-Simon · Runde '+S.round+' · Reihe: '+S.seq.length+' Sternchen'+(S.phase==='input'?' · <span id="simon-prog">'+S.pIdx+' / '+S.seq.length+'</span> richtig':'')+'</div>'+
+    '<p>'+status+'</p>'+
+    '<div class="simon-grid">'+SIMON_COLORS.map((c,i)=>'<button class="simon-star" data-s="'+i+'"'+(S.phase!=='input'?' disabled':'')+' style="background:'+SIMON_BG[i]+';color:'+c+'"><svg viewBox="0 0 100 100"><polygon points="'+SIMON_STAR+'" fill="currentColor"/></svg></button>').join('')+'</div>'+
+    '<button class="btn alt" id="back">← Zurück</button>'+
+  '</div>';
+  app.querySelectorAll('.simon-star').forEach(b=>b.onclick=()=>simonTap(parseInt(b.dataset.s,10)));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
 function render(){
   updateStars();
-  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor})[S.screen]();
+  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon})[S.screen]();
 }
 render();
 </script>
