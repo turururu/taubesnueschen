@@ -83,8 +83,8 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v11</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 86</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v12</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 89</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -119,17 +119,18 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
 if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
 if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
+if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 86'}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 89'}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -275,6 +276,34 @@ const FRANCAIS=[
 ];
 function buildFrancaisRound(){
   return [...FRANCAIS].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Geometrie-Fragen ---------- */
+const GEOMETRIE=[
+{q:'Wie viele Ecken hat ein Dreieck?',options:['3','4','5','6'],a:0,hint:'Drei – deshalb heißt es Dreieck!'},
+{q:'Wie viele Seiten hat ein Quadrat?',options:['4','3','5','8'],a:0,hint:'Alle vier Seiten sind gleich lang.'},
+{q:'Welche Form ist rund und hat keine Ecken?',options:['Quadrat','Dreieck','Kreis','Raute'],a:2,hint:'Ein Kreis kann rollen – hat aber keine Ecken.'},
+{q:'Wie viele Ecken hat ein Rechteck?',options:['4','3','6','2'],a:0,hint:'Vier Ecken – wie eine Tür oder ein Buch.'},
+{q:'Welche Form hat ein Fußball?',options:['Kugel','Würfel','Zylinder','Pyramide'],a:0,hint:'Eine Kugel kann überall rollen.'},
+{q:'Wie viele Seiten hat ein Würfel?',options:['4','6','8','12'],a:1,hint:'Vorne, hinten, oben, unten, links, rechts.'},
+{q:'Welcher Körper ist wie eine Dose?',options:['Zylinder','Kugel','Würfel','Kegel'],a:0,hint:'Dose, Glas oder Rolle Klebeband: Zylinder.'},
+{q:'Welcher Körper hat eine Spitze und einen runden Boden?',options:['Kegel','Kugel','Würfel','Zylinder'],a:0,hint:'Ein Kegel – wie ein Hut oder eine Eistüte.'},
+{q:'Welche Form hat die Vorderseite einer Tür?',options:['Rechteck','Kreis','Dreieck','Kugel'],a:0,hint:'Lang, vier Ecken: ein Rechteck.'},
+{q:'Was bedeutet „Symmetrie"?',options:['Zwei gleiche Hälften als Spiegelbild','Eine sehr große Form','Eine Form ohne Ecken','Eine sehr lange Linie'],a:0,hint:'Symmetrie = Spiegelachse: links und rechts gleich.'},
+{q:'Welcher Buchstabe ist symmetrisch (senkrechte Spiegelachse)?',options:['M','S','F','G'],a:0,hint:'M sieht links und rechts gleich aus.'},
+{q:'Wie heißt ein Winkel, der genau 90 Grad hat?',options:['spitzer Winkel','stumpfer Winkel','rechter Winkel','flacher Winkel'],a:2,hint:'Der rechte Winkel ist die Ecke vom Quadrat.'},
+{q:'Welcher Winkel ist größer?',options:['stumpfer Winkel','spitzer Winkel','beide gleich','nicht zu messen'],a:0,hint:'Stumpf: über 90 Grad. Spitz: unter 90 Grad.'},
+{q:'Was misst der Umfang?',options:['Die Linie ringsherum','Die Fläche innen','Das Gewicht','Die Höhe'],a:0,hint:'Umfang = Zaun rundherum, Fläche = Rasen innen.'},
+{q:'Wie rechnet man die Fläche eines Rechtecks?',options:['Länge + Breite','Länge × Breite','Länge – Breite','Länge : Breite'],a:1,hint:'Fläche = Länge × Breite.'},
+{q:'Was passt NICHT zu den runden Formen?',options:['Würfel','Kugel','Rad','Mond'],a:0,hint:'Ein Würfel hat Ecken – die anderen sind rund.'},
+{q:'Wie viele Ecken hat ein Fünfeck?',options:['5','4','6','3'],a:0,hint:'Fünf – deshalb Fünfeck.'},
+{q:'Welche Form hat ein Stoppschild?',options:['Siebeneck','Fünfeck','Neuneck','Achteck'],a:3,hint:'Acht Ecken – Achteck (auch Oktagon genannt).'},
+{q:'Welche dieser Formen ist ein Körper (3D)?',options:['Würfel','Kreis','Quadrat','Dreieck'],a:0,hint:'Der Würfel hat oben, vorne und Seite – die anderen sind flach.'},
+{q:'Was entsteht, wenn zwei Linien sich treffen?',options:['Eine Ecke','Eine Kugel','Eine Waage','Ein Kreis'],a:0,hint:'Wo sich zwei Linien treffen, entsteht eine Ecke.'},
+{q:'Wie viele Ecken hat ein Sechseck?',options:['6','5','8','4'],a:0,hint:'Sechs – Bienenwaben sind sechseckig.'}
+];
+function buildGeometrieRound(){
+  return [...GEOMETRIE].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
 /* ---------- Mathe-Entdeckungen & Geometrie (aus dem PDF) ---------- */
@@ -769,12 +798,12 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>Taubesnüschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe &amp; Entdeckungen, Deutsch, Englisch, Portugiesisch &amp; Französisch – und Geschichten lesen mit dem Leseschlitten.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Englisch, Portugiesisch &amp; Französisch – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
     '<h2>So funktioniert\'s</h2>'+
-    '<p>🎒 Wähle Mathe, Entdeckungen, Deutsch, Englisch, Portugiesisch, Französisch, Lesen oder den Adventskalender 🎄<br>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Englisch, Portugiesisch, Französisch, Lesen oder den Adventskalender 🎄<br>'+
     '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
     '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
   '</div>'+
@@ -794,6 +823,11 @@ function renderMenu(){
     '<div class="menu-emoji">🧭</div>'+
     '<div><h2>Mathe-Entdeckungen</h2><p>19 Themen: von Geheimzahlen bis Unendlichkeit</p></div>'+
     '<div class="stars-mini">'+BEST.entdeckungen.reduce((a,b)=>a+b,0)+' / 38 ⭐</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-geometrie">'+
+    '<div class="menu-emoji">📐</div>'+
+    '<div><h2>Geometrie</h2><p>Formen, Winkel, Körper &amp; Symmetrie</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.geometrie)+'</div>'+
   '</div>'+
   '<div class="card menu-card" id="m-deutsch">'+
     '<div class="menu-emoji">🔤</div>'+
@@ -827,6 +861,7 @@ function renderMenu(){
   '</div>';
   $id('m-mathe').onclick=()=>{S={screen:'mathe-diff'};render()};
   $id('m-entdecken').onclick=()=>{S={screen:'entdecken'};render()};
+  $id('m-geometrie').onclick=()=>startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
   $id('m-deutsch').onclick=()=>startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
   $id('m-englisch').onclick=()=>startQuiz('Englisch',buildEnglischRound(),'englisch',null);
   $id('m-portugues').onclick=()=>startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
@@ -913,6 +948,7 @@ function finishQuiz(){
     else if(S.label==='Englisch')startQuiz('Englisch',buildEnglischRound(),'englisch',null);
     else if(S.label==='Portugiesisch')startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
     else if(S.label==='Französisch')startQuiz('Französisch',buildFrancaisRound(),'francais',null);
+    else if(S.label==='Geometrie')startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
     else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
   };
   $id('menu').onclick=()=>{S={screen:'menu'};render()};

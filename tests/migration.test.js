@@ -4,6 +4,7 @@ assert(BEST.mathe===2&&BEST.deutsch===1,'alter Stand erhalten');
 assert(BEST.englisch===0,'fehlender englisch-Key -> 0');
 assert(BEST.portugues===0,'fehlender portugues-Key -> 0');
 assert(BEST.francais===0,'fehlender francais-Key -> 0');
+assert(BEST.geometrie===0,'fehlender geometrie-Key -> 0');
 assert(Array.isArray(BEST.geschichten)&&BEST.geschichten[2]===2,'geschichten erhalten');
 assert(totalStars()===6,'totalStars mit altem Stand (bekam '+totalStars()+')');
 S={screen:'menu'};render();

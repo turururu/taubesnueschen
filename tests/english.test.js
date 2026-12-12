@@ -32,7 +32,7 @@ startQuiz('Englisch',buildEnglischRound(),'englisch',null);
 for(let q=0;q<S.items.length;q++){answer(S.items[S.i].a);_els['next'].onclick();}
 assert(BEST.englisch===3,'perfekte Englisch-Runde -> 3 Sterne (bekam '+BEST.englisch+')');
 assert(totalStars()===3,'totalStars zaehlt Englisch (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 86')>0,'Sterne-Anzeige / 86');
+assert($id('starcount').textContent.indexOf('/ 89')>0,'Sterne-Anzeige / 89');
 
 /* --- Nochmal-Button fuer Englisch --- */
 _els['again'].onclick();
