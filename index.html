@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taubesnüschen – Das Lernspiel</title>
+<style>
+:root{--blue:#1976d2;--green:#2e7d32;--red:#c62828;--amber:#f9a825}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+  background:linear-gradient(180deg,#8ecdf5 0%,#dceffd 45%,#fdf8e9 100%);
+  min-height:100vh;color:#263238}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px;background:#ffffffcc;backdrop-filter:blur(6px);border-bottom:2px solid #ffffffaa}
+.h-title{font-weight:bold;font-size:1.05rem}
+.h-right{display:flex;gap:10px;align-items:center;font-weight:bold}
+#mute{border:none;background:none;font-size:1.3rem;cursor:pointer}
+main{max-width:680px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 18px #0002;padding:22px;margin:14px 0}
+h1{font-size:2rem;margin:.2em 0}
+h2{margin:.2em 0 .4em}
+.btn{display:inline-block;border:none;border-radius:14px;padding:12px 22px;font-size:1.05rem;font-weight:bold;
+  cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 3px 0 #0d47a1aa;transition:transform .08s;margin:4px 6px 4px 0;font-family:inherit}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}
+.btn.green{background:var(--green);box-shadow:0 3px 0 #1b5e20aa}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.1rem;
+  border-radius:14px;border:2px solid #cfd8dc;background:#fff;cursor:pointer;font-family:inherit}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#f2f8ff}
+.opt:disabled{cursor:default}
+.opt.correct{background:#e8f5e9;border-color:var(--green)}
+.opt.wrong{background:#ffebee;border-color:var(--red)}
+.opt .mark{float:right;font-weight:bold}
+.hint{background:#fff8e1;border-left:5px solid var(--amber);padding:10px 12px;border-radius:8px;margin:12px 0}
+.track{position:relative;height:42px;background:#e3f2fd;border-radius:21px;margin:14px 0 6px;border:2px solid #bbdefb}
+.sled{position:absolute;top:6px;font-size:26px;transition:left .6s ease}
+.flag{position:absolute;right:6px;top:8px;font-size:22px}
+.track-label{font-size:.85rem;color:#546e7a;text-align:center}
+.qmeta{color:#546e7a;font-weight:bold}
+.bigstars{font-size:2.6rem;letter-spacing:8px;text-align:center;margin:8px 0}
+.menu-card{display:flex;gap:14px;align-items:center;cursor:pointer;border:3px solid transparent;transition:border-color .1s}
+.menu-card:hover{border-color:var(--blue)}
+.menu-emoji{font-size:2.4rem}
+.menu-card h2{margin:0}
+.menu-card p{margin:4px 0 0;color:#546e7a}
+.stars-mini{margin-left:auto;font-size:1.05rem;white-space:nowrap}
+.story-text{font-size:1.15rem;line-height:1.65;white-space:pre-line}
+.diff-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.footer-note{text-align:center;color:#78909c;font-size:.8rem;margin:18px 0}
+.confetti{position:fixed;top:-40px;z-index:9;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.door-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+.door{border:2px solid #cfd8dc;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;background:#fff;transition:transform .08s,border-color .1s}
+.door:hover{border-color:var(--red);transform:translateY(-2px)}
+.door-no{font-size:.72rem;font-weight:bold;color:#546e7a}
+.door-emoji{font-size:1.7rem;margin:3px 0}
+.door-sub{font-size:.68rem;color:#78909c}
+.door-locked{opacity:.55;cursor:default}
+.door-locked:hover{border-color:#cfd8dc;transform:none}
+.door-today{border-color:var(--red);animation:doorpulse 1.3s ease-in-out infinite}
+@keyframes doorpulse{0%,100%{box-shadow:0 0 0 0 #c6282866}50%{box-shadow:0 0 0 7px #c6282800}}
+@media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:560px){h1{font-size:2.4rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-title">🛷 Taubesnüschen · v6</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 80</span><button id="mute" title="Ton an/aus">🔊</button></div>
+</header>
+<main id="app"></main>
+<script>
+"use strict";
+const app=document.getElementById('app');
+const $id=s=>document.getElementById(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+/* ---------- Ton ---------- */
+let muted=false,actx=null;
+function beep(f,d,type,delay,g){
+  if(muted)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime+(delay||0);
+    const o=actx.createOscillator(),gn=actx.createGain();
+    o.type=type||'sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(g||.12,t);
+    gn.gain.exponentialRampToValueAtTime(.0001,t+(d||.12));
+    o.connect(gn);gn.connect(actx.destination);
+    o.start(t);o.stop(t+(d||.12)+.05);
+  }catch(e){}
+}
+const sndOk=()=>{beep(660,.09);beep(880,.16,'sine',.09)};
+const sndNo=()=>beep(196,.3,'square',0,.06);
+const sndWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.12));
+$id('mute').onclick=()=>{muted=!muted;$id('mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- Speichern ---------- */
+const store={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
+};
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
+if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
+for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
+if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
+for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
+function saveBest(){store.set('best',BEST)}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 80'}
+
+/* ---------- Mathe-Fragen (Anton-Stil) ---------- */
+function makeMath(diff){
+  let q,ans;
+  if(diff==='leicht'){
+    const a=rnd(1,20),b=rnd(1,20);
+    if(Math.random()<.5){q=a+' + '+b+' = ?';ans=a+b}
+    else{const x=Math.max(a,b),y=Math.min(a,b);q=x+' − '+y+' = ?';ans=x-y}
+  }else if(diff==='mittel'){
+    const r=Math.random();
+    if(r<.4){const a=rnd(2,10),b=rnd(2,10);q=a+' × '+b+' = ?';ans=a*b}
+    else if(r<.7){const a=rnd(10,99),b=rnd(10,99);q=a+' + '+b+' = ?';ans=a+b}
+    else{const a=rnd(20,99),b=rnd(1,19);q=a+' − '+b+' = ?';ans=a-b}
+  }else{
+    const r=Math.random();
+    if(r<.35){const b=rnd(2,10),k=rnd(2,10);q=(b*k)+' : '+b+' = ?';ans=k}
+    else if(r<.65){const a=rnd(100,900),b=rnd(50,500);q=a+' + '+b+' = ?';ans=a+b}
+    else{const a=rnd(3,9),b=rnd(3,9),c=rnd(2,9);q=a+' × '+b+' + '+c+' = ?';ans=a*b+c}
+  }
+  const opts=new Set([ans]);
+  let n=1;
+  while(opts.size<4){
+    const d=ans+(n%2?n:-n);
+    if(d>=0)opts.add(d);
+    n++;
+  }
+  const options=[...opts].sort(()=>Math.random()-.5);
+  return {q,options,a:options.indexOf(ans),hint:''};
+}
+function buildMathRound(diff){
+  const items=[];
+  for(let i=0;i<10;i++)items.push(makeMath(diff));
+  return items;
+}
+
+/* ---------- Deutsch-Fragen (Anton-Stil) ---------- */
+const DEUTSCH=[
+{q:'Welches Wort ist das Gegenteil von „groß“?',options:['klein','hoch','weit','dick'],a:0,hint:'Groß ↔ klein.'},
+{q:'Welches Wort ist das Gegenteil von „schnell“?',options:['langsam','fleißig','laut','frisch'],a:0,hint:'Schnell ↔ langsam.'},
+{q:'Welches Wort ist das Gegenteil von „kalt“?',options:['warm','kühl','nass','hart'],a:0,hint:''},
+{q:'Welches Wort ist das Gegenteil von „oben“?',options:['unten','hinten','nah','fern'],a:0,hint:''},
+{q:'Welches Wort ist das Gegenteil von „hell“?',options:['dunkel','klar','leuchtend','weiß'],a:0,hint:''},
+{q:'Welches Wort ist das Gegenteil von „fröhlich“?',options:['traurig','laut','müde','klein'],a:0,hint:''},
+{q:'Welches dieser Wörter ist ein Nomen (Hauptwort)?',options:['laufen','blau','Hund','schnell'],a:2,hint:'Nomen schreibt man groß.'},
+{q:'Welches dieser Wörter ist ein Verb (Tu-Wort)?',options:['Ball','grün','springen','Tisch'],a:2,hint:'Verben bezeichnen eine Handlung.'},
+{q:'Welches dieser Wörter ist ein Adjektiv (Wie-Wort)?',options:['Baum','lustig','laufen','Auto'],a:1,hint:'Adjektive beschreiben, wie etwas ist.'},
+{q:'Wie heißt die Mehrzahl von „das Buch“?',options:['die Bücher','die Buchen','die Buchs','die Buche'],a:0,hint:'Buchen sind Bäume! Bücher ist die Mehrzahl von Buch.'},
+{q:'Wie heißt die Mehrzahl von „der Baum“?',options:['die Bäume','die Baummen','die Baume','die Baum'],a:0,hint:''},
+{q:'Wie heißt die Mehrzahl von „das Kind“?',options:['die Kinder','die Kinds','die Kinser','die Kinderen'],a:0,hint:''},
+{q:'Welcher Artikel passt zu „Sonne“?',options:['der','die','das','den'],a:1,hint:'die Sonne'},
+{q:'Welcher Artikel passt zu „Mond“?',options:['der','die','das','dem'],a:0,hint:'der Mond'},
+{q:'Wie wird das Wort richtig geschrieben? „Ich sehe einen ___ am Baum.“',options:['Vogel','vogel','VOGEL','voggel'],a:0,hint:'Nomen werden großgeschrieben.'},
+{q:'Welches Wort schreibt man KLEIN?',options:['Ball','schnell','Haus','Blume'],a:1,hint:'Adjektive und Verben schreibt man klein.'},
+{q:'Was reimt sich auf „Haus“?',options:['Maus','Mond','Ball','Baum'],a:0,hint:''},
+{q:'Was reimt sich auf „Baum“?',options:['Traum','Bach','Tisch','Stein'],a:0,hint:''},
+{q:'Wie viele Silben hat das Wort „Schmetterling“?',options:['2','3','4','5'],a:1,hint:'Schmet-ter-ling: klatsche es durch!'},
+{q:'Finde den Fragesatz',options:['Bist du bereit','Ich bin bereit','Du bist bereit','Wir sind bereit'],a:0,hint:'Ein Fragesatz beginnt mit dem Tu-Wort (Verb): Bist du bereit?'},
+{q:'Welches Wort bedeutet FAST dasselbe wie „froh“?',options:['glücklich','traurig','wütend','müde'],a:0,hint:''}
+];
+function buildDeutschRound(){
+  return [...DEUTSCH].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Englisch-Fragen (Anton-Stil) ---------- */
+const ENGLISCH=[
+{q:'Wie heißt „Hund" auf Englisch?',options:['dog','cat','bird','mouse'],a:0,hint:'dog = Hund'},
+{q:'Wie heißt „Katze" auf Englisch?',options:['cat','dog','cow','pig'],a:0,hint:'cat = Katze'},
+{q:'Wie heißt „Apfel" auf Englisch?',options:['apple','banana','orange','pear'],a:0,hint:'apple = Apfel'},
+{q:'Wie heißt „Mutter" auf Englisch?',options:['mother','father','sister','brother'],a:0,hint:'mother = Mutter, father = Vater'},
+{q:'Wie heißt „Vater" auf Englisch?',options:['father','mother','uncle','grandpa'],a:0,hint:''},
+{q:'Welche Zahl ist „seven"?',options:['7','4','9','13'],a:0,hint:'seven = 7'},
+{q:'Welche Zahl ist „twelve"?',options:['12','20','21','17'],a:0,hint:'twelve = 12'},
+{q:'Wie sagt man „rot" auf Englisch?',options:['red','blue','green','black'],a:0,hint:'red = rot'},
+{q:'Wie sagt man „gelb" auf Englisch?',options:['yellow','white','brown','grey'],a:0,hint:'yellow = gelb'},
+{q:'Wie heißt „die Sonne" auf Englisch?',options:['sun','moon','star','sky'],a:0,hint:'sun = die Sonne'},
+{q:'Wie heißt „der Mond" auf Englisch?',options:['moon','sun','star','cloud'],a:0,hint:'moon = der Mond'},
+{q:'Was bedeutet „book"?',options:['das Buch','der Tisch','die Lampe','das Bett'],a:0,hint:'book = das Buch'},
+{q:'Was bedeutet „water"?',options:['das Wasser','die Milch','der Saft','der Tee'],a:0,hint:'water = das Wasser'},
+{q:'Wie sagt man „Hallo" auf Englisch?',options:['Hello','Goodbye','Please','Sorry'],a:0,hint:'Hello = Hallo'},
+{q:'Wie sagt man „Tschüss" auf Englisch?',options:['Goodbye','Hello','Thanks','Good night'],a:0,hint:'Goodbye = Tschüss'},
+{q:'Was bedeutet „Thank you"?',options:['Danke','Bitte','Entschuldigung','Tschüss'],a:0,hint:'Thank you = Danke'},
+{q:'Wie heißt „der Vogel" auf Englisch?',options:['bird','fish','frog','bee'],a:0,hint:'bird = der Vogel'},
+{q:'Welches Wort fehlt? „___ apple"',options:['an','a','is','the'],a:0,hint:'Vor a, e, i, o, u kommt „an": an apple'},
+{q:'Welches Wort fehlt? „I ___ eight years old."',options:['am','is','are','be'],a:0,hint:'Bei I kommt immer „am": I am'},
+{q:'Wie lautet der Plural von „dog"?',options:['dogs','doges','dogies','dog'],a:0,hint:'Die Mehrzahl bildet sich oft mit -s: dog → dogs'},
+{q:'Was bedeutet „good night"?',options:['Gute Nacht','Guten Morgen','Hallo','Bis bald'],a:0,hint:'good night = Gute Nacht'}
+];
+function buildEnglischRound(){
+  return [...ENGLISCH].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Mathe-Entdeckungen & Geometrie (aus dem PDF) ---------- */
+const ENTDECKUNGEN=[
+{titel:'x – Die Geheimzahl',emoji:'🎁',
+text:'x ist ein Platzhalter für eine noch unbekannte Zahl.\n\nBeispiel: x + 3 = 7 → x = 4.\n\nStell dir x wie einen verborgenen Schatz in einer Box vor. Du suchst so lange, bis die Box aufgeht – und drinnen liegt die geheime Zahl!',
+fragen:[
+ {q:'Wenn x + x = 12, welchen Wert hat dann x?',options:['6','4','8','12'],a:0,hint:'x + x = 12 heißt: 2 × 6 = 12.'},
+ {q:'Ich denke mir eine Zahl x, verdopple sie und ziehe 4 ab. Das Ergebnis ist 10. Wie lautet x?',options:['7','5','6','8'],a:0,hint:'Rückwärts rechnen: 10 + 4 = 14, und 14 : 2 = 7.'}
+]},
+{titel:'Quadratzahlen',emoji:'🔲',
+text:'Eine Zahl mit sich selbst multipliziert ergibt eine Quadratzahl.\n\nBeispiel: 3² = 3 × 3 = 9.\n\nGeometrisch: Ein Raster mit exakt gleich vielen Reihen und Spalten – wie ein quadratisches Blumenbeet mit 3 × 3 Stellen.',
+fragen:[
+ {q:'Welche Quadratzahl liegt genau zwischen 10 und 20?',options:['16','12','15','25'],a:0,hint:'4 × 4 = 16. (9 und 25 liegen außerhalb.)'},
+ {q:'Ein quadratischer Raum hat einen Boden aus 36 Kacheln. Wie viele Kacheln liegen direkt an einer Wandseite?',options:['6','4','9','12'],a:0,hint:'6 × 6 = 36, also liegen an einer Seite 6 Kacheln.'}
+]},
+{titel:'Quadratwurzel',emoji:'🔍',
+text:'Das Gegenteil vom Quadrat: Welche Zahl mal sich selbst ergibt den Wert?\n\nBeispiel: √16 = 4 (weil 4 × 4 = 16).\n\nGeometrisch: Finde die Seitenlänge eines Quadrats, wenn du die Fläche kennst. Beispiel: Fläche 16 → √16 = 4.',
+fragen:[
+ {q:'Was ist das Ergebnis von √81 − √25?',options:['4','14','36','5'],a:0,hint:'√81 = 9 und √25 = 5. Aus: 9 − 5 = 4.'},
+ {q:'Ein Quadrat hat eine Fläche von 100 cm². Wie lang ist der Umfang?',options:['40 cm','25 cm','10 cm','100 cm'],a:0,hint:'Die Seite ist 10 cm (10 × 10 = 100). Umfang: 4 × 10 = 40 cm.'}
+]},
+{titel:'Negative Zahlen',emoji:'🌡️',
+text:'Zahlen können kleiner als Null sein – zum Beispiel Schulden oder Temperatur.\n\nBeispiel: 0 − 3 = −3 (3 Grad kälter als Null).\n\nAuf dem Zahlenstrahl liegen sie links von der Null.',
+fragen:[
+ {q:'Nachts war es −4 °C. Am Tag stieg die Temperatur um 9 °C. Wie warm war es am Tag?',options:['5 °C','−5 °C','13 °C','4 °C'],a:0,hint:'−4 + 9 = 5.'},
+ {q:'Ein U-Boot ist 15 Meter unter dem Meeresspiegel (−15 m). Es fährt 8 Meter nach oben. Auf welcher Höhe ist es jetzt?',options:['−7 m','−23 m','7 m','−8 m'],a:0,hint:'−15 + 8 = −7.'}
+]},
+{titel:'Brüche',emoji:'🍕',
+text:'Brüche zeigen, wie etwas aufgeteilt wird.\n\nZähler (oben): Anzahl der Teile. Nenner (unten): die Gesamtzahl der Teile.\n\nBeispiel: 1/4 ist ein Viertel einer Pizza.',
+fragen:[
+ {q:'Was ist größer: 1/2 Pizza oder 3/4 Pizza? Wie viel mehr ist 3/4 als 1/2?',options:['1/4','1/2','3/4','1'],a:0,hint:'1/2 = 2/4. Aus: 3/4 − 2/4 = 1/4.'},
+ {q:'Du hast 12 Bonbons und gibst 1/3 davon einem Freund. Wie viele Bonbons hast du noch?',options:['8','4','9','6'],a:0,hint:'1/3 von 12 = 4. Aus: 12 − 4 = 8.'}
+]},
+{titel:'Klammern – Wer zuerst?',emoji:'🧮',
+text:'Was in einer Klammer steht, wird zuerst berechnet.\n\nKlammern ändern das Ergebnis! Beispiel: (2 + 3) × 4 = 20, aber 2 + (3 × 4) = 14.\n\nAlso: Erst die Klammer (2 + 3 = 5), dann malnehmen: 5 × 4 = 20.',
+fragen:[
+ {q:'Welche Klammern machen daraus 20? 4 + 6 × 2',options:['(4 + 6) × 2','4 + (6 × 2)','4 + 6 + 2','(4 + 6) + 2'],a:0,hint:'(4 + 6) × 2 = 10 × 2 = 20.'},
+ {q:'Berechne im Kopf: (15 − 5) × (2 + 1)',options:['30','25','20','15'],a:0,hint:'15 − 5 = 10 und 2 + 1 = 3. Aus: 10 × 3 = 30.'}
+]},
+{titel:'Gerade & Ungerade Zahlen',emoji:'🧦',
+text:'Gerade: Ohne Rest durch 2 teilbar (2, 4, 6, 8 …).\n\nUngerade: Lassen einen Rest von 1 (1, 3, 5, 7 …).\n\nGeometrisch: Gerade Zahlen lassen sich in perfekten Zweierpaaren anordnen – wie Socken!',
+fragen:[
+ {q:'Wenn du zwei ungerade Zahlen addierst (z.B. 3 + 5), ist das Ergebnis gerade oder ungerade?',options:['gerade','ungerade','beides','das kann man nicht wissen'],a:0,hint:'3 + 5 = 8. Zwei ungerade Zahlen ergeben immer eine gerade.'},
+ {q:'Ich bin eine gerade Zahl zwischen 10 und 20. Wenn man mich durch 3 teilt, bleibt kein Rest. Wer bin ich?',options:['12 und 18','14 und 16','10 und 20','15'],a:0,hint:'12 : 3 = 4 und 18 : 3 = 6 – beide ohne Rest!'}
+]},
+{titel:'Unendlichkeit',emoji:'♾️',
+text:'Zahlen hören niemals auf; es gibt immer eine nächste.\n\nSelbst ∞ + 1 = ∞ (noch immer unendlich).\n\nDargestellt als liegende Acht – ein endloser Pfad.',
+fragen:[
+ {q:'Du hast unendlich viele Äpfel und isst 100 davon auf. Wie viele Äpfel hast du dann noch?',options:['unendlich viele','100','99','keine'],a:0,hint:'Unendlich minus 100 bleibt unendlich.'},
+ {q:'Gibt es eine größte gerade Zahl?',options:['Nein – es gibt immer eine nächste','Ja, die 1.000.000','Ja, die 999','Nur bis 100'],a:0,hint:'Zahlen hören nie auf: Zu jeder geraden Zahl kommt +2 noch eine nächste.'}
+]},
+{titel:'Zahlenfolgen & Muster',emoji:'📈',
+text:'Zahlenfolgen folgen einer bestimmten Regel.\n\nFinde die Regel, um fortzufahren! Beispiel: 2, 4, 6, 8 … Regel: +2 jedes Mal.\n\nMuster erkennen → Regel anwenden.',
+fragen:[
+ {q:'Führe die Folge fort: 1, 2, 4, 8, 16 … Wie lauten die nächsten zwei Zahlen?',options:['32 und 64','24 und 32','18 und 20','32 und 96'],a:0,hint:'Jede Zahl ist doppelt so groß wie die vorherige.'},
+ {q:'Eine Pflanze wächst jeden Tag um 3 cm. Am Montag war sie 5 cm groß. Wie groß ist sie am Freitag?',options:['17 cm','14 cm','20 cm','8 cm'],a:0,hint:'Vom Montag bis Freitag: 4 Wachstumstage. 5 + 4 × 3 = 17.'}
+]},
+{titel:'Teiler & Primzahlen',emoji:'🧩',
+text:'Ein Teiler passt ohne Rest in eine andere Zahl.\n\nTeiler von 12: 1, 2, 3, 4, 6, 12.\n\nPrimzahlen haben nur 1 und sich selbst als Teiler – zum Beispiel 2, 3, 5, 7.',
+fragen:[
+ {q:'Welche Zahl(en) zwischen 10 und 20 haben die meisten Teiler?',options:['12 und 18 – beide haben 6 Teiler','nur 12','nur 16','nur 15'],a:0,hint:'12: 1, 2, 3, 4, 6, 12. 18: 1, 2, 3, 6, 9, 18. Je 6 Teiler!'},
+ {q:'Finde zwei Primzahlen, deren Summe genau 10 ergibt.',options:['3 und 7','2 und 8','4 und 6','5 und 6'],a:0,hint:'3 + 7 = 10. (Auch 5 + 5 funktioniert!)'}
+]},
+{titel:'Gleichungen (Waage)',emoji:'⚖️',
+text:'Beide Seiten einer Waage müssen exakt gleich schwer sein.\n\nWas du rechts änderst, musst du auch links ändern.\n\nBeispiel: x + 4 = 10 → x = 6.',
+fragen:[
+ {q:'Links liegen 3 Äpfel und ein 50-g-Gewicht. Rechts liegt ein 200-g-Gewicht. Wie schwer ist ein Apfel?',options:['50 g','100 g','75 g','150 g'],a:0,hint:'200 − 50 = 150. Aus: 150 : 3 = 50.'},
+ {q:'Löse die Gleichung: 3 × x + 2 = 17. Welchen Wert hat x?',options:['5','4','6','7'],a:0,hint:'17 − 2 = 15. Aus: 15 : 3 = 5.'}
+]},
+{titel:'Römische Zahlen',emoji:'🏛️',
+text:'Früher nutzten Römer Buchstaben als Zahlen – zum Beispiel auf Uhren.\n\nI = 1, V = 5, X = 10, L = 50.\n\nIV = 4 (1 vor der 5), VI = 6 (1 nach der 5). Zusammen: X + IV = XIV = 14.',
+fragen:[
+ {q:'Berechne als römische Zahl: X + VII',options:['XVII','XV','XXI','XVI'],a:0,hint:'10 + 7 = 17 = XVII.'},
+ {q:'Welches Jahr verbirgt sich hinter MMXXVI?',options:['2026','2016','2126','1926'],a:0,hint:'MM = 2000, XX = 20, VI = 6.'}
+]},
+{titel:'Flächeninhalt & Umfang',emoji:'📏',
+text:'Umfang: Die Länge des Randes um eine Figur – wie ein Zaun.\n\nFlächeninhalt: Wie viel Platz ist drinnen – wie Rasen.\n\nBeispiel Rechteck (L = 4, B = 3): Fläche = 4 × 3 = 12.',
+fragen:[
+ {q:'Ein Rechteck hat einen Umfang von 20 cm. Eine Seite ist 6 cm lang. Wie lang ist die andere Seite?',options:['4 cm','7 cm','14 cm','8 cm'],a:0,hint:'Die Hälfte vom Umfang ist 10. Aus: 10 − 6 = 4.'},
+ {q:'Ein Rechteck hat 12 cm² Fläche. Wie lang könnten die Seiten sein?',options:['3 × 4 und 2 × 6','3 × 4 und 3 × 3','2 × 6 und 2 × 7','4 × 4 und 3 × 3'],a:0,hint:'3 × 4 = 12 und 2 × 6 = 12. (Auch 1 × 12 geht!)'}
+]},
+{titel:'Potenzen',emoji:'🚀',
+text:'Eine Kurzschrift für viele gleiche Multiplikationen.\n\nBeispiel: 2³ = 2 × 2 × 2 = 8.\n\nGeometrisch: n³ beschreibt das Volumen eines Würfels.',
+fragen:[
+ {q:'Was ist größer: 2³ oder 3²?',options:['3² (denn 9 ist größer als 8)','2³ (denn 8 ist größer als 9)','beide sind gleich groß','das kann man nicht vergleichen'],a:0,hint:'2³ = 8, aber 3² = 9.'},
+ {q:'Ein Bakterium verdoppelt sich stündlich. Wie viele Bakterien gibt es nach 4 Stunden?',options:['16','8','12','4'],a:0,hint:'1 × 2 × 2 × 2 × 2 = 16 – vier Verdopplungen.'}
+]},
+{titel:'Koordinaten (Schatzkarte)',emoji:'🗺️',
+text:'Mit zwei Zahlen (x, y) findet man jeden Punkt auf einem Raster.\n\nx = wie weit rechts, y = wie weit hoch. Der Ursprung ist (0, 0).\n\nBeispiel: x = 3 rechts, y = 3 hoch → der Punkt (3, 3).',
+fragen:[
+ {q:'Du gehst vom Punkt (2, 3) um 3 Schritte nach rechts und 2 Schritte nach unten. Wo bist du jetzt?',options:['(5, 1)','(5, 5)','(−1, 1)','(4, 2)'],a:0,hint:'x: 2 + 3 = 5. y: 3 − 2 = 1.'},
+ {q:'Die Punkte (1, 1), (1, 4) und (4, 1) bilden drei Ecken eines Quadrats. Wie lautet die vierte Koordinate?',options:['(4, 4)','(4, 2)','(2, 4)','(3, 3)'],a:0,hint:'Das Quadrat ist 3 × 3 groß. Die vierte Ecke liegt bei (4, 4).'}
+]},
+{titel:'Symmetrie',emoji:'🦋',
+text:'Eine Figur ist symmetrisch, wenn beide Hälften beim Falten genau übereinanderliegen.\n\nDie Faltlinie nennt man Spiegelachse.\n\nBeispiele: Ein Schmetterling oder der Buchstabe A.',
+fragen:[
+ {q:'Welche Großbuchstaben haben genau zwei Spiegelachsen?',options:['H und X','A und T','S und N','B und C'],a:0,hint:'H, I und X haben genau zwei. (A hat nur eine, O beliebig viele!)'},
+ {q:'Du faltest ein Papier zweimal, schneidest ein Loch hinein und faltest es wieder auf. Wie viele Löcher siehst du mindestens?',options:['4','2','1','8'],a:0,hint:'Zweimal falten macht 4 Schichten – ein Loch wird vier Löcher.'}
+]},
+{titel:'Winkel',emoji:'📐',
+text:'Ein Winkel entsteht, wo sich zwei Linien treffen.\n\nEin rechter Winkel ist wie die Ecke eines Buches (90 Grad).\n\nEin spitzer Winkel ist schmaler, ein stumpfer Winkel breiter.',
+fragen:[
+ {q:'Wie viel Grad hat ein halber rechter Winkel?',options:['45 Grad','90 Grad','30 Grad','180 Grad'],a:0,hint:'Ein rechter Winkel = 90 Grad. Die Hälfte: 45 Grad.'},
+ {q:'Die Uhr zeigt genau 15:00 Uhr. Welchen Winkel bilden Stunden- und Minutenzeiger?',options:['90 Grad – ein rechter Winkel','0 Grad','45 Grad','180 Grad'],a:0,hint:'Der Stundenzeiger zeigt auf 3, der Minutenzeiger auf 12 – das ist die rechte Ecke: 90 Grad.'}
+]},
+{titel:'Volumen',emoji:'📦',
+text:'Volumen sagt, wie viel in einen 3D-Körper hineinpasst – zum Beispiel Wasser in ein Aquarium.\n\nMan rechnet: Länge × Breite × Höhe.\n\nDie Einheit ist zum Beispiel Kubikzentimeter (cm³).',
+fragen:[
+ {q:'Ein Karton ist 2 cm breit, 3 cm lang und 4 cm hoch. Wie viele Würfel mit 1 cm Kantenlänge passen hinein?',options:['24','12','8','6'],a:0,hint:'2 × 3 × 4 = 24.'},
+ {q:'Ein Körper hat ein Volumen von 24 cm³. Die Grundfläche ist 8 cm². Wie hoch ist er?',options:['3 cm','4 cm','6 cm','8 cm'],a:0,hint:'Volumen : Grundfläche = Höhe. 24 : 8 = 3.'}
+]},
+{titel:'Wahrscheinlichkeit',emoji:'🎲',
+text:'Wahrscheinlichkeit gibt an, wie sicher etwas passieren wird.\n\nMünzwurf: Die Chance auf Kopf ist genau 50 % (oder 1/2).\n\nWürfel: Jede Zahl (1 bis 6) hat dieselbe Wahrscheinlichkeit.',
+fragen:[
+ {q:'Ist die Wahrscheinlichkeit, eine gerade Zahl zu würfeln, größer oder kleiner als die, eine Zahl größer als 4 zu würfeln?',options:['Größer (3 von 6 gegenüber 2 von 6)','Kleiner (2 von 6 gegenüber 3 von 6)','Beide sind gleich (3 von 6)','Größer (4 von 6 gegenüber 3 von 6)'],a:0,hint:'Gerade: 2, 4, 6 – das sind 3 von 6. Größer als 4: 5 und 6 – das sind 2 von 6.'},
+ {q:'In einer Tüte sind 3 rote und 1 blaues Gummibärchen. Wie hoch ist die Chance (als Bruch), das blaue blind zu ziehen?',options:['1/4','1/3','3/4','1/2'],a:0,hint:'Insgesamt 4 Gummibärchen, 1 davon blau.'}
+]}
+];
+function buildTopicRound(i){return ENTDECKUNGEN[i].fragen.map(shuffleOpts)}
+
+/* ---------- Adventskalender (24 Türchen, 1.–24. Dezember) ---------- */
+const ADVENT=[
+{emoji:'🕯️',frage:'Wie viel ist 7 + 5?',options:['12','11','13','10'],a:0,hint:'7 + 3 = 10, dann noch 2 dazu.',fakt:'Der Adventskalender hat 24 Türchen – vom 1. bis zum 24. Dezember.'},
+{emoji:'⛄',frage:'Wie heißt Schnee + Mann zusammen?',options:['Schneemann','Schneeman','Schneemannn','Schmemann'],a:0,hint:'Beide Wörter bleiben ganz erhalten.',fakt:'Zusammengesetzte Wörter sind typisch für das Deutsche.'},
+{emoji:'🎁',frage:'Wie viel ist 18 − 9?',options:['9','8','10','7'],a:0,hint:'18 = 10 + 8. Und 10 − 9 = 1. Aus: 1 + 8 = 9.',fakt:'9 + 9 = 18 – Subtraktion ist die Umkehrung der Addition.'},
+{emoji:'🌟',frage:'Wie heißt „Weihnachtsbaum" auf Englisch?',options:['Christmas tree','Winter wood','Snow man','Happy tree'],a:0,hint:'tree = Baum.',fakt:'Ein Christmas tree wird oft mit Lichtern und Kugeln geschmückt.'},
+{emoji:'❄️',frage:'Welche Zahl ist gerade?',options:['18','13','15','21'],a:0,hint:'Gerade Zahlen enden auf 0, 2, 4, 6 oder 8.',fakt:'18 : 2 = 9 ohne Rest – deshalb ist 18 gerade.'},
+{emoji:'🧦',frage:'Was ist das Gegenteil von „warm"?',options:['kalt','heiß','sonnig','trocken'],a:0,hint:'Denk an das Eisfach.',fakt:'Gegenteil-Paare: warm ↔ kalt, hoch ↔ tief, hell ↔ dunkel.'},
+{emoji:'🔔',frage:'Wie viel ist 3 + 3 + 3?',options:['9','6','12','3'],a:0,hint:'Dreimal addieren ist dasselbe wie 3 × 3.',fakt:'3 + 3 + 3 = 3 × 3 = 9.'},
+{emoji:'🍪',frage:'Wie heißt „Schnee" auf Englisch?',options:['snow','rain','wind','sun'],a:0,hint:'Klingt ein bisschen wie „Schnee".',fakt:'snow – es schneien heißt: it snows.'},
+{emoji:'🦌',frage:'Du hast 6 Kekse und gibst die Hälfte davon ab. Wie viele bleiben?',options:['3','2','4','6'],a:0,hint:'Halbieren heißt: durch 2 teilen.',fakt:'6 : 2 = 3 – die andere Hälfte sind auch 3 Kekse.'},
+{emoji:'☃️',frage:'Wie viel ist 10 − 4?',options:['6','5','7','4'],a:0,hint:'4 + ? = 10.',fakt:'10 − 4 = 6, denn 4 + 6 = 10.'},
+{emoji:'🎄',frage:'Welcher Artikel passt? „___ Baum ist hoch."',options:['Der','Die','Das','Den'],a:0,hint:'Der, die, das – „Baum" ist maskulin.',fakt:'der Baum, der Stamm, die Rinde – „Baum" ist maskulin.'},
+{emoji:'🎀',frage:'Wie viel ist die Hälfte von 10?',options:['5','4','6','2'],a:0,hint:'Die Hälfte teilt 10 in zwei gleiche Teile.',fakt:'Die Hälfte von 10 ist 5 – 5 + 5 = 10.'},
+{emoji:'🛷',frage:'Wie heißt „Geschenk" auf Englisch?',options:['gift','letter','window','winter'],a:0,hint:'Man „gibt" (to give) es.',fakt:'A gift – man bekommt es geschenkt.'},
+{emoji:'🏠',frage:'Welche Zahl fehlt? 2, 4, 6, __, 10',options:['8','7','9','5'],a:0,hint:'Jede Zahl ist 2 größer als die vorherige.',fakt:'Die Regel ist +2: 2, 4, 6, 8, 10.'},
+{emoji:'⭐',frage:'Wie viel ist 4 × 3?',options:['12','7','16','9'],a:0,hint:'Rechne 3 × 4 – gleiche Zahlen, andere Reihenfolge.',fakt:'4 × 3 = 12. Auch 6 × 2 = 12!'},
+{emoji:'🧤',frage:'Welcher Buchstabe fehlt? W-E-I_H-N-A-C-H-T-E-N',options:['H','K','R','M'],a:0,hint:'Er steht zwischen I und N.',fakt:'Weihnachten hat 12 Buchstaben – das H ist stumm.'},
+{emoji:'🎶',frage:'Wie viel ist 5 + 8?',options:['13','12','14','11'],a:0,hint:'Erst 5 + 5 = 10, dann noch 3.',fakt:'5 + 8 = 13.'},
+{emoji:'🕯️',frage:'Wie heißt „Kerze" auf Englisch?',options:['candle','candy','castle','circle'],a:0,hint:'Sie tropft Wachs.',fakt:'candle – auf dem Adventskranz stehen 4 Kerzen.'},
+{emoji:'🍊',frage:'Wie viele Beine haben 2 Kinder und 1 Hund zusammen?',options:['8','7','6','10'],a:0,hint:'Kinder: 2 Beine. Hunde: 4 Beine.',fakt:'2 + 2 + 4 = 8 Beine.'},
+{emoji:'🥛',frage:'Wie viel ist 15 − 7?',options:['8','7','9','6'],a:0,hint:'Erst 5 abnehmen: 15 − 5 = 10. Dann noch 2.',fakt:'15 − 7 = 8.'},
+{emoji:'🎠',frage:'Welcher Satz ist richtig geschrieben?',options:['Ich spiele gern.','ich spiele gern.','Ich spiele gern','spiele ich gern.'],a:0,hint:'Sätze beginnen mit Großbuchstaben und enden mit einem Punkt.',fakt:'Großbuchstabe am Anfang, Punkt am Ende – so ist jeder Satz sauber geschrieben.'},
+{emoji:'🔔',frage:'Wie heißt „Engel" auf Englisch?',options:['angel','anger','angle','animal'],a:0,hint:'Klingt fast wie „Engel".',fakt:'angel = Engel. Vorsicht: anger bedeutet „Ärger"!'},
+{emoji:'🎁',frage:'Mia hat 9 Weihnachtskugeln und bekommt 6 dazu. Wie viele hat sie jetzt?',options:['15','14','16','12'],a:0,hint:'Erst 1 dazu: 9 + 1 = 10. Dann noch 5.',fakt:'9 + 6 = 15.'},
+{emoji:'🎄',frage:'Das letzte Türchen: Wie viele Tage dauert der Advent?',options:['24','23','25','20'],a:0,hint:'Zähl die Türchen dieses Kalenders.',fakt:'Vom 1. bis zum 24. Dezember – an Heiligabend ist Schluss. Frohe Weihnachten! 🎄'}
+];
+function adventOpen(){const d=new Date();return d.getMonth()===11?d.getDate():0}
+
+/* ---------- Lesegeschichten (Antolin-Stil) ---------- */
+const GESCH=[
+{titel:'Der Sternenschnee',emoji:'🌟',
+text:'Es schneite dick in Silbertäln. Auf dem Dach der Schule stand der Leseschlitten von Antolin und glomm im Mondlicht. Da rutschte es: Ein kleines Sternchen fiel vom Schlitten und verschwand im weißen Schnee.\n\n„Oh nein!“ rief Antolin. „Ohne Sternchen kann der Schlitten nicht fliegen. Dann kann er keine Bücher mehr zu den Kindern bringen!“\n\nAntolin suchte und suchte, doch nichts war zu sehen. Da hörte er ein leises Rufen: „Huiuiui – hier bin ich!“ Das Sternchen lag mitten im Schnee und leuchtete nur schwach.\n\n„Komm mit!“ sagte Antolin freundlich. „Zusammen sind wir wieder komplett.“ Und von da an flog der Schlitten wieder frei über die Dächer – mit neuem Sternchen und vielen, vielen Geschichten.',
+fragen:[
+ {q:'Was passierte auf dem Dach der Schule?',options:['Der Schlitten verlor ein Sternchen','Der Schlitten wurde gestohlen','Es begann zu regnen'],a:0,hint:'Ein Sternchen fiel vom Schlitten.'},
+ {q:'Warum war das Sternchen so wichtig?',options:['Der Schlitten konnte ohne es nicht fliegen','Es war sehr teuer','Es gehörte der Schule'],a:0,hint:''},
+ {q:'Wie fühlte sich Antolin, als das Sternchen fehlte?',options:['sorgt und traurig','freudig','ganz egal'],a:0,hint:''}
+]},
+{titel:'Fips und der goldene Herbst',emoji:'🍂',
+text:'Der Igel Fips lief durch den Wald. Es war Herbst, und die Bäume warfen bunte Blätter auf den Boden: goldgelb, rot und braun.\n\n„Ich suche das schönste Blatt!“ murmelte Fips. Stundenlang lief er umher, doch jedes Blatt gefiel ihm nur halb so gut wie das nächste. Müde setzte er sich auf einen Baumstumpf.\n\nDa kam das Eichhörnchen Husch gesprungen. „Du siehst traurig aus, Fips!“ „Ich finde kein einziges wirklich schönes Blatt“, seufzte der Igel.\n\nHusch lachte: „Nimm alle mit! Zusammen sind sie wie ein Regenbogen!“ Fips tat, wie das Eichhörnchen sagte. Zu Hause klebte er die Blätter zusammen – und es entstand das bunte, schönste Bilderbuch weit und breit.',
+fragen:[
+ {q:'Was suchte Fips im Wald?',options:['das schönste Blatt','einen neuen Freund','Nahrung für den Winter'],a:0,hint:''},
+ {q:'Was riet Husch dem Igel?',options:['Er solle alle Blätter mitnehmen','Er solle weiter suchen','Er solle schlafen gehen'],a:0,hint:'„Nimm alle mit!“'},
+ {q:'Was entstand am Ende?',options:['Ein buntes Bilderbuch','Ein Haus aus Blättern','Ein leeres Buch'],a:0,hint:''}
+]},
+{titel:'Omas geheimes Rezept',emoji:'🍰',
+text:'Linna wollte ihrer Oma eine Überraschung backen. Sie suchte ein altes Rezept in der Küchenschublade. Doch eine Zutat fehlte: Zauberzimt!\n\n„Den gibt es nur im alten Gewürzgarten hinter der Scheune“, erklärte Oma und zwinkerte. Linna packte ihre Schürze, nahm einen kleinen Löffel und machte sich auf den Weg.\n\nHinter der Scheune roch es nach Honig und Zimt. Zwischen alten Kräuterstauden stand ein winziges Türkchen. Dahinter – wie im Märchen – wuchs ein Baum mit duftenden Sternenblüten. Linna pflückte vorsichtig einige Blüten und ließ sie an der Sonne trocknen.\n\nZu Hause stampfte sie sie zu feinem Pulver. Am Sonntag backte sie den Kuchen. Oma nahm einen Bissen und machte die Augen ganz groß: „Das schmeckt wie das Rezept meiner eigenen Mama!“ Linna strahlte: Der Zauberzimt war echt – und sie hatte ihn selbst gefunden.',
+fragen:[
+ {q:'Welche Zutat fehlte im Rezept?',options:['Zauberzimt','Zucker','Eier'],a:0,hint:''},
+ {q:'Wo fand Linna den Zauberzimt?',options:['Im Gewürzgarten hinter der Scheune','Im Supermarkt','Im Kühlschrank'],a:0,hint:''},
+ {q:'Warum freute sich Oma besonders über den Kuchen?',options:['Er schmeckte wie das Rezept ihrer Mama','Er war riesengroß','Er war gelb'],a:0,hint:''}
+]}
+];
+function buildStoryRound(i){return GESCH[i].fragen.map(shuffleOpts)}
+
+/* ---------- Hilfsfunktionen ---------- */
+function shuffleOpts(item){
+  // Sicherheit: doppelte Optionen entfernen und korrekten Index neu bestimmen
+  const correctText=item.options[item.a];
+  const seen=new Set(),opts=[];
+  item.options.forEach(o=>{if(!seen.has(o)){seen.add(o);opts.push(o)}});
+  const idx=opts.map((_,i)=>i).sort(()=>Math.random()-.5);
+  const newOpts=idx.map(i=>opts[i]);
+  return {q:item.q,options:newOpts,a:newOpts.indexOf(correctText),hint:item.hint||''};
+}
+function starsFrom(correct,total){
+  if(total===2||total===3)return correct;
+  return correct>=9?3:correct>=6?2:correct>=3?1:0;
+}
+function starStr(n,max){max=max||3;return '⭐'.repeat(n)+'☆'.repeat(max-n)}
+function praise(n,max){
+  max=max||3;
+  return n===max?'🎉 Wahnsinn! Perfekt!':n===max-1?'👍 Super gemacht!':n>=1?'💪 Gut – übe weiter!':'🌱 Übung macht den Meister! Nochmal?';
+}
+function trackHTML(done,total){
+  const pct=Math.min(92,Math.round(done/total*100));
+  return '<div class="track"><span class="sled" style="left:'+pct+'%">🛷</span><span class="flag">🏁</span></div>'+
+    '<div class="track-label">Der Schlitten fährt mit – jede richtige Antwort schiebt ihn voran!</div>';
+}
+function confetti(){
+  const ems=['⭐','🎉','✨','🌟'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');
+    s.className='confetti';
+    s.textContent=ems[rnd(0,ems.length-1)];
+    s.style.left=rnd(0,100)+'vw';
+    s.style.animationDuration=(2+Math.random()*2.5)+'s';
+    s.style.fontSize=rnd(16,30)+'px';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),5000);
+  }
+}
+
+/* ---------- Screens ---------- */
+let S={screen:'start'};
+
+function renderStart(){
+  app.innerHTML=
+  '<div class="card" style="text-align:center">'+
+    '<div style="font-size:3.4rem">🛷📚</div>'+
+    '<h1>Taubesnüschen</h1>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe &amp; Entdeckungen, Deutsch &amp; Englisch im Anton-Stil – und Geschichten lesen mit dem Leseschlitten wie bei Antolin.</p>'+
+    '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
+  '</div>'+
+  '<div class="card">'+
+    '<h2>So funktioniert\'s</h2>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Deutsch, Englisch, Lesen oder den Adventskalender 🎄<br>'+
+    '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
+    '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
+  '</div>'+
+  '<p class="footer-note">Ein Lern-Spiel zum Ausprobieren – keine offizielle App.</p>';
+  $id('go').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function renderMenu(){
+  app.innerHTML=
+  '<div class="card"><h2>🎒 Wähle ein Fach</h2></div>'+
+  '<div class="card menu-card" id="m-mathe">'+
+    '<div class="menu-emoji">➕</div>'+
+    '<div><h2>Mathe</h2><p>Anton-Stil: Rechne dich hoch!</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.mathe)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-entdecken">'+
+    '<div class="menu-emoji">🧭</div>'+
+    '<div><h2>Mathe-Entdeckungen</h2><p>19 Themen: von Geheimzahlen bis Unendlichkeit</p></div>'+
+    '<div class="stars-mini">'+BEST.entdeckungen.reduce((a,b)=>a+b,0)+' / 38 ⭐</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-deutsch">'+
+    '<div class="menu-emoji">🔤</div>'+
+    '<div><h2>Deutsch</h2><p>Anton-Stil: Wörter, Regeln, Wortspiele</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.deutsch)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-englisch">'+
+    '<div class="menu-emoji">🇬🇧</div>'+
+    '<div><h2>Englisch</h2><p>Anton-Stil: Vokabeln, Zahlen, kleine Grammatik</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.englisch)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-lesen">'+
+    '<div class="menu-emoji">📖</div>'+
+    '<div><h2>Lesen</h2><p>Antolin-Stil: Geschichten &amp; Sternchen</p></div>'+
+    '<div class="stars-mini">'+BEST.geschichten.reduce((a,b)=>a+b,0)+' / 9 ⭐</div>'+
+  '</div>'+
+  '<div class="card menu-card" id="m-advent">'+
+    '<div class="menu-emoji">🎄</div>'+
+    '<div><h2>Adventskalender</h2><p>24 Türchen – im Dezember öffnet jeden Tag eins</p></div>'+
+    '<div class="stars-mini">'+BEST.advent.filter(b=>b>0).length+' / 24 ⭐</div>'+
+  '</div>';
+  $id('m-mathe').onclick=()=>{S={screen:'mathe-diff'};render()};
+  $id('m-entdecken').onclick=()=>{S={screen:'entdecken'};render()};
+  $id('m-deutsch').onclick=()=>startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
+  $id('m-englisch').onclick=()=>startQuiz('Englisch',buildEnglischRound(),'englisch',null);
+  $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
+  $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
+}
+
+function renderMathDiff(){
+  app.innerHTML=
+  '<div class="card">'+
+    '<h2>➕ Mathe – wähle dein Level</h2>'+
+    '<div class="diff-row">'+
+      '<button class="btn" data-d="leicht">🐣 Leicht<br><small>Klasse 1–2</small></button>'+
+      '<button class="btn" data-d="mittel">🐰 Mittel<br><small>Klasse 3</small></button>'+
+      '<button class="btn" data-d="schwer">🦊 Schwer<br><small>Klasse 4</small></button>'+
+    '</div>'+
+    '<button class="btn alt" id="back">← Zurück</button>'+
+  '</div>';
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>startQuiz('Mathe',buildMathRound(b.dataset.d),'mathe',null));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function startQuiz(label,items,bestKey,storyIdx,arrKey){
+  S={screen:'quiz',label,items,i:0,correct:0,answered:false,bestKey:bestKey||null,storyIdx:(storyIdx==null?null:storyIdx),arrKey:arrKey||null};
+  render();
+}
+
+function renderQuiz(){
+  const it=S.items[S.i],n=S.items.length;
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">'+S.label+' · Frage '+(S.i+1)+' von '+n+' · ✅ '+S.correct+' richtig</div>'+
+    trackHTML(S.i,n)+
+    '<h2 style="margin-top:14px">'+it.q+'</h2>'+
+    '<div id="opts">'+it.options.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div>'+
+    '<div id="after"></div>'+
+  '</div>';
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(parseInt(b.dataset.i,10)));
+}
+
+function answer(i){
+  if(S.answered)return;
+  S.answered=true;
+  const it=S.items[S.i];
+  const ok=i===it.a;
+  if(ok){S.correct++;sndOk()}else{sndNo()}
+  app.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===it.a){b.classList.add('correct');b.innerHTML+='<span class="mark">✓</span>'}
+    else if(j===i){b.classList.add('wrong');b.innerHTML+='<span class="mark">✗</span>'}
+  });
+  const msg=ok?'Richtig! ⭐':'Leider falsch.'+(it.hint?(' '+it.hint):'');
+  $id('after').innerHTML='<div class="hint">'+msg+'</div>'+
+    '<button class="btn green" id="next">'+(S.i+1<S.items.length?'Weiter →':'Ergebnis 🎉')+'</button>';
+  $id('next').onclick=()=>{
+    S.i++;
+    if(S.i>=S.items.length)finishQuiz();
+    else{S.answered=false;renderQuiz()}
+  };
+}
+
+function finishQuiz(){
+  const total=S.items.length,c=S.correct;
+  const stars=starsFrom(c,total);
+  if(S.bestKey&&stars>BEST[S.bestKey]){BEST[S.bestKey]=stars;saveBest()}
+  if(S.storyIdx!=null&&S.arrKey&&stars>BEST[S.arrKey][S.storyIdx]){BEST[S.arrKey][S.storyIdx]=stars;saveBest()}
+  sndWin();
+  app.innerHTML=
+  '<div class="card" style="text-align:center">'+
+    '<h2>'+S.label+' – Ergebnis</h2>'+
+    '<div class="bigstars">'+starStr(stars,total===2?2:3)+'</div>'+
+    '<p style="font-size:1.2rem"><b>'+c+' von '+total+' richtig</b></p>'+
+    '<p>'+praise(stars,total===2?2:3)+'</p>'+
+    '<button class="btn" id="again">🔄 Nochmal</button>'+
+    '<button class="btn alt" id="menu">🎒 Zum Menü</button>'+
+  '</div>';
+  if(stars===(total===2?2:3))confetti();
+  updateStars();
+  $id('again').onclick=()=>{
+    if(S.label.indexOf('Lesen')===0)startQuiz(S.label,buildStoryRound(S.storyIdx),null,S.storyIdx,'geschichten');
+    else if(S.label.indexOf('Entdecken')===0)startQuiz(S.label,buildTopicRound(S.storyIdx),null,S.storyIdx,'entdeckungen');
+    else if(S.label==='Mathe'){S={screen:'mathe-diff'};render()}
+    else if(S.label==='Englisch')startQuiz('Englisch',buildEnglischRound(),'englisch',null);
+    else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
+  };
+  $id('menu').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function renderLesen(){
+  app.innerHTML=
+  '<div class="card"><h2>📖 Lies eine Geschichte</h2>'+
+  '<p>Lies genau – dann sammelst du Sternchen wie bei Antolin!</p></div>'+
+  GESCH.map((g,i)=>
+    '<div class="card menu-card" data-s="'+i+'">'+
+      '<div class="menu-emoji">'+g.emoji+'</div>'+
+      '<div><h2>'+g.titel+'</h2><p>Geschichte '+(i+1)+' von '+GESCH.length+'</p></div>'+
+      '<div class="stars-mini">'+starStr(BEST.geschichten[i])+'</div>'+
+    '</div>').join('')+
+  '<button class="btn alt" id="back">← Zurück</button>';
+  app.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>readStory(parseInt(el.dataset.s,10)));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function readStory(i){
+  const g=GESCH[i];
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Antolin-Lesestunde '+(i+1)+' · lies die Geschichte genau!</div>'+
+    '<h2>'+g.emoji+' '+g.titel+'</h2>'+
+    '<div class="story-text">'+g.text+'</div>'+
+    '<button class="btn green" id="q">Ich habe gelesen – jetzt die Fragen! 🐛</button>'+
+  '</div>';
+  $id('q').onclick=()=>startQuiz('Lesen: '+g.titel,buildStoryRound(i),null,i,'geschichten');
+}
+
+function renderEntdecken(){
+  app.innerHTML=
+  '<div class="card"><h2>🧭 Mathe-Entdeckungen</h2>'+
+  '<p>Lies das Thema – dann meistere die Herausforderungen! ⭐⭐ pro Thema</p></div>'+
+  ENTDECKUNGEN.map((t,i)=>
+    '<div class="card menu-card" data-t="'+i+'">'+
+      '<div class="menu-emoji">'+t.emoji+'</div>'+
+      '<div><h2>'+t.titel+'</h2><p>Thema '+(i+1)+' von '+ENTDECKUNGEN.length+'</p></div>'+
+      '<div class="stars-mini">'+starStr(BEST.entdeckungen[i],2)+'</div>'+
+    '</div>').join('')+
+  '<button class="btn alt" id="back">← Zurück</button>';
+  app.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>readTopic(parseInt(el.dataset.t,10)));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function readTopic(i){
+  const t=ENTDECKUNGEN[i];
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Entdecker-Stunde '+(i+1)+' · lies das Thema genau!</div>'+
+    '<h2>'+t.emoji+' '+t.titel+'</h2>'+
+    '<div class="story-text">'+t.text+'</div>'+
+    '<button class="btn green" id="q">Ich habe gelesen – jetzt die Herausforderungen! 🧠</button>'+
+  '</div>';
+  $id('q').onclick=()=>startQuiz('Entdecken: '+t.titel,buildTopicRound(i),null,i,'entdeckungen');
+}
+
+function renderAdvent(){
+  const now=new Date(),today=now.getMonth()===11?now.getDate():0,open=adventOpen();
+  let info;
+  if(open===0)info='Der Adventskalender öffnet am 1. Dezember – komm im Dezember wieder! ❄️';
+  else if(today===24)info='Heiligabend – alle 24 Türchen sind offen! 🎄';
+  else if(today<24)info='Heute ist der '+today+'. Dezember – Tür '+today+' ist offen! 🎄';
+  else info='Alle 24 Türchen sind offen – viel Spaß beim Knacken! 🎉';
+  app.innerHTML=
+  '<div class="card"><h2>🎄 Adventskalender</h2>'+
+  '<p>'+info+' In jedem Türchen steckt eine Frage – richtig geantwortet gibt es einen Stern! ⭐</p></div>'+
+  '<div class="card door-grid">'+
+    ADVENT.map((t,i)=>{
+      const n=i+1,v=BEST.advent[i];
+      let cls='door',label,sub;
+      if(v===1){label='⭐';sub='Geschafft!'}
+      else if(v===0){label='🎁';sub='Geöffnet'}
+      else if(n===today){label=t.emoji;sub='Heute!';cls+=' door-today'}
+      else if(n<=open){label=t.emoji;sub='Offen'}
+      else{label='🔒';sub='ab '+n+'. Dez.';cls+=' door-locked'}
+      return '<div class="'+cls+'" data-a="'+i+'"><div class="door-no">Tür '+n+'</div><div class="door-emoji">'+label+'</div><div class="door-sub">'+sub+'</div></div>';
+    }).join('')+
+  '</div>'+
+  '<div id="advent-msg"></div>'+
+  '<button class="btn alt" id="back">← Zurück</button>';
+  app.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>adventClick(parseInt(el.dataset.a,10)));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
+function adventClick(i){
+  const n=i+1;
+  if(n>adventOpen()){
+    const m=$id('advent-msg');
+    if(m)m.innerHTML='<div class="hint">🔒 Tür '+n+' öffnet sich am '+n+'. Dezember!</div>';
+    return;
+  }
+  openAdventDoor(i);
+}
+
+function openAdventDoor(i){
+  const t=ADVENT[i];
+  S={screen:'advent-door',di:i,opts:shuffleOpts({q:t.frage,options:t.options,a:t.a,hint:t.hint}),done:false,choice:-1};
+  render();
+}
+
+function renderAdventDoor(){
+  const t=ADVENT[S.di],v=BEST.advent[S.di],n=S.di+1;
+  if(v>=0){ // Tür schon beantwortet – nur noch zum Lesen
+    app.innerHTML=
+    '<div class="card">'+
+      '<div class="qmeta">Tür '+n+' von 24 · '+t.emoji+' · '+starStr(v,1)+'</div>'+
+      '<h2>'+t.frage+'</h2>'+
+      '<div id="opts">'+t.options.map((o,j)=>'<button class="opt'+(j===t.a?' correct':'')+'" disabled>'+o+(j===t.a?'<span class="mark">✓</span>':'')+'</button>').join('')+'</div>'+
+      '<div class="hint">'+(v===1?'⭐ Richtig gelöst! ':'🎁 Geöffnet, aber leider ohne Stern. ')+t.fakt+'</div>'+
+      '<button class="btn alt" id="back">← Zurück zum Adventskalender</button>'+
+    '</div>';
+    $id('back').onclick=()=>{S={screen:'advent'};render()};
+    return;
+  }
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Tür '+n+' von 24 · '+t.emoji+' · eine Frage – richtig geantwortet gibt es ⭐</div>'+
+    '<h2>'+t.frage+'</h2>'+
+    '<div id="opts">'+S.opts.options.map((o,j)=>'<button class="opt" data-i="'+j+'">'+o+'</button>').join('')+'</div>'+
+    '<div id="after"></div>'+
+  '</div>';
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>adventAnswer(parseInt(b.dataset.i,10)));
+}
+
+function adventAnswer(k){
+  if(S.done)return;
+  S.done=true;S.choice=k;
+  const t=ADVENT[S.di];
+  const ok=S.opts.options[k]===t.options[t.a];
+  BEST.advent[S.di]=ok?1:0;
+  saveBest();
+  if(ok){sndOk();confetti()}else sndNo();
+  app.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(S.opts.options[j]===t.options[t.a]){b.classList.add('correct');b.innerHTML+='<span class="mark">✓</span>'}
+    else if(j===k){b.classList.add('wrong');b.innerHTML+='<span class="mark">✗</span>'}
+  });
+  $id('after').innerHTML='<div class="hint">'+(ok?'Richtig! ⭐':'Leider falsch.'+(t.hint?' '+t.hint:''))+' '+t.fakt+'</div>'+
+    '<button class="btn alt" id="back">← Zurück zum Adventskalender</button>'+
+    '<button class="btn green" id="tomenu">🎒 Zum Menü</button>';
+  $id('back').onclick=()=>{S={screen:'advent'};render()};
+  $id('tomenu').onclick=()=>{S={screen:'menu'};render()};
+  updateStars();
+}
+
+function render(){
+  updateStars();
+  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor})[S.screen]();
+}
+render();
+</script>
+</body>
+</html>
