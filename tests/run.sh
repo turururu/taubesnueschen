@@ -23,6 +23,7 @@ suite(){ # $1=Anzeigename, $2=Seed-Datei (leer = kein Seed), $3=Testdatei
 suite "Kern-Tests"       ""                 "core.test.js"
 suite "Daten-Audit"      ""                 "audit.test.js"
 suite "Englisch"         ""                 "english.test.js"
+suite "Sprachen"         ""                 "sprachen.test.js"
 suite "Entdeckungen"     ""                 "entdeckungen.test.js"
 suite "Migration"        "seed_old_save.js" "migration.test.js"
 suite "Adventskalender"  "seed_old_save.js" "advent.test.js"
