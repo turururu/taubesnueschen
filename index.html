@@ -12,7 +12,8 @@ body{margin:0;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
   min-height:100vh;color:#263238}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
   padding:10px 16px;background:#ffffffcc;backdrop-filter:blur(6px);border-bottom:2px solid #ffffffaa}
-.h-title{font-weight:bold;font-size:1.05rem}
+.h-title{font-weight:bold;font-size:1.05rem;cursor:pointer}
+.h-title:hover{text-decoration:underline}
 .h-right{display:flex;gap:10px;align-items:center;font-weight:bold}
 #mute{border:none;background:none;font-size:1.3rem;cursor:pointer}
 main{max-width:680px;margin:0 auto;padding:16px}
@@ -65,7 +66,7 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title">🛷 Taubesnüschen · v6</div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v7</div>
   <div class="h-right"><span id="starcount">⭐ 0 / 80</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
@@ -94,6 +95,7 @@ const sndOk=()=>{beep(660,.09);beep(880,.16,'sine',.09)};
 const sndNo=()=>beep(196,.3,'square',0,.06);
 const sndWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.12));
 $id('mute').onclick=()=>{muted=!muted;$id('mute').textContent=muted?'🔇':'🔊'};
+$id('htitle').onclick=()=>{if(S.screen!=='menu'&&S.screen!=='start'){S={screen:'menu'};render()}}; // Titel-Klick: zurück zum Anfang
 
 /* ---------- Speichern ---------- */
 const store={
