@@ -89,8 +89,8 @@ h2{margin:.2em 0 .4em}
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v14</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 98</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 Taubesnüschen · v15</div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 101</span><button id="mute" title="Ton an/aus">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -125,21 +125,22 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
 if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
 if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
 if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
 if(BEST.literatur==null)BEST.literatur=0; // alter Spielstand ohne Literatur
 if(BEST.kunst==null)BEST.kunst=0; // alter Spielstand ohne Kunst
+if(BEST.physik==null)BEST.physik=0; // alter Spielstand ohne Physik
 if(BEST.simon==null)BEST.simon=0; // alter Spielstand ohne Sternchen-Simon
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 98'}
+function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.physik+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 101'}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -369,6 +370,34 @@ const KUNST=[
 ];
 function buildKunstRound(){
   return [...KUNST].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Physik ---------- */
+const PHYSIK=[
+{q:'Was zieht einen Apfel vom Baum nach unten?',options:['Die Schwerkraft','Der Wind','Die Magnetkraft','Das Licht'],a:0,hint:'Isaac Newton beobachtete einen fallenden Apfel – deshalb heißt die Kraft Schwerkraft.'},
+{q:'Was zieht ein Magnet an?',options:['Eine Büroklammer aus Eisen','Ein Plastikbecher','Ein Holzlöffel','Ein Stück Papier'],a:0,hint:'Magneten ziehen nur Metalle wie Eisen, Nickel und Cobalt an.'},
+{q:'Wie viele Pole hat ein Magnet?',options:['Zwei – Nord und Süd','Einen','Drei','Vier'],a:0,hint:'Bring zwei Nordpole nahe zusammen – sie stoßen sich ab.'},
+{q:'Was passiert, wenn du einen Magneten halbiert?',options:['Du bekommst zwei kleine Magneten mit Nord- und Südpol','Er verliert seine ganze Magnetkraft','Nur die Hälfte bleibt magnetisch','Er wird ganz unmagnetisch'],a:0,hint:'Es gibt keinen einzelnen Nordpol – jede Hälfte hat wieder beide Pole.'},
+{q:'Was brauchst du, damit eine Birne leuchtet?',options:['Einen geschlossenen Stromkreis','Viel Luft','Ein Stück Magnet','Kaltes Wasser'],a:0,hint:'Der Strom muss fließen können – fließt er, leuchtet die Birne.'},
+{q:'Welcher Stoff leitet Elektrizität gut?',options:['Kupfer','Glas','Kunststoff','Holz'],a:0,hint:'Metalle wie Kupfer leiten Strom sehr gut – darum sind Kabel kupfern.'},
+{q:'Was passiert mit Eis, wenn es warm wird?',options:['Es gefriert','Es schmilzt zu Wasser','Es wird größer','Es wird zu Stein'],a:1,hint:'Aus Eis wird Wasser – das nennt man Schmelzen.'},
+{q:'Was passiert mit Wasser, wenn es stark erhitzt wird?',options:['Es verdampft zu Wasserdampf','Es gefriert','Es wird zu Stein','Es verschwindet für immer'],a:0,hint:'Aus flüssigem Wasser wird gasförmiger Wasserdampf – Verdampfung.'},
+{q:'Was leuchtet am Nachthimmel und kreist um die Erde?',options:['Der Mond','Die Sonne','Eine Sternschnuppe','Eine Wolke'],a:0,hint:'Der Mond ist ein Trabant der Erde – er leuchtet, weil er Sonnenlicht zurückspiegelt.'},
+{q:'Was bringt Tag und Nacht hervor?',options:['Die Drehung der Erde','Die Sonne, die untergeht','Die Wolken','Das Blinken der Sterne'],a:0,hint:'Die Erde dreht sich in 24 Stunden einmal um sich selbst – das ist ein Tag.'},
+{q:'Wie lange braucht die Erde für eine Umrundung der Sonne?',options:['Ein Jahr','Ein Tag','Eine Woche','Ein Monat'],a:0,hint:'365 Tage – darum hat jedes Jahr 365 Tage.'},
+{q:'Was ist die Sonne?',options:['Ein Planet','Ein Mond','Ein Stern','Ein Komet'],a:2,hint:'Die Sonne ist ein glühender Gasball – ein Stern in der Mitte der Milchstraße.'},
+{q:'Was macht eine Batterie?',options:['Sie liefert Strom','Sie liefert Wasser','Sie liefert Magnetkraft','Sie liefert Licht'],a:0,hint:'In einer Batterie ist chemische Energie gespeichert – daraus wird Strom.'},
+{q:'Was entsteht, wenn du schnell die Hände reibst?',options:['Wärme','Kälte','Licht','Magnetismus'],a:0,hint:'Reibung erzeugt Wärme – darum werden deine Hände warm.'},
+{q:'Was erzeugt Schall?',options:['Schwingungen','Licht','Magnetfelder','Kälte'],a:0,hint:'Wenn etwas schnell hin und her wackelt – schwingt – entsteht Schall.'},
+{q:'Was ist schneller: Licht oder Schall?',options:['Der Schall','Das Licht','Beide sind gleich schnell','Das hängt von der Farbe ab'],a:1,hint:'Darum siehst du erst den Blitz und hörst danach den Donner.'},
+{q:'Was verursacht den Donner beim Gewitter?',options:['Der Blitz heizt die Luft extrem schnell auf','Der Hagel auf dem Dach','Der Wind in den Bäumen','Wolken, die aneinanderstoßen'],a:0,hint:'Der Blitz heizt die Luft so schnell auf, dass sie mit einem Knall auseinanderstößt – das ist Donner.'},
+{q:'Was ist ein Regenbogen?',options:['Sonnenlicht, das die Regentropfen in Farben zerlegen','Ein Bogen aus bunten Wolken','Zurückgestrahltes Licht von Stadtlichtern','Das Licht des Mondes'],a:0,hint:'Weißes Sonnenlicht besteht aus allen Farben – Regentropfen trennen sie.'},
+{q:'Was wirft ein Spiegel zurück?',options:['Wärme','Elektrizität','Licht','Wasser'],a:2,hint:'Ein Spiegel reflektiert Licht – darum siehst du dich darin.'},
+{q:'Worauf zeigt die Nadel eines Kompasses?',options:['Temperatur','Norden','Höhe','Regen'],a:1,hint:'Die Nadel ist selbst ein kleiner Magnet – sie richtet sich nach dem Erdmagnetfeld.'},
+{q:'Was ist Luft?',options:['Ein Gasgemisch, das Raum einnimmt','Nichts – Luft ist leerer Raum','Nur Sauerstoff','Nur Wolken'],a:0,hint:'Luft besteht meist aus Stickstoff und Sauerstoff – und sie nimmt wirklich Raum ein.'}
+];
+function buildPhysikRound(){
+  return [...PHYSIK].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
 }
 
 /* ---------- Mathe-Entdeckungen & Geometrie (aus dem PDF) ---------- */
@@ -863,12 +892,12 @@ function renderStart(){
   '<div class="card" style="text-align:center">'+
     '<div style="font-size:3.4rem">🛷📚</div>'+
     '<h1>Taubesnüschen</h1>'+
-    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Sternchen-Simon – und Geschichten lesen mit dem Leseschlitten.</p>'+
+    '<p><b>Das große Lernspiel!</b><br>Mathe, Entdeckungen &amp; Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Sternchen-Simon – und Geschichten lesen mit dem Leseschlitten.</p>'+
     '<button class="btn green" id="go">▶ Los geht\'s!</button>'+
   '</div>'+
   '<div class="card">'+
     '<h2>So funktioniert\'s</h2>'+
-    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Sternchen-Simon, Lesen oder den Adventskalender 🎄<br>'+
+    '<p>🎒 Wähle Mathe, Entdeckungen, Geometrie, Deutsch, Literatur, Englisch, Portugiesisch, Französisch, Kunst &amp; Kultur, Physik, Sternchen-Simon, Lesen oder den Adventskalender 🎄<br>'+
     '🛷 Für jede richtige Antwort fährt der Schlitten voran.<br>'+
     '⭐ Sammle Sternchen und schlage deinen Rekord!</p>'+
   '</div>'+
@@ -924,6 +953,11 @@ function renderMenu(){
     '<div><h2>Kunst &amp; Kultur</h2><p>Maler, Musik, Schlösser &amp; Traditionen</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.kunst)+'</div>'+
   '</div>'+
+  '<div class="card menu-card" id="m-physik">'+
+    '<div class="menu-emoji">⚛️</div>'+
+    '<div><h2>Physik</h2><p>Kräfte, Magnete, Licht und Strom</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.physik)+'</div>'+
+  '</div>'+
   '<div class="card menu-card" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
     '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
@@ -948,6 +982,7 @@ function renderMenu(){
   $id('m-portugues').onclick=()=>startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
   $id('m-francais').onclick=()=>startQuiz('Französisch',buildFrancaisRound(),'francais',null);
   $id('m-kunst').onclick=()=>startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
+  $id('m-physik').onclick=()=>startQuiz('Physik',buildPhysikRound(),'physik',null);
   $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
   $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
   $id('m-simon').onclick=()=>startSimon();
@@ -1034,6 +1069,7 @@ function finishQuiz(){
     else if(S.label==='Geometrie')startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
     else if(S.label==='Deutsche Literatur')startQuiz('Deutsche Literatur',buildLiteraturRound(),'literatur',null);
     else if(S.label==='Kunst & Kultur')startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
+    else if(S.label==='Physik')startQuiz('Physik',buildPhysikRound(),'physik',null);
     else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
   };
   $id('menu').onclick=()=>{S={screen:'menu'};render()};

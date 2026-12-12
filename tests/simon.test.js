@@ -48,7 +48,7 @@ assert(S.round===7&&S.seq.length===7,'Nach 6 Runden -> Runde 7 mit 7 Sternchen')
 simonTap((S.seq[0]+1)%4);
 assert(BEST.simon===3,'6 Runden -> 3 Sterne (bekam '+BEST.simon+')');
 assert(totalStars()===3,'totalStars zaehlt Simon (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 98')>0,'Sterne-Anzeige / 98');
+assert($id('starcount').textContent.indexOf('/ 101')>0,'Sterne-Anzeige / 101');
 
 /* --- Zurueck zum Menue --- */
 $id('menu').onclick();

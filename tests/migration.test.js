@@ -7,6 +7,7 @@ assert(BEST.francais===0,'fehlender francais-Key -> 0');
 assert(BEST.geometrie===0,'fehlender geometrie-Key -> 0');
 assert(BEST.literatur===0,'fehlender literatur-Key -> 0');
 assert(BEST.kunst===0,'fehlender kunst-Key -> 0');
+assert(BEST.physik===0,'fehlender physik-Key -> 0');
 assert(BEST.simon===0,'fehlender simon-Key -> 0');
 assert(Array.isArray(BEST.geschichten)&&BEST.geschichten[2]===2,'geschichten erhalten');
 assert(totalStars()===6,'totalStars mit altem Stand (bekam '+totalStars()+')');

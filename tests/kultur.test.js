@@ -44,7 +44,7 @@ startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
 for(let q=0;q<S.items.length;q++){answer(S.items[S.i].a);_els['next'].onclick();}
 assert(BEST.kunst===3,'perfekte Kunst-Runde -> 3 Sterne (bekam '+BEST.kunst+')');
 assert(totalStars()===6,'totalStars zaehlt Literatur + Kunst (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 98')>0,'Sterne-Anzeige / 98');
+assert($id('starcount').textContent.indexOf('/ 101')>0,'Sterne-Anzeige / 101');
 _els['again'].onclick();
 assert(S.label==='Kunst & Kultur'&&S.bestKey==='kunst','Nochmal startet Kunst neu');
 

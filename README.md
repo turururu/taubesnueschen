@@ -1,6 +1,6 @@
 # 🛷 Taubesnüschen – Das Lernspiel
 
-Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
+Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
 
 ## 🎮 Spielen
 
@@ -20,11 +20,12 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Entdeckun
 | 🇵🇹 Portugiesisch | 21 Fragen: Vokabeln, Zahlen, Grüße – aus Portugal |
 | 🇫🇷 Französisch | 21 Fragen: Vokabeln, Zahlen, kleine Grammatik |
 | 🎨 Kunst & Kultur | 21 Fragen: Malerei, Musik, Wahrzeichen & Traditionen |
+| ⚛️ Physik | 21 Fragen: Kräfte, Magnete, Strom & Licht |
 | 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
 | 🎄 Adventskalender | 24 Türchen – im Dezember öffnet jeden Tag ein Türchen |
 | 🌟 Sternchen-Simon | Merkspiel: Sternchen-Reihe merken, piepsen & nachtippen – immer eine Runde länger |
 
-⭐ **Sternesammeln:** max. 98 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Simon 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
+⭐ **Sternesammeln:** max. 101 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Simon 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
 
 ## 🧪 Tests
 
@@ -42,6 +43,7 @@ Der Runner extrahiert den Spielcode aus `index.html` und prüft pro Suite:
 - **Sprachen:** Portugiesisch & Französisch – Daten-Audit, Runden-Smoke, Perfekt-Läufe, Nochmal-Buttons
 - **Geometrie:** Daten-Audit, Runden-Smoke, Perfekt-Lauf, Nochmal-Button
 - **Literatur & Kunst:** Daten-Audits, Runden-Smokes, Perfekt-Läufe, Nochmal-Buttons
+- **Physik:** Daten-Audit, Runden-Smoke, Perfekt-Lauf, Nochmal-Button
 - **Sternchen-Simon:** Sterne-Schwellen, Spielablauf (Runden, Richtig/Falsch tippen, Ergebnis, Menükarte)
 - **Migration:** alter Spielstand ohne neue Fächer → korrekt ergänzt
 - **Adventskalender:** Daten-Audit aller 24 Türchen, Datumlogik (Öffnung pro Tag), Türchen-Flüsse, Klickschutz

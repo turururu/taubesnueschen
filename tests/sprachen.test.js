@@ -58,7 +58,7 @@ _els['again'].onclick();
 assert(S.label==='Französisch'&&S.bestKey==='francais','Nochmal startet Franzoesisch neu');
 
 /* --- Sterne-Anzeige + Menu --- */
-assert($id('starcount').textContent.indexOf('/ 98')>0,'Sterne-Anzeige / 98');
+assert($id('starcount').textContent.indexOf('/ 101')>0,'Sterne-Anzeige / 101');
 S={screen:'menu'};render();
 assert(app.innerHTML.indexOf('m-portugues')>0,'Menue zeigt Portugiesisch-Karte');
 assert(app.innerHTML.indexOf('m-francais')>0,'Menue zeigt Franzoesisch-Karte');
