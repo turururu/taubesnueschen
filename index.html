@@ -83,6 +83,8 @@ h2{margin:.2em 0 .4em}
 .simon-star:disabled{cursor:default}
 .simon-star.lit{opacity:1;transform:scale(1.07)}
 .simon-star.lit svg{filter:drop-shadow(0 0 12px currentColor)}
+.opt:focus-visible,.btn:focus-visible,.door:focus-visible,.simon-star:focus-visible,.menu-card:focus-visible{outline:3px solid #0d47a1;outline-offset:2px}
+[role="button"]{cursor:pointer}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 </style>
@@ -90,7 +92,7 @@ h2{margin:.2em 0 .4em}
 <body>
 <header>
   <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 TaubesNüsschen · v16</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 122</span><button id="mute" title="Ton an/aus">🔊</button></div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 122</span><button id="mute" title="Ton an/aus" aria-pressed="false">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -98,6 +100,14 @@ h2{margin:.2em 0 .4em}
 const app=document.getElementById('app');
 const $id=s=>document.getElementById(s);
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+// Karten und Türen sind divs mit onclick – mit der Tastatur erreichbar machen
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    const t=e.target&&e.target.closest?e.target.closest('[role="button"][tabindex]'):null;
+    if(t){e.preventDefault();t.click()}
+  });
+}
 
 /* ---------- Ton ---------- */
 let muted=false,actx=null;
@@ -117,7 +127,8 @@ function beep(f,d,type,delay,g){
 const sndOk=()=>{beep(660,.09);beep(880,.16,'sine',.09)};
 const sndNo=()=>beep(196,.3,'square',0,.06);
 const sndWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.12));
-$id('mute').onclick=()=>{muted=!muted;$id('mute').textContent=muted?'🔇':'🔊'};
+function applyMute(){const b=$id('mute');if(!b)return;b.textContent=muted?'🔇':'🔊';if(b.setAttribute)b.setAttribute('aria-pressed',muted?'true':'false')}
+$id('mute').onclick=()=>{muted=!muted;applyMute();store.set('muted',muted)};
 $id('htitle').onclick=()=>{if(S.screen!=='menu'&&S.screen!=='start'){S={screen:'menu'};render()}}; // Titel-Klick: zurück zum Anfang
 
 /* ---------- Speichern ---------- */
@@ -125,29 +136,20 @@ const store={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('aa_'+k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
+muted=store.get('muted',false);applyMute(); // Ton-Einstellung überlebt einen Reload
 let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,biologie:0,chemie:0,geographie:0,gesundheit:0,informatik:0,geschichte:0,philosophie:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
-if(BEST.englisch==null)BEST.englisch=0; // alter Spielstand ohne Englisch
-if(BEST.portugues==null)BEST.portugues=0; // alter Spielstand ohne Portugiesisch
-if(BEST.francais==null)BEST.francais=0; // alter Spielstand ohne Franzoesisch
-if(BEST.geometrie==null)BEST.geometrie=0; // alter Spielstand ohne Geometrie
-if(BEST.literatur==null)BEST.literatur=0; // alter Spielstand ohne Literatur
-if(BEST.kunst==null)BEST.kunst=0; // alter Spielstand ohne Kunst
-if(BEST.physik==null)BEST.physik=0; // alter Spielstand ohne Physik
-if(BEST.biologie==null)BEST.biologie=0; // alter Spielstand ohne Biologie
-if(BEST.chemie==null)BEST.chemie=0; // alter Spielstand ohne Chemie
-if(BEST.geographie==null)BEST.geographie=0; // alter Spielstand ohne Geographie
-if(BEST.gesundheit==null)BEST.gesundheit=0; // alter Spielstand ohne Körper & Gesundheit
-if(BEST.informatik==null)BEST.informatik=0; // alter Spielstand ohne Informatik
-if(BEST.geschichte==null)BEST.geschichte=0; // alter Spielstand ohne Geschichte
-if(BEST.philosophie==null)BEST.philosophie=0; // alter Spielstand ohne Philosophie
-if(BEST.simon==null)BEST.simon=0; // alter Spielstand ohne Sternchen-Simon
+// Alte Spielstände ergänzen: fehlende Fächer bekommen 0 Sterne
+const STAR_KEYS=['mathe','deutsch','englisch','portugues','francais','geometrie','literatur','kunst','physik','biologie','chemie','geographie','gesundheit','informatik','geschichte','philosophie'];
+STAR_KEYS.concat(['simon']).forEach(k=>{if(BEST[k]==null)BEST[k]=0});
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return BEST.mathe+BEST.deutsch+BEST.englisch+BEST.portugues+BEST.francais+BEST.geometrie+BEST.literatur+BEST.kunst+BEST.physik+BEST.biologie+BEST.chemie+BEST.geographie+BEST.gesundheit+BEST.informatik+BEST.geschichte+BEST.philosophie+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
-function updateStars(){$id('starcount').textContent='⭐ '+totalStars()+' / 122'}
+function totalStars(){return STAR_KEYS.reduce((a,k)=>a+(BEST[k]||0),0)+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+// Höchstzahl aus den Daten ableiten – neue Fächer zählen automatisch mit
+function maxStars(){return STAR_KEYS.length*3+3+GESCH.length*3+ENTDECKUNGEN.length*2+ADVENT.length}
+function updateStars(){const el=$id('starcount');if(el)el.textContent='⭐ '+totalStars()+' / '+maxStars()}
 
 /* ---------- Mathe-Fragen ---------- */
 function makeMath(diff){
@@ -241,8 +243,8 @@ function buildEnglischRound(){
 
 /* ---------- Portugiesisch-Fragen (Portugal) ---------- */
 const PORTUGUES=[
-{q:'Wie heißt „Hund" auf Portugiesisch?',options:['cachorro','gato','pássaro','peixe'],a:0,hint:'cachorro = Hund'},
-{q:'Wie heißt „Katze" auf Portugiesisch?',options:['gato','cachorro','vaca','porco'],a:0,hint:'gato = Katze'},
+{q:'Wie heißt „Hund" auf Portugiesisch?',options:['cão','gato','pássaro','peixe'],a:0,hint:'cão = Hund. „Cachorro" ist in Portugal ein Welpe.'},
+{q:'Wie heißt „Katze" auf Portugiesisch?',options:['gato','cão','vaca','porco'],a:0,hint:'gato = Katze'},
 {q:'Wie heißt „Apfel" auf Portugiesisch?',options:['banana','laranja','maçã','pera'],a:2,hint:'maçã = Apfel'},
 {q:'Wie heißt „Mutter" auf Portugiesisch?',options:['mãe','pai','irmã','irmão'],a:0,hint:'mãe = Mutter, pai = Vater'},
 {q:'Wie heißt „Vater" auf Portugiesisch?',options:['pai','avô','tio','avó'],a:0,hint:''},
@@ -251,14 +253,14 @@ const PORTUGUES=[
 {q:'Wie sagt man „rot" auf Portugiesisch?',options:['azul','verde','vermelho','preto'],a:2,hint:'vermelho = rot'},
 {q:'Wie sagt man „blau" auf Portugiesisch?',options:['azul','vermelho','amarelo','branco'],a:0,hint:'azul = blau'},
 {q:'Wie heißt „die Sonne" auf Portugiesisch?',options:['sol','lua','estrela','céu'],a:0,hint:'sol = die Sonne'},
-{q:'Wie heißt „das Wasser" auf Portugiesisch?',options:['água','leite','suco','chá'],a:0,hint:'água = das Wasser'},
-{q:'Was bedeutet „obrigado"?',options:['Danke','Bitte','Entschuldigung','Tschüss'],a:0,hint:'obrigado = Danke'},
-{q:'Wie sagt man „Hallo" auf Portugiesisch?',options:['Olá','Tchau','Obrigado','Por favor'],a:0,hint:'Olá = Hallo – so grüßt man in Portugal!'},
-{q:'Wie sagt man „Tschüss" auf Portugiesisch?',options:['Tchau','Olá','Por favor','Boa noite'],a:0,hint:'Tchau = Tschüss'},
+{q:'Wie heißt „das Wasser" auf Portugiesisch?',options:['água','leite','sumo','chá'],a:0,hint:'água = das Wasser'},
+{q:'Was bedeutet „obrigado"?',options:['Danke','Bitte','Entschuldigung','Tschüss'],a:0,hint:'obrigado = Danke. Männer sagen „obrigado", Frauen sagen „obrigada".'},
+{q:'Wie sagt man „Hallo" auf Portugiesisch?',options:['Olá','Adeus','Obrigado','Por favor'],a:0,hint:'Olá = Hallo – so grüßt man in Portugal!'},
+{q:'Wie sagt man „Tschüss" auf Portugiesisch?',options:['Adeus','Olá','Por favor','Boa noite'],a:0,hint:'Adeus = Tschüss / auf Wiedersehen („até logo" = bis bald)'},
 {q:'Wie heißt „der Vogel" auf Portugiesisch?',options:['pássaro','peixe','sapo','abelha'],a:0,hint:'pássaro = der Vogel'},
 {q:'Wie heißt „das Haus" auf Portugiesisch?',options:['escola','rua','casa','porta'],a:2,hint:'casa = das Haus'},
 {q:'Was bedeutet „por favor"?',options:['Bitte','Danke','Hallo','Sorry'],a:0,hint:'por favor = bitte'},
-{q:'Was bedeutet „de nada"?',options:['Bitte sehr','Danke','Hallo','Tschüss'],a:0,hint:'de nada = Bitte sehr – sagt man auf „Danke"'},
+{q:'Was bedeutet „de nada"?',options:['Bitte sehr','Danke','Hallo','Tschüss'],a:0,hint:'de nada = Bitte sehr – die Antwort auf „Danke"'},
 {q:'Welche Farbe ist „amarelo"?',options:['Gelb','Rot','Grün','Blau'],a:0,hint:'amarelo = gelb'},
 {q:'Wie heißt „die Schule" auf Portugiesisch?',options:['escola','casa','mercado','parque'],a:0,hint:'escola = die Schule'},
 {q:'Wie sagt man „Gute Nacht" auf Portugiesisch?',options:['Boa noite','Bom dia','Boa tarde','Olá'],a:0,hint:'boa noite = Gute Nacht'}
@@ -285,11 +287,11 @@ const FRANCAIS=[
 {q:'Wie sagt man „Tschüss" auf Französisch?',options:['Au revoir','Bonjour','Merci',"s'il vous plaît"],a:0,hint:'au revoir = Tschüss / auf Wiedersehen'},
 {q:'Wie heißt „der Vogel" auf Französisch?',options:['oiseau','poisson','grenouille','abeille'],a:0,hint:'oiseau = der Vogel'},
 {q:'Wie heißt „das Haus" auf Französisch?',options:['école','rue','maison','porte'],a:2,hint:'maison = das Haus'},
-{q:"Was bedeutet „s'il vous plaît\"?",options:['Bitte','Danke','Hallo','Tschüss'],a:0,hint:"s'il vous plaît = bitte"},
+{q:"Was bedeutet „s'il vous plaît“?",options:['Bitte','Danke','Hallo','Tschüss'],a:0,hint:"s'il vous plaît = bitte"},
 {q:'Wie sagt man „Gute Nacht" auf Französisch?',options:['Bonne nuit','Bonjour','Bon appétit','Merci'],a:0,hint:'bonne nuit = Gute Nacht'},
 {q:'Welche Farbe ist „vert"?',options:['Grün','Rot','Blau','Gelb'],a:0,hint:'vert = grün'},
 {q:'Wie heißt „die Schule" auf Französisch?',options:['école','maison','rue','jardin'],a:0,hint:'école = die Schule'},
-{q:"Wie sagt man „Ich heiße …\" auf Französisch?",options:["Je m'appelle","Je suis appelle","J'ai appelle","Mon appelle"],a:0,hint:"Je m'appelle = Ich heiße"}
+{q:"Wie sagt man „Ich heiße …“ auf Französisch?",options:["Je m'appelle","Je suis appelle","J'ai appelle","Mon appelle"],a:0,hint:"Je m'appelle = Ich heiße"}
 ];
 function buildFrancaisRound(){
   return [...FRANCAIS].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
@@ -335,7 +337,7 @@ const LITERATUR=[
 {q:'Wie heißt der Junge mit den langen, ungekämmten Haaren?',options:['Struwwelpeter','Max','Moritz','Conrad'],a:0,hint:'Struwwelpeter – das Buch von Heinrich Hoffmann ist nach ihm benannt.'},
 {q:'Was verliert Emil im Zug in „Emil und die Detektive"?',options:['Sein Geld','Seinen Hut','Sein Ticket','Seinen Koffer'],a:0,hint:'Sein Geld – 50 Mark, die er der Großmutter bringen sollte.'},
 {q:'In welcher Stadt sucht Emil die Taschendiebe?',options:['Berlin','Hamburg','München','Köln'],a:0,hint:'Berlin – mit Hilfe seiner Klasse und der Detektive.'},
-{q:'Wer hat „Das kleine Krokodil" geschrieben?',options:['Otfried Preußler','Wilhelm Busch','Erich Kästner','Paul Maar'],a:0,hint:'Otfried Preußler – er schrieb auch „Räuber Hotzenplotz".'},
+{q:'Wer hat „Die kleine Hexe" und „Das kleine Gespenst" geschrieben?',options:['Otfried Preußler','Wilhelm Busch','Erich Kästner','Paul Maar'],a:0,hint:'Otfried Preußler – er schrieb auch „Räuber Hotzenplotz".'},
 {q:'Was stiehlt Räuber Hotzenplotz von Kasperl?',options:['Die Kaffeemühle','Ein Fahrrad','Eine Teekanne','Ein Radio'],a:0,hint:'Die Kaffeemühle – Kasperl und Seppel wollen sie zurück.'},
 {q:'Auf welcher Insel lebt Jim Knopf?',options:['Linden','Kehrum','Melmutt','Kirkandor'],a:0,hint:'Linden – dort wohnen Jim Knopf und Lukas der Lokomotivführer.'},
 {q:'Wie heißt das Kind in „Die unendliche Geschichte", das das Buch liest?',options:['Bastian','Atreyu','Luck','Rocky'],a:0,hint:'Bastian Balthasar Bux – Atreyu ist eine Figur im Buch.'},
@@ -355,7 +357,7 @@ function buildLiteraturRound(){
 const KUNST=[
 {q:'Wie nennt man jemand, der Figuren aus Stein oder Holz meißelt?',options:['Bildhauer','Maler','Musiker','Schriftsteller'],a:0,hint:'Bildhauer formen Stein, Holz oder Metall.'},
 {q:'Was ist ein Porträt?',options:['Ein Bild von einem Menschen','Eine Landschaft','Ein Tier','Ein Gebäude'],a:0,hint:'Ein Porträt zeigt das Gesicht einer Person.'},
-{q:'Wie nennt man ein Bild, das die Natur zeigt?',options:['Landschaft','Porträt','Stilleben','Karikatur'],a:0,hint:'Landschaft = Land – wie Wiesen, Berge und Wälder.'},
+{q:'Wie nennt man ein Bild, das die Natur zeigt?',options:['Landschaft','Porträt','Stillleben','Karikatur'],a:0,hint:'Landschaft = Land – wie Wiesen, Berge und Wälder.'},
 {q:'Wie nennt man ein Bild von sich selbst?',options:['Selbstbildnis','Landschaft','Mosaik','Collage'],a:0,hint:'Ein Selbstbildnis – der Künstler malt sich selbst.'},
 {q:'Welche Farbe entsteht, wenn man Blau und Gelb mischt?',options:['Grün','Lila','Orange','Braun'],a:0,hint:'Blau + Gelb = Grün – bekannt aus der Farbkasten.'},
 {q:'Was ist ein Mosaik?',options:['Ein Bild aus vielen kleinen bunten Steinchen','Eine Skulptur','Ein Lied','Ein Tanz'],a:0,hint:'Mosaiken waren schon bei den Römern beliebt – kleine Steinchen ergeben ein Bild.'},
@@ -367,7 +369,7 @@ const KUNST=[
 {q:'Wer malte „Die Sternennacht" mit den wirbelnden Sternen?',options:['Vincent van Gogh','Pablo Picasso','Claude Monet','Salvador Dalí'],a:0,hint:'Van Gogh malte sie 1889 – heute hängt sie in New York.'},
 {q:'In welcher Stadt liegt der Louvre – das Museum mit der Mona Lisa?',options:['Paris','London','Rom','Wien'],a:0,hint:'Paris – der Louvre ist eines der größten Museen der Welt.'},
 {q:'Welches Tor ist ein Wahrzeichen von Berlin?',options:['Das Brandenburger Tor','Das Rathaus','Der Fernsehturm','Der Hauptbahnhof'],a:0,hint:'Das Brandenburger Tor – das berühmteste Tor der Stadt.'},
-{q:'Welcher berühmte Dom steht in Köln?',options:['Der Kölner Dom','Die Frauenkirche','Der Petersdom','Die Gendarmenmarktkirche'],a:0,hint:'Der Kölner Dom – sein Bau dauerte über 600 Jahre.'},
+{q:'Welcher berühmte Dom steht in Köln?',options:['Der Kölner Dom','Die Frauenkirche','Der Petersdom','Der Französische Dom'],a:0,hint:'Der Kölner Dom – sein Bau dauerte über 600 Jahre.'},
 {q:'Welches Märchenschloss von König Ludwig II. liegt in Bayern?',options:['Schloss Neuschwanstein','Schloss Hohenzollern','Die Wartburg','Schloss Aichelberg'],a:0,hint:'Neuschwanstein – es diente als Vorbild für das Disney-Schloss.'},
 {q:'Wie heißen die Farben der deutschen Flagge (von oben nach unten)?',options:['Schwarz-Rot-Gold','Schwarz-Weiß-Rot','Rot-Gold-Schwarz','Gold-Schwarz-Rot'],a:0,hint:'Schwarz-Rot-Gold – wie auf der Flagge von Deutschland.'},
 {q:'Welches Tier ist das Wappentier von Deutschland?',options:['Adler','Löwe','Bär','Drache'],a:0,hint:'Der Bundesadler – das Wappentier von Deutschland.'},
@@ -561,8 +563,8 @@ const GESCHICHTE=[
 {q:'Was sind Hieroglyphen?',options:['Eine altägyptische Schrift','Eine Art Brot','Alte Waffen','Römische Straßen'],a:1,hint:'Hieroglyphen sind die altägyptische Bilderschrift auf Tempelwänden und Papyrus.'},
 {q:'Wann lebten die Dinosaurier?',options:['Vor Millionen Jahren vor den Menschen','Zur gleichen Zeit wie die Menschen','Gestern','In der Zukunft'],a:0,hint:'Dinosaurier lebten vor Millionen von Jahren – lange bevor es die ersten Menschen gab.'},
 {q:'Wofür ist Marie Curie bekannt?',options:['Für ihre Forschung zur Radioaktivität','Für ihre Bilder','Für den Bau von Pyramiden','Für ihre Schiffe'],a:0,hint:'Marie Curie erforschte die Radioaktivität – sie war die erste Frau mit einem Nobelpreis.'},
-{q:'Was war das Trojanische Pferd?',options:['Ein hölzernes Pferd aus der griechischen Sage','Ein echtes Pferd','Eine Art Rüstung','Ein römisches Gott'],a:0,hint:'In der Sage von Troja versteckten sich griechische Krieger in einem großen hölzernen Pferd.'},
-{q:'Wer wurde 1871 erster Reichskanzler des deutschen Reichs?',options:['Otto von Bismarck','Wilhelm I.','Konrad Adenauer','Ludwig Erhard'],a:0,hint:'Otto von Bismarck wurde 1871 erster Reichskanzler des deutschen Reichs.'},
+{q:'Was war das Trojanische Pferd?',options:['Ein hölzernes Pferd aus der griechischen Sage','Ein echtes Pferd','Eine Art Rüstung','Ein römischer Gott'],a:0,hint:'In der Sage von Troja versteckten sich griechische Krieger in einem großen hölzernen Pferd.'},
+{q:'Wer wurde 1871 erster Reichskanzler des Deutschen Reiches?',options:['Otto von Bismarck','Wilhelm I.','Konrad Adenauer','Ludwig Erhard'],a:0,hint:'Otto von Bismarck wurde 1871 erster Reichskanzler des Deutschen Reiches.'},
 {q:'Wer ist bekannt für die Verbesserung der Krankenpflege?',options:['Florence Nightingale','Amelia Earhart','Kleopatra','Rosa Parks'],a:0,hint:'Florence Nightingale verbesserte die Pflege verwundeter Soldaten – man nennt sie die Dame mit der Lampe.'},
 {q:'Was übten Ritter bei Turnieren?',options:['Kampfkunst und Reiten','Tanzen','Lesen','Kochen'],a:0,hint:'Bei Turnieren übten Ritter Kampfkunst und Reiten vor Publikum.'},
 {q:'Warum bauten die Römer so viele Straßen?',options:['Um Städte im Reich zu verbinden','Für Turniere','Für Wagenrennen','Um Sümpfe abzupumpen'],a:0,hint:'Römische Straßen verbanden Städte im ganzen Reich – viele davon gibt es heute noch.'},
@@ -594,7 +596,7 @@ const PHILOSOPHIE=[
 {q:'Was bedeutet Zuhören?',options:['Aufmerksam sein und nicht unterbrechen','Laut sprechen','Auf das Handy schauen','Einschlafen'],a:0,hint:'Zuhören bedeutet, jemandem volle Aufmerksamkeit zu schenken und nicht zu unterbrechen.'},
 {q:'Was ist ein Wert in der Philosophie?',options:['Ein Leitprinzip wie Ehrlichkeit','Eine Art Essen','Ein Brettspiel','Eine Sportart'],a:1,hint:'Werte wie Ehrlichkeit, Fairness und Freundlichkeit leiten unser Handeln.'},
 {q:'Was sollte man vor einer Entscheidung tun?',options:['Über die Konsequenzen nachdenken','Sofort entscheiden','Niemanden fragen','Die Augen schließen'],a:0,hint:'Vor einer Entscheidung ist es klug, über die möglichen Konsequenzen nachzudenken.'},
-{q:'Was bedeutet Selbstvertrauen?',options:['Auf die eigenen Fähigkeiten vertrauen','Angst vor allem haben','Nichts versuchen','Andere immer brauchen'],a:0,hint:'Selbstvertrauen bedeutet, an die eigenen Fähigkeiten zu glauben und Schwierige anzupacken.'},
+{q:'Was bedeutet Selbstvertrauen?',options:['Auf die eigenen Fähigkeiten vertrauen','Angst vor allem haben','Nichts versuchen','Andere immer brauchen'],a:0,hint:'Selbstvertrauen bedeutet, an die eigenen Fähigkeiten zu glauben und Schwieriges anzupacken.'},
 {q:'Was ist ein Kompromiss?',options:['Alle geben ein wenig nach','Eine Seite gewinnt immer','Niemand bekommt, was er will','Die Eltern entscheiden'],a:0,hint:'Ein Kompromiss bedeutet, dass alle ein wenig nachgeben, damit es für alle passt.'},
 {q:'Ist Glück für alle gleich?',options:['Nein, für jeden anders','Ja, immer gleich','Nur im Sommer','Nur für Kinder'],a:0,hint:'Was Menschen glücklich macht, ist für jeden anders – dem einen reicht ein kleines Ding, dem anderen ein großes Ziel.'}
 ];
@@ -1067,7 +1069,7 @@ function praise(n,max){
   return n===max?'🎉 Wahnsinn! Perfekt!':n===max-1?'👍 Super gemacht!':n>=1?'💪 Gut – übe weiter!':'🌱 Übung macht den Meister! Nochmal?';
 }
 function trackHTML(done,total){
-  const pct=Math.min(92,Math.round(done/total*100));
+  const pct=4+Math.round(done/total*76); // 4–80 %: der Schlitten bleibt in der Bahn
   return '<div class="track"><span class="sled" style="left:'+pct+'%">🛷</span><span class="flag">🏁</span></div>'+
     '<div class="track-label">Der Schlitten fährt mit – jede richtige Antwort schiebt ihn voran!</div>';
 }
@@ -1109,102 +1111,101 @@ function renderStart(){
 function renderMenu(){
   app.innerHTML=
   '<div class="card"><h2>🎒 Wähle ein Fach</h2></div>'+
-  '<div class="card menu-card" id="m-mathe">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-mathe">'+
     '<div class="menu-emoji">➕</div>'+
     '<div><h2>Mathe</h2><p>Rechne dich hoch!</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.mathe)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-entdecken">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-entdecken">'+
     '<div class="menu-emoji">🧭</div>'+
-    '<div><h2>Mathe-Entdeckungen</h2><p>19 Themen: von Geheimzahlen bis Unendlichkeit</p></div>'+
-    '<div class="stars-mini">'+BEST.entdeckungen.reduce((a,b)=>a+b,0)+' / 38 ⭐</div>'+
+    '<div><h2>Mathe-Entdeckungen</h2><p>'+ENTDECKUNGEN.length+' Themen: von Geheimzahlen bis Unendlichkeit</p></div>'+
+    '<div class="stars-mini">'+BEST.entdeckungen.reduce((a,b)=>a+b,0)+' / '+ENTDECKUNGEN.length*2+' ⭐</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-geometrie">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-geometrie">'+
     '<div class="menu-emoji">📐</div>'+
     '<div><h2>Geometrie</h2><p>Formen, Winkel, Körper &amp; Symmetrie</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.geometrie)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-deutsch">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-deutsch">'+
     '<div class="menu-emoji">🔤</div>'+
     '<div><h2>Deutsch</h2><p>Wörter, Regeln, Wortspiele</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.deutsch)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-literatur">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-literatur">'+
     '<div class="menu-emoji">📚</div>'+
     '<div><h2>Deutsche Literatur</h2><p>Von den Brüdern Grimm bis Michael Ende</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.literatur)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-englisch">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-englisch">'+
     '<div class="menu-emoji">🇬🇧</div>'+
     '<div><h2>Englisch</h2><p>Vokabeln, Zahlen, kleine Grammatik</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.englisch)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-portugues">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-portugues">'+
     '<div class="menu-emoji">🇵🇹</div>'+
     '<div><h2>Portugiesisch</h2><p>Olá! Erste Wörter aus Portugal</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.portugues)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-francais">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-francais">'+
     '<div class="menu-emoji">🇫🇷</div>'+
     '<div><h2>Französisch</h2><p>Bonjour! Vokabeln, Zahlen &amp; Grüße</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.francais)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-kunst">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-kunst">'+
     '<div class="menu-emoji">🎨</div>'+
     '<div><h2>Kunst &amp; Kultur</h2><p>Maler, Musik, Schlösser &amp; Traditionen</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.kunst)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-physik">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-physik">'+
     '<div class="menu-emoji">⚛️</div>'+
     '<div><h2>Physik</h2><p>Kräfte, Magnete, Licht und Strom</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.physik)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-biologie">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-biologie">'+
     '<div class="menu-emoji">🌿</div>'+
     '<div><h2>Biologie</h2><p>Tiere, Pflanzen und die Natur</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.biologie)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-chemie">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-chemie">'+
     '<div class="menu-emoji">⚗️</div>'+
     '<div><h2>Chemie</h2><p>Stoffe, Mischungen und kleine Versuche</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.chemie)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-geographie">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-geographie">'+
     '<div class="menu-emoji">🌍</div>'+
     '<div><h2>Geographie</h2><p>Kontinente, Meere, Flüsse und Länder</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.geographie)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-gesundheit">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-gesundheit">'+
     '<div class="menu-emoji">🩺</div>'+
     '<div><h2>Körper &amp; Gesundheit</h2><p>Unser Körper, Sinne und gesunde Gewohnheiten</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.gesundheit)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-informatik">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-informatik">'+
     '<div class="menu-emoji">💻</div>'+
     '<div><h2>Informatik</h2><p>Computer, Programme und Internet</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.informatik)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-geschichte">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-geschichte">'+
     '<div class="menu-emoji">🏰</div>'+
     '<div><h2>Geschichte</h2><p>Ritter, Pyramiden und große Entdecker</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.geschichte)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-philosophie">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-philosophie">'+
     '<div class="menu-emoji">🤔</div>'+
     '<div><h2>Philosophie &amp; Psychologie</h2><p>Gefühle, Denken und die Menschen</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.philosophie)+'</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-lesen">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
     '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
-    '<div class="stars-mini">'+BEST.geschichten.reduce((a,b)=>a+b,0)+' / 9 ⭐</div>'+
-  '</div>'+
-  '<div class="card menu-card" id="m-advent">'+
+    '<div class="stars-mini">'+BEST.geschichten.reduce((a,b)=>a+b,0)+' / 9 ⭐</div>'+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-advent">'+
     '<div class="menu-emoji">🎄</div>'+
     '<div><h2>Adventskalender</h2><p>24 Türchen – im Dezember öffnet jeden Tag eins</p></div>'+
-    '<div class="stars-mini">'+BEST.advent.filter(b=>b>0).length+' / 24 ⭐</div>'+
+    '<div class="stars-mini">'+BEST.advent.filter(b=>b>0).length+' / '+ADVENT.length+' ⭐</div>'+
   '</div>'+
-  '<div class="card menu-card" id="m-simon">'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-simon">'+
     '<div class="menu-emoji">🌟</div>'+
     '<div><h2>Sternchen-Simon</h2><p>Merke dir die Sternchen-Reihe!</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.simon)+'</div>'+
@@ -1246,22 +1247,25 @@ function renderMathDiff(){
   $id('back').onclick=()=>{S={screen:'menu'};render()};
 }
 
-function startQuiz(label,items,bestKey,storyIdx,arrKey){
-  S={screen:'quiz',label,items,i:0,correct:0,answered:false,bestKey:bestKey||null,storyIdx:(storyIdx==null?null:storyIdx),arrKey:arrKey||null};
+function startQuiz(label,items,bestKey,storyIdx,arrKey,builder){
+  S={screen:'quiz',label,items,i:0,correct:0,answered:false,bestKey:bestKey||null,storyIdx:(storyIdx==null?null:storyIdx),arrKey:arrKey||null,build:builder||ROUND_BUILDERS[bestKey]||null};
   render();
 }
 
 function renderQuiz(){
   const it=S.items[S.i],n=S.items.length;
+  toTop();
   app.innerHTML=
   '<div class="card">'+
     '<div class="qmeta">'+S.label+' · Frage '+(S.i+1)+' von '+n+' · ✅ '+S.correct+' richtig</div>'+
     trackHTML(S.i,n)+
     '<h2 style="margin-top:14px">'+it.q+'</h2>'+
     '<div id="opts">'+it.options.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div>'+
-    '<div id="after"></div>'+
+    '<div id="after" aria-live="polite"></div>'+
+    '<button class="btn alt" id="back">← Menü</button>'+
   '</div>';
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(parseInt(b.dataset.i,10)));
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
 }
 
 function answer(i){
@@ -1303,24 +1307,11 @@ function finishQuiz(){
   if(stars===(total===2?2:3))confetti();
   updateStars();
   $id('again').onclick=()=>{
-    if(S.label.indexOf('Lesen')===0)startQuiz(S.label,buildStoryRound(S.storyIdx),null,S.storyIdx,'geschichten');
-    else if(S.label.indexOf('Entdecken')===0)startQuiz(S.label,buildTopicRound(S.storyIdx),null,S.storyIdx,'entdeckungen');
-    else if(S.label==='Mathe'){S={screen:'mathe-diff'};render()}
-    else if(S.label==='Englisch')startQuiz('Englisch',buildEnglischRound(),'englisch',null);
-    else if(S.label==='Portugiesisch')startQuiz('Portugiesisch',buildPortuguesRound(),'portugues',null);
-    else if(S.label==='Französisch')startQuiz('Französisch',buildFrancaisRound(),'francais',null);
-    else if(S.label==='Geometrie')startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
-    else if(S.label==='Deutsche Literatur')startQuiz('Deutsche Literatur',buildLiteraturRound(),'literatur',null);
-    else if(S.label==='Kunst & Kultur')startQuiz('Kunst & Kultur',buildKunstRound(),'kunst',null);
-    else if(S.label==='Physik')startQuiz('Physik',buildPhysikRound(),'physik',null);
-    else if(S.label==='Biologie')startQuiz('Biologie',buildBiologieRound(),'biologie',null);
-    else if(S.label==='Chemie')startQuiz('Chemie',buildChemieRound(),'chemie',null);
-    else if(S.label==='Geographie')startQuiz('Geographie',buildGeographieRound(),'geographie',null);
-    else if(S.label==='Körper & Gesundheit')startQuiz('Körper & Gesundheit',buildGesundheitRound(),'gesundheit',null);
-    else if(S.label==='Informatik')startQuiz('Informatik',buildInformatikRound(),'informatik',null);
-    else if(S.label==='Geschichte')startQuiz('Geschichte',buildGeschichteRound(),'geschichte',null);
-    else if(S.label==='Philosophie & Psychologie')startQuiz('Philosophie & Psychologie',buildPhilosophieRound(),'philosophie',null);
-    else startQuiz('Deutsch',buildDeutschRound(),'deutsch',null);
+    if(S.arrKey==='geschichten')startQuiz(S.label,buildStoryRound(S.storyIdx),null,S.storyIdx,'geschichten');
+    else if(S.arrKey==='entdeckungen')startQuiz(S.label,buildTopicRound(S.storyIdx),null,S.storyIdx,'entdeckungen');
+    else if(S.bestKey==='mathe'){S={screen:'mathe-diff'};render()}
+    else if(S.build)startQuiz(S.label,S.build(),S.bestKey,null,null,S.build);
+    else{S={screen:'menu'};render()} // kein Neubau bekannt: zurück ins Menü statt falsches Fach
   };
   $id('menu').onclick=()=>{S={screen:'menu'};render()};
 }
@@ -1330,7 +1321,7 @@ function renderLesen(){
   '<div class="card"><h2>📖 Lies eine Geschichte</h2>'+
   '<p>Lies genau – dann sammelst du Sternchen!</p></div>'+
   GESCH.map((g,i)=>
-    '<div class="card menu-card" data-s="'+i+'">'+
+    '<div class="card menu-card" tabindex="0" role="button" data-s="'+i+'">'+
       '<div class="menu-emoji">'+g.emoji+'</div>'+
       '<div><h2>'+g.titel+'</h2><p>Geschichte '+(i+1)+' von '+GESCH.length+'</p></div>'+
       '<div class="stars-mini">'+starStr(BEST.geschichten[i])+'</div>'+
@@ -1357,7 +1348,7 @@ function renderEntdecken(){
   '<div class="card"><h2>🧭 Mathe-Entdeckungen</h2>'+
   '<p>Lies das Thema – dann meistere die Herausforderungen! ⭐⭐ pro Thema</p></div>'+
   ENTDECKUNGEN.map((t,i)=>
-    '<div class="card menu-card" data-t="'+i+'">'+
+    '<div class="card menu-card" tabindex="0" role="button" data-t="'+i+'">'+
       '<div class="menu-emoji">'+t.emoji+'</div>'+
       '<div><h2>'+t.titel+'</h2><p>Thema '+(i+1)+' von '+ENTDECKUNGEN.length+'</p></div>'+
       '<div class="stars-mini">'+starStr(BEST.entdeckungen[i],2)+'</div>'+
@@ -1399,7 +1390,7 @@ function renderAdvent(){
       else if(n===today){label=t.emoji;sub='Heute!';cls+=' door-today'}
       else if(n<=open){label=t.emoji;sub='Offen'}
       else{label='🔒';sub='ab '+n+'. Dez.';cls+=' door-locked'}
-      return '<div class="'+cls+'" data-a="'+i+'"><div class="door-no">Tür '+n+'</div><div class="door-emoji">'+label+'</div><div class="door-sub">'+sub+'</div></div>';
+      return '<div class="'+cls+'" tabindex="0" role="button" data-a="'+i+'"><div class="door-no">Tür '+n+'</div><div class="door-emoji">'+label+'</div><div class="door-sub">'+sub+'</div></div>';
     }).join('')+
   '</div>'+
   '<div id="advent-msg"></div>'+
@@ -1476,8 +1467,9 @@ const SIMON_BG=['#ffcdd2','#fff9c4','#bbdefb','#c8e6c9'];
 const SIMON_STAR='50,9 61,39 93,40 67,60 76,90 50,72 24,90 33,60 7,40 39,39';
 function starsFromSimon(r){return r>=6?3:r>=4?2:r>=2?1:0}
 function simonLive(tok){return S.screen==='simon'&&S.token===tok} // alte Timers verwerfen, wenn man das Spiel verlassen hat
-function startSimon(){S={screen:'simon',phase:'intro',seq:[],pIdx:0,round:0,token:(S.token||0)+1};render()}
-function simonBegin(){S.token=(S.token||0)+1;S.seq=[];S.pIdx=0;S.round=0;S.phase='show';render();simonNextRound()}
+let simonRun=0; // Modulzähler: bleibt bei einem Screen-Wechsel erhalten, sonst trifft ein alter Timer den neuen Lauf
+function startSimon(){S={screen:'simon',phase:'intro',seq:[],pIdx:0,round:0,token:++simonRun};render()}
+function simonBegin(){S.token=++simonRun;S.seq=[];S.pIdx=0;S.round=0;S.phase='show';render();simonNextRound()}
 function simonNextRound(){S.round++;S.seq.push(rnd(0,3));S.pIdx=0;S.phase='show';render();simonPlay(0)}
 function simonPlay(i){
   const tok=S.token;
@@ -1547,14 +1539,20 @@ function renderSimon(){
   '<div class="card">'+
     '<div class="qmeta">Sternchen-Simon · Runde '+S.round+' · Reihe: '+S.seq.length+' Sternchen'+(S.phase==='input'?' · <span id="simon-prog">'+S.pIdx+' / '+S.seq.length+'</span> richtig':'')+'</div>'+
     '<p>'+status+'</p>'+
-    '<div class="simon-grid">'+SIMON_COLORS.map((c,i)=>'<button class="simon-star" data-s="'+i+'"'+(S.phase!=='input'?' disabled':'')+' style="background:'+SIMON_BG[i]+';color:'+c+'"><svg viewBox="0 0 100 100"><polygon points="'+SIMON_STAR+'" fill="currentColor"/></svg></button>').join('')+'</div>'+
+    '<div class="simon-grid">'+SIMON_COLORS.map((c,i)=>'<button class="simon-star" data-s="'+i+'" aria-label="Sternchen '+(i+1)+'"'+(S.phase!=='input'?' disabled':'')+' style="background:'+SIMON_BG[i]+';color:'+c+'"><svg viewBox="0 0 100 100"><polygon points="'+SIMON_STAR+'" fill="currentColor"/></svg></button>').join('')+'</div>'+
     '<button class="btn alt" id="back">← Zurück</button>'+
   '</div>';
   app.querySelectorAll('.simon-star').forEach(b=>b.onclick=()=>simonTap(parseInt(b.dataset.s,10)));
   $id('back').onclick=()=>{S={screen:'menu'};render()};
 }
 
+const ROUND_BUILDERS={deutsch:buildDeutschRound,englisch:buildEnglischRound,portugues:buildPortuguesRound,francais:buildFrancaisRound,
+  geometrie:buildGeometrieRound,literatur:buildLiteraturRound,kunst:buildKunstRound,physik:buildPhysikRound,
+  biologie:buildBiologieRound,chemie:buildChemieRound,geographie:buildGeographieRound,gesundheit:buildGesundheitRound,
+  informatik:buildInformatikRound,geschichte:buildGeschichteRound,philosophie:buildPhilosophieRound};
+function toTop(){try{if(typeof window!=='undefined'&&typeof window.scrollTo==='function')window.scrollTo(0,0)}catch(e){}}
 function render(){
+  toTop();
   updateStars();
   ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon})[S.screen]();
 }
