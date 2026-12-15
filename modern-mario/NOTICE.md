@@ -5,6 +5,12 @@ Dieses Verzeichnis enthält eine lokal eingebettete Kopie von
 HTML5-Port von Rob Kleffner, 2011, basierend auf Notch' Infinite Mario),
 ausgeliefert unter der [Unlicense](LICENSE) (Public Domain).
 
+Wir führen sie bewusst als **vendored Fork/Kopie mit Referenz** und behalten
+die Upstream-Bilder und -Sounds unverändert: Sämtliche Dateien in `images/`
+(alle 15) und die referenzierten Effekte in `sounds/` stammen direkt aus dem
+Upstream-Repo (Stand Commit `1dcf623`) und werden hier nur mit Lizenz und
+Herkunftsverweis weitergeführt.
+
 Änderungen gegenüber dem Upstream-Stand (Commit `1dcf623`):
 
 - Nur tatsächlich referenzierte Dateien übernommen (Code, Enjine-Engine,
