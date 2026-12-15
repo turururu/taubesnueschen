@@ -137,6 +137,16 @@ h2{margin:.2em 0 .4em}
 .mario-modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .mario-modes .btn{margin:0}
 .modern-frame{width:100%;aspect-ratio:4/3;display:block;border:3px solid #263238;border-radius:12px;background:#000}
+.tet-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start;margin-top:6px}
+#tet-canvas{width:min(220px,58vw);height:auto;display:block;border:3px solid #263238;border-radius:10px;background:#10242e}
+.tet-side{display:flex;flex-direction:column;gap:10px;align-items:center}
+#tet-next{background:#10242e;border:2px solid #263238;border-radius:8px}
+#snake-canvas{width:min(400px,90vw);height:auto;display:block;margin:0 auto;border:3px solid #263238;border-radius:10px;background:#dff5d2;touch-action:none}
+.snake-pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,56px);gap:8px;justify-content:center;margin:12px auto 4px}
+.snake-pad .ti-key{font-size:1.35rem;padding:0}
+.snake-pad .sp-up{grid-column:2;grid-row:1}.snake-pad .sp-left{grid-column:1;grid-row:2}
+.snake-pad .sp-pause{grid-column:2;grid-row:2}.snake-pad .sp-right{grid-column:3;grid-row:2}
+.snake-pad .sp-down{grid-column:2;grid-row:3}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 @media(prefers-color-scheme:dark){
@@ -1737,6 +1747,351 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   });
 }
 
+/* ---------- Tetris & Schlange (eigene Rekorde, keine Sterne) ---------- */
+const TET_W=10,TET_H=20;
+const TET_COLORS=['#4fc3f7','#ffd54f','#ce93d8','#81c784','#e57373','#64b5f6','#ffb74d'];
+const TET_SHAPES=[
+ [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+ [[1,1],[1,1]],
+ [[0,1,0],[1,1,1],[0,0,0]],
+ [[0,1,1],[1,1,0],[0,0,0]],
+ [[1,1,0],[0,1,1],[0,0,0]],
+ [[1,0,0],[1,1,1],[0,0,0]],
+ [[0,0,1],[1,1,1],[0,0,0]]
+];
+function tetBag(){const b=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b}
+function tetNewBoard(){const b=[];for(let y=0;y<TET_H;y++)b.push(new Array(TET_W).fill(0));return b}
+function tetCollides(board,mat,x,y){
+  for(let r=0;r<mat.length;r++)for(let c=0;c<mat[r].length;c++){
+    if(!mat[r][c])continue;
+    const nx=x+c,ny=y+r;
+    if(nx<0||nx>=TET_W||ny>=TET_H||(ny>=0&&board[ny][nx]))return true;
+  }
+  return false;
+}
+function tetRotate(mat){
+  const n=mat.length,out=[];
+  for(let i=0;i<n;i++){out.push([]);for(let j=0;j<n;j++)out[i].push(mat[n-1-j][i])}
+  return out;
+}
+function tetInterval(){return Math.max(90,Math.round(750*Math.pow(0.82,S.level-1)))}
+function tetSpawnPiece(){
+  if(S.next==null){if(!S.bag.length)S.bag=tetBag();S.next=S.bag.pop()}
+  S.cur=S.next;S.next=null;
+  if(!S.bag.length)S.bag=tetBag();S.next=S.bag.pop();
+  S.mat=TET_SHAPES[S.cur].map(r=>r.slice());
+  S.x=Math.floor((TET_W-S.mat[0].length)/2);S.y=0;
+  if(tetCollides(S.board,S.mat,S.x,S.y))tetGameOver();
+}
+function tetClearLines(){
+  let n=0;
+  for(let y=TET_H-1;y>=0;y--){
+    if(S.board[y].every(v=>v!==0)){S.board.splice(y,1);S.board.unshift(new Array(TET_W).fill(0));n++;y++}
+  }
+  return n;
+}
+function tetLock(){
+  for(let r=0;r<S.mat.length;r++)for(let c=0;c<S.mat[r].length;c++){
+    if(S.mat[r][c]&&S.y+r>=0&&S.y+r<TET_H)S.board[S.y+r][S.x+c]=S.cur+1;
+  }
+  const n=tetClearLines();
+  if(n>0){S.score+=[0,100,300,500,800][n]*S.level;S.lines+=n;S.level=1+Math.floor(S.lines/10);sndOk()}
+  else beep(180,.05,'square',0,.05);
+  tetSpawnPiece();
+}
+function tetGameOver(){
+  S.phase='over';
+  if(S.score>S.best){S.best=S.score;store.set('tetrisBest',S.best)}
+  render();
+}
+function tetStep(dt){
+  if(!S||S.screen!=='tetris'||S.phase!=='play'||S.paused)return;
+  S.tAcc+=dt;
+  let guard=0;
+  while(S.tAcc>=tetInterval()&&guard++<10){
+    S.tAcc-=tetInterval();
+    if(!tetCollides(S.board,S.mat,S.x,S.y+1))S.y++;
+    else{tetLock();break}
+  }
+}
+function tetMove(dx){if(S&&S.screen==='tetris'&&S.phase==='play'&&!S.paused&&!tetCollides(S.board,S.mat,S.x+dx,S.y))S.x+=dx}
+function tetSoftDrop(){
+  if(!S||S.screen!=='tetris'||S.phase!=='play'||S.paused)return;
+  if(!tetCollides(S.board,S.mat,S.x,S.y+1)){S.y++;S.score+=1}
+  else tetLock();
+}
+function tetHardDrop(){
+  if(!S||S.screen!=='tetris'||S.phase!=='play'||S.paused)return;
+  let d=0;while(!tetCollides(S.board,S.mat,S.x,S.y+1)){S.y++;d++}
+  S.score+=d*2;tetLock();
+}
+function tetRotatePiece(){
+  if(!S||S.screen!=='tetris'||S.phase!=='play'||S.paused)return;
+  const r=tetRotate(S.mat);
+  for(const k of [0,-1,1,-2,2]){if(!tetCollides(S.board,r,S.x+k,S.y)){S.mat=r;S.x+=k;return}}
+}
+function tetGhostY(){let y=S.y;while(!tetCollides(S.board,S.mat,S.x,y+1))y++;return y}
+function tetTogglePause(){
+  if(!S||S.screen!=='tetris'||S.phase!=='play')return;
+  S.paused=!S.paused;
+  const b=$id('t-pause');if(b)b.textContent=S.paused?'▶ Weiter':'⏸ Pause';
+}
+function startTetris(){
+  S={screen:'tetris',phase:'play',paused:false,board:tetNewBoard(),bag:[],cur:0,next:null,mat:null,x:0,y:0,score:0,lines:0,level:1,tAcc:0,best:store.get('tetrisBest',0)};
+  tetSpawnPiece();render();
+}
+function tetCell(ctx,x,y,size,color,ghost){
+  ctx.globalAlpha=ghost?.25:1;
+  ctx.fillStyle=color;
+  ctx.fillRect(x*size+1,y*size+1,size-2,size-2);
+  if(!ghost){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x*size+1,y*size+1,size-2,4)}
+  ctx.globalAlpha=1;
+}
+function tetDraw(){
+  const cv=$id('tet-canvas');if(!cv||typeof cv.getContext!=='function')return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const size=22;
+  ctx.fillStyle='#10242e';ctx.fillRect(0,0,220,440);
+  ctx.strokeStyle='rgba(255,255,255,.07)';
+  for(let gx=1;gx<TET_W;gx++){ctx.beginPath();ctx.moveTo(gx*size,0);ctx.lineTo(gx*size,440);ctx.stroke()}
+  for(let gy=1;gy<TET_H;gy++){ctx.beginPath();ctx.moveTo(0,gy*size);ctx.lineTo(220,gy*size);ctx.stroke()}
+  for(let y=0;y<TET_H;y++)for(let x=0;x<TET_W;x++){const v=S.board[y][x];if(v)tetCell(ctx,x,y,size,TET_COLORS[v-1],false)}
+  if(S.phase==='play'&&S.mat){
+    const gy=tetGhostY();
+    if(gy!==S.y)for(let r=0;r<S.mat.length;r++)for(let c=0;c<S.mat[r].length;c++)if(S.mat[r][c]&&gy+r>=0)tetCell(ctx,S.x+c,gy+r,size,TET_COLORS[S.cur],true);
+    for(let r=0;r<S.mat.length;r++)for(let c=0;c<S.mat[r].length;c++)if(S.mat[r][c]&&S.y+r>=0)tetCell(ctx,S.x+c,S.y+r,size,TET_COLORS[S.cur],false);
+  }
+  const nv=$id('tet-next');
+  if(nv&&typeof nv.getContext==='function'){
+    const nctx=nv.getContext('2d');
+    if(nctx){
+      nctx.fillStyle='#10242e';nctx.fillRect(0,0,88,64);
+      if(S.next!=null){
+        const m=TET_SHAPES[S.next],sz=16,ox=Math.floor((88-m[0].length*sz)/2),oy=Math.floor((64-m.length*sz)/2);
+        for(let r=0;r<m.length;r++)for(let c=0;c<m[r].length;c++)if(m[r][c])tetCell(nctx,ox/sz+c,oy/sz+r,sz,TET_COLORS[S.next],false);
+      }
+    }
+  }
+  const set=(id,v)=>{const el=$id(id);if(el)el.textContent=v};
+  set('t-score',S.score);set('t-lines',S.lines);set('t-level',S.level);set('t-best',S.best);
+  if(S.phase==='over'){
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,220,440);
+    ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
+    ctx.fillText('GAME OVER',110,215);ctx.textAlign='left';
+  }
+}
+let tetRAF=null,tetLast=0;
+function tetrisLoop(ts){
+  if(typeof S==='undefined'||S.screen!=='tetris'){tetRAF=null;return}
+  const dt=tetLast?Math.min(100,Math.max(0,ts-tetLast)):16;
+  tetLast=ts;tetStep(dt);tetDraw();
+  if(typeof requestAnimationFrame==='function')tetRAF=requestAnimationFrame(tetrisLoop);
+}
+function tetStartLoop(){
+  if(typeof requestAnimationFrame!=='function')return;
+  if(tetRAF)cancelAnimationFrame(tetRAF);
+  tetLast=0;tetRAF=requestAnimationFrame(tetrisLoop);
+}
+function renderTetris(){
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">🧱 Tetris · Punkte <span id="t-score">0</span> · Zeilen <span id="t-lines">0</span> · Level <span id="t-level">1</span> · Rekord <span id="t-best">0</span></div>'+
+    '<div class="tet-wrap">'+
+      '<canvas id="tet-canvas" width="220" height="440" aria-label="Tetris-Spielfeld"></canvas>'+
+      '<div class="tet-side"><div class="ti-tip">Nächster Stein:</div><canvas id="tet-next" width="88" height="64" aria-label="Nächster Stein"></canvas>'+
+      '<button class="btn alt" id="t-pause">⏸ Pause</button></div>'+
+    '</div>'+
+    '<div class="mario-pad">'+
+      '<button class="ti-key" id="t-left" aria-label="links">◀</button>'+
+      '<button class="ti-key" id="t-right" aria-label="rechts">▶</button>'+
+      '<button class="ti-key" id="t-down" aria-label="schneller fallen">▼</button>'+
+      '<button class="ti-key" id="t-rot" aria-label="drehen">⟳</button>'+
+      '<button class="ti-key" id="t-drop" aria-label="fallen lassen">⤓</button>'+
+    '</div>'+
+    '<div class="ti-tip">Pfeiltasten steuern · ↑/W drehen · Leertaste fallen lassen · P Pause</div>'+
+    (S.phase==='over'?'<div style="text-align:center;margin-top:10px"><button class="btn green" id="t-again">🔄 Nochmal</button></div>':'')+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  const holdRepeat=(el,fn,ms)=>{
+    if(!el)return;
+    let iv=null;
+    const stop=()=>{if(iv){clearInterval(iv);iv=null}};
+    el.onpointerdown=e=>{e.preventDefault();fn();stop();iv=setInterval(fn,ms)};
+    el.onpointerup=stop;el.onpointerleave=stop;el.onpointercancel=stop;
+  };
+  holdRepeat($id('t-left'),()=>tetMove(-1),110);
+  holdRepeat($id('t-right'),()=>tetMove(1),110);
+  holdRepeat($id('t-down'),()=>tetSoftDrop(),55);
+  $id('t-rot').onclick=()=>tetRotatePiece();
+  $id('t-drop').onclick=()=>tetHardDrop();
+  $id('t-pause').onclick=()=>tetTogglePause();
+  const ag=$id('t-again');if(ag)ag.onclick=()=>startTetris();
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+  tetDraw();tetStartLoop();
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(typeof S==='undefined'||S.screen!=='tetris')return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){tetMove(-1);e.preventDefault()}
+    else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){tetMove(1);e.preventDefault()}
+    else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){tetSoftDrop();e.preventDefault()}
+    else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){tetRotatePiece();e.preventDefault()}
+    else if(e.key===' '){tetHardDrop();e.preventDefault()}
+    else if(e.key==='p'||e.key==='P')tetTogglePause();
+  });
+}
+
+/* ---------- Schlange (Snake) ---------- */
+const SN_W=20,SN_H=20;
+function snakeSpawnFood(){
+  const free=[];
+  for(let y=0;y<SN_H;y++)for(let x=0;x<SN_W;x++)if(!S.snake.some(s=>s.x===x&&s.y===y))free.push({x,y});
+  if(!free.length){snakeGameOver();return}
+  S.food=free[Math.floor(Math.random()*free.length)];
+}
+function snakeInterval(){return Math.max(70,150-S.eaten*4)}
+function snakeGameOver(){
+  S.phase='over';
+  if(S.score>S.best){S.best=S.score;store.set('snakeBest',S.best)}
+  render();
+}
+function snakeSetDir(x,y){
+  if(!S||S.screen!=='snake'||S.phase!=='play'||S.paused)return;
+  const last=S.pending.length?S.pending[S.pending.length-1]:S.dir;
+  if((last.x===-x&&last.y===-y)||(last.x===x&&last.y===y))return;
+  if(S.pending.length<3)S.pending.push({x,y});
+}
+function snakeStep(dt){
+  if(!S||S.screen!=='snake'||S.phase!=='play'||S.paused)return;
+  S.tAcc+=dt;
+  let guard=0;
+  while(S.tAcc>=snakeInterval()&&guard++<6){
+    S.tAcc-=snakeInterval();
+    if(S.pending.length)S.dir=S.pending.shift();
+    const head={x:S.snake[0].x+S.dir.x,y:S.snake[0].y+S.dir.y};
+    if(head.x<0||head.x>=SN_W||head.y<0||head.y>=SN_H){snakeGameOver();return}
+    const eating=S.food&&head.x===S.food.x&&head.y===S.food.y;
+    const body=eating?S.snake:S.snake.slice(0,-1);
+    if(body.some(s=>s.x===head.x&&s.y===head.y)){snakeGameOver();return}
+    S.snake.unshift(head);
+    if(eating){
+      S.score+=10;S.eaten++;
+      if(S.score>S.best){S.best=S.score;store.set('snakeBest',S.best)}
+      sndOk();snakeSpawnFood();
+      if(S.phase!=='play')return;
+    }else S.snake.pop();
+  }
+}
+function snakeTogglePause(){
+  if(!S||S.screen!=='snake'||S.phase!=='play')return;
+  S.paused=!S.paused;
+  const b=$id('sn-pause');if(b)b.textContent=S.paused?'▶':'⏸';
+}
+function startSnake(){
+  S={screen:'snake',phase:'play',paused:false,snake:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],dir:{x:1,y:0},pending:[],food:null,score:0,eaten:0,tAcc:0,best:store.get('snakeBest',0)};
+  snakeSpawnFood();render();
+}
+function snakeDraw(){
+  const cv=$id('snake-canvas');if(!cv||typeof cv.getContext!=='function')return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const size=20;
+  for(let y=0;y<SN_H;y++)for(let x=0;x<SN_W;x++){
+    ctx.fillStyle=((x+y)%2)?'#cdeeb4':'#dff5d2';
+    ctx.fillRect(x*size,y*size,size,size);
+  }
+  if(S.food){
+    ctx.fillStyle='#e53935';
+    ctx.beginPath();ctx.arc(S.food.x*size+10,S.food.y*size+11,7,0,7);ctx.fill();
+    ctx.fillStyle='#7a4a0f';ctx.fillRect(S.food.x*size+9,S.food.y*size+1,2,5);
+    ctx.fillStyle='#2e7d32';ctx.fillRect(S.food.x*size+11,S.food.y*size+1,6,3);
+  }
+  for(let i=S.snake.length-1;i>=0;i--){
+    const s=S.snake[i];
+    ctx.fillStyle=i===0?'#2e7d32':'#43a047';
+    ctx.fillRect(s.x*size+2,s.y*size+2,size-4,size-4);
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.fillRect(s.x*size+2,s.y*size+2,size-4,4);
+    if(i===0){
+      const cx=s.x*size+10,cy=s.y*size+10;
+      const ex=S.dir.x*3,ey=S.dir.y*3,px=S.dir.y*4,py=S.dir.x*4;
+      ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(cx+ex+px,cy+ey+py,2.6,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(cx+ex-px,cy+ey-py,2.6,0,7);ctx.fill();
+      ctx.fillStyle='#10242e';
+      ctx.beginPath();ctx.arc(cx+ex*1.4+px,cy+ey*1.4+py,1.3,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(cx+ex*1.4-px,cy+ey*1.4-py,1.3,0,7);ctx.fill();
+    }
+  }
+  const set=(id,v)=>{const el=$id(id);if(el)el.textContent=v};
+  set('s-score',S.score);set('s-best',S.best);
+  if(S.phase==='over'){
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,400,400);
+    ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';
+    ctx.fillText('GAME OVER',200,195);
+    ctx.font='bold 16px sans-serif';
+    ctx.fillText(S.score+' Punkte',200,222);ctx.textAlign='left';
+  }
+}
+let snakeRAF=null,snakeLast=0;
+function snakeLoop(ts){
+  if(typeof S==='undefined'||S.screen!=='snake'){snakeRAF=null;return}
+  const dt=snakeLast?Math.min(100,Math.max(0,ts-snakeLast)):16;
+  snakeLast=ts;snakeStep(dt);snakeDraw();
+  if(typeof requestAnimationFrame==='function')snakeRAF=requestAnimationFrame(snakeLoop);
+}
+function snakeStartLoop(){
+  if(typeof requestAnimationFrame!=='function')return;
+  if(snakeRAF)cancelAnimationFrame(snakeRAF);
+  snakeLast=0;snakeRAF=requestAnimationFrame(snakeLoop);
+}
+function renderSnake(){
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">🐍 Schlange · Punkte <span id="s-score">0</span> · Rekord <span id="s-best">0</span></div>'+
+    '<canvas id="snake-canvas" width="400" height="400" aria-label="Schlangen-Spielfeld"></canvas>'+
+    '<div class="snake-pad">'+
+      '<button class="ti-key sp-up" id="sn-up" aria-label="hoch">⬆️</button>'+
+      '<button class="ti-key sp-left" id="sn-left" aria-label="links">⬅️</button>'+
+      '<button class="ti-key sp-pause" id="sn-pause" aria-label="Pause">⏸</button>'+
+      '<button class="ti-key sp-right" id="sn-right" aria-label="rechts">➡️</button>'+
+      '<button class="ti-key sp-down" id="sn-down" aria-label="runter">⬇️</button>'+
+    '</div>'+
+    '<div class="ti-tip">Pfeiltasten oder WASD · oder über das Spielfeld wischen · P = Pause</div>'+
+    (S.phase==='over'?'<div style="text-align:center;margin-top:10px"><button class="btn green" id="sn-again">🔄 Nochmal</button></div>':'')+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  const press=(id,x,y)=>{
+    const el=$id(id);if(!el)return;
+    el.onpointerdown=e=>{e.preventDefault();snakeSetDir(x,y)};
+  };
+  press('sn-up',0,-1);press('sn-down',0,1);press('sn-left',-1,0);press('sn-right',1,0);
+  $id('sn-pause').onclick=()=>snakeTogglePause();
+  const ag=$id('sn-again');if(ag)ag.onclick=()=>startSnake();
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+  const cv=$id('snake-canvas');
+  if(cv&&typeof cv.addEventListener==='function'){
+    let sx=0,sy=0;
+    cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+    cv.addEventListener('pointerup',e=>{
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+      if(Math.abs(dx)>Math.abs(dy))snakeSetDir(dx>0?1:-1,0);
+      else snakeSetDir(0,dy>0?1:-1);
+    });
+  }
+  snakeDraw();snakeStartLoop();
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(typeof S==='undefined'||S.screen!=='snake')return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){snakeSetDir(-1,0);e.preventDefault()}
+    else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){snakeSetDir(1,0);e.preventDefault()}
+    else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){snakeSetDir(0,1);e.preventDefault()}
+    else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){snakeSetDir(0,-1);e.preventDefault()}
+    else if(e.key==='p'||e.key==='P')snakeTogglePause();
+  });
+}
+
 /* ---------- Geschichte ---------- */
 const GESCHICHTE=[
 {q:'In welchem Zeitalter lebten Ritter?',options:['Im Mittelalter','In der Steinzeit','In der Zukunft','In der Eiszeit'],a:0,hint:'Ritter mit Burgen und Turnieren lebten im Mittelalter.'},
@@ -2405,6 +2760,16 @@ function renderMenu(){
     '<div><h2>Sokoban</h2><p>'+SOKO_LEVELS.length+' Level: Kisten schieben wie auf dem TI-83 – grüner Bildschirm, Pfeiltasten</p></div>'+
     '<div class="stars-mini">'+starStr(starsFromSoko(BEST.soko||0))+'</div>'+
   '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-tetris">'+
+    '<div class="menu-emoji">🧱</div>'+
+    '<div><h2>Tetris</h2><p>Baue Reihen, räume sie ab und werde schneller!</p></div>'+
+    '<div class="stars-mini">'+(store.get('tetrisBest',0)?'🏆 '+store.get('tetrisBest',0)+' Punkte':'')+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-snake">'+
+    '<div class="menu-emoji">🐍</div>'+
+    '<div><h2>Schlange</h2><p>Frisst Äpfel, wird länger – weiche den Wänden aus!</p></div>'+
+    '<div class="stars-mini">'+(store.get('snakeBest',0)?'🏆 '+store.get('snakeBest',0)+' Punkte':'')+'</div>'+
+  '</div>'+
   '<div class="card menu-card" tabindex="0" role="button" id="m-mario">'+
     '<div class="menu-emoji">🍄</div>'+
     '<div><h2>Mario</h2><p>32 Level in 8 Welten: laufen, springen, Münzen sammeln und zur Flagge – plus endloser Moderner Mario</p></div>'+
@@ -2448,6 +2813,8 @@ function renderMenu(){
   $id('m-hamster-befehle').onclick=()=>startHamsterBefehle();
   $id('m-hamster-sammeln').onclick=()=>startHamsterSammeln();
   $id('m-soko').onclick=()=>startSoko();
+  $id('m-tetris').onclick=()=>startTetris();
+  $id('m-snake').onclick=()=>startSnake();
   $id('m-mario').onclick=()=>startMario();
 }
 
@@ -2795,7 +3162,7 @@ function toTop(){try{if(typeof window!=='undefined'&&typeof window.scrollTo==='f
 function render(){
   toTop();
   updateStars();
-  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon,'hamster-befehle':renderHamsterBefehle,'hamster-sammeln':renderHamsterSammeln,soko:renderSoko,mario:renderMario})[S.screen]();
+  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon,'hamster-befehle':renderHamsterBefehle,'hamster-sammeln':renderHamsterSammeln,soko:renderSoko,mario:renderMario,tetris:renderTetris,snake:renderSnake})[S.screen]();
 }
 render();
 

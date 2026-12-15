@@ -7,12 +7,47 @@
 		<style>
 			html,body{margin:0;padding:0;background:#000}
 			canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+			/* TaubesNüsschen: Touch-Steuerung (nur auf Touch-Geräten sichtbar) */
+			.touch-controls{display:none}
+			@media(pointer:coarse){
+				.touch-controls{display:flex;justify-content:space-between;align-items:center;
+					padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#111;gap:12px}
+				.tc-group{display:flex;gap:10px}
+				.touch-controls button{min-width:60px;min-height:60px;border-radius:14px;border:2px solid #555;
+					background:#2b2b2b;color:#fff;font-size:1.25rem;font-weight:bold;touch-action:none;
+					user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+				.touch-controls button:active{background:#c62828;border-color:#ff8a80}
+			}
 		</style>
 	</head>
 	<body>
 		<canvas id="canvas" width="640" height="480">
 			<p>Your browser does not support the canvas element.</p>
 		</canvas>
+		<!-- TaubesNüsschen: Touch-Buttons setzen denselben Key-State wie die Tastatur -->
+		<div class="touch-controls" aria-label="Touch-Steuerung">
+			<div class="tc-group">
+				<button type="button" data-key="37" aria-label="Links">◀</button>
+				<button type="button" data-key="40" aria-label="Ducken">▼</button>
+				<button type="button" data-key="39" aria-label="Rechts">▶</button>
+			</div>
+			<div class="tc-group">
+				<button type="button" data-key="65" aria-label="Rennen und schießen">A</button>
+				<button type="button" data-key="83" aria-label="Springen">S ⬆</button>
+			</div>
+		</div>
+		<script>
+			document.querySelectorAll('.touch-controls button').forEach(function(btn) {
+				var code = +btn.getAttribute('data-key');
+				function setOn(e) { e.preventDefault(); Enjine.KeyboardInput.Pressed[code] = true; }
+				function setOff(e) { e.preventDefault(); Enjine.KeyboardInput.Pressed[code] = false; }
+				btn.addEventListener('pointerdown', setOn);
+				btn.addEventListener('pointerup', setOff);
+				btn.addEventListener('pointercancel', setOff);
+				btn.addEventListener('pointerleave', setOff);
+				btn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+			});
+		</script>
 
         <!-- Enjine Includes -->
         <script src="Enjine/core.js"></script>
