@@ -51,7 +51,7 @@ for(const f of FAECHER){
 }
 
 assert(totalStars()===21,'totalStars zaehlt alle 7 neuen Faechar (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 122')>0,'Sterne-Anzeige / 122');
+assert($id('starcount').textContent.indexOf('/ 137')>0,'Sterne-Anzeige / 137');
 
 console.log(fails===0?'NEUE FAECHER TESTS PASSED':'FAILURES: '+fails);
 process.exit(fails===0?0:1);

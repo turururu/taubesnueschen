@@ -31,7 +31,7 @@ startQuiz('Physik',buildPhysikRound(),'physik',null);
 for(let q=0;q<S.items.length;q++){answer(S.items[S.i].a);_els['next'].onclick();}
 assert(BEST.physik===3,'perfekte Physik-Runde -> 3 Sterne (bekam '+BEST.physik+')');
 assert(totalStars()===3,'totalStars zaehlt Physik (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 122')>0,'Sterne-Anzeige / 122');
+assert($id('starcount').textContent.indexOf('/ 137')>0,'Sterne-Anzeige / 137');
 _els['again'].onclick();
 assert(S.label==='Physik'&&S.bestKey==='physik','Nochmal startet Physik neu');
 

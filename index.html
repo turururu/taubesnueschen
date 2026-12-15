@@ -25,6 +25,36 @@ h2{margin:.2em 0 .4em}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}
 .btn.green{background:var(--green);box-shadow:0 3px 0 #1b5e20aa}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.navrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  margin-top:14px;padding-top:12px;border-top:2px dashed #e0e0e0}
+.navrow .btn{margin:0}
+.hgrid{display:grid;gap:4px;background:#fff3e0;border:2px solid #ffe0b2;border-radius:14px;padding:6px;margin:12px auto}
+.hcell{aspect-ratio:1/1;background:#fffde7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;position:relative}
+.hcell-here{background:#ffe0b2}
+.hic{line-height:1}
+.hdir{position:absolute;bottom:0;right:3px;font-size:.68rem;color:#6d4c41}
+.cmds{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;background:#fffde7;border:2px dashed #ffe0b2;border-radius:12px;padding:8px;margin:10px 0}
+.cmd-chip{background:#fff;border:2px solid #ffb74d;border-radius:10px;padding:4px 8px;font-weight:bold}
+.cmd-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ti-case{background:#2e3b33;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 3px #1d2822,0 6px 0 #1b241f;max-width:460px;margin:12px auto}
+.ti-screen{background:#9dbc6b;border:4px solid #17211a;border-radius:6px;padding:8px;color:#12300c;font-family:"Courier New",monospace;overflow-x:auto}
+.ti-top{font-size:.72rem;letter-spacing:.5px;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sgrid{display:grid;gap:1px;background:#12300c;padding:1px;border:2px solid #12300c;margin:0 auto;width:max-content}
+.scell{width:var(--cell,38px);height:var(--cell,38px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell,38px) * .62);line-height:1;background:#a9c97a;user-select:none}
+.s-wall{background:#12300c;color:#12300c}
+.s-box{color:#12300c;font-weight:bold}
+.s-goal{color:#3d6b18;font-weight:bold}
+.s-done{background:#7fae3a;color:#12300c}
+.s-me{color:#12300c;font-weight:bold}
+.soko-jump{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}
+.soko-jump select{flex:1;max-width:230px;padding:10px 8px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1rem;font-weight:bold}
+.soko-btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:12px;padding:8px 14px;font-size:1.15rem;font-weight:bold;cursor:pointer}
+.soko-btn:disabled{opacity:.35;cursor:default}
+.ti-keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.ti-key{background:#56685c;color:#e8f0e6;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-family:inherit;box-shadow:0 3px 0 #2c3a31;cursor:pointer}
+.ti-key:active{transform:translateY(2px);box-shadow:none}
+.ti-tip{font-size:.8rem;color:#546e7a;text-align:center;margin:8px 0}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.1rem;
   border-radius:14px;border:2px solid #cfd8dc;background:#fff;cursor:pointer;font-family:inherit}
 .opt:hover:not(:disabled){border-color:var(--blue);background:#f2f8ff}
@@ -85,6 +115,9 @@ h2{margin:.2em 0 .4em}
 .simon-star.lit svg{filter:drop-shadow(0 0 12px currentColor)}
 .opt:focus-visible,.btn:focus-visible,.door:focus-visible,.simon-star:focus-visible,.menu-card:focus-visible{outline:3px solid #0d47a1;outline-offset:2px}
 [role="button"]{cursor:pointer}
+.mario-wrap{margin:10px auto 0;max-width:520px}
+.mario-wrap canvas{width:100%;height:auto;display:block;border-radius:10px;border:3px solid #2e3b33;background:#a8dcff;image-rendering:pixelated}
+.mario-pad{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 </style>
@@ -92,7 +125,7 @@ h2{margin:.2em 0 .4em}
 <body>
 <header>
   <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 TaubesNüsschen · v16</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 122</span><button id="mute" title="Ton an/aus" aria-pressed="false">🔊</button></div>
+  <div class="h-right"><span id="starcount">⭐ 0 / 131</span><button id="mute" title="Ton an/aus" aria-pressed="false">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -127,6 +160,7 @@ function beep(f,d,type,delay,g){
 const sndOk=()=>{beep(660,.09);beep(880,.16,'sine',.09)};
 const sndNo=()=>beep(196,.3,'square',0,.06);
 const sndWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.12));
+const sndJump=()=>beep(520,.07,'square',0);
 function applyMute(){const b=$id('mute');if(!b)return;b.textContent=muted?'🔇':'🔊';if(b.setAttribute)b.setAttribute('aria-pressed',muted?'true':'false')}
 $id('mute').onclick=()=>{muted=!muted;applyMute();store.set('muted',muted)};
 $id('htitle').onclick=()=>{if(S.screen!=='menu'&&S.screen!=='start'){S={screen:'menu'};render()}}; // Titel-Klick: zurück zum Anfang
@@ -137,18 +171,18 @@ const store={
   set(k,v){try{localStorage.setItem('aa_'+k,JSON.stringify(v))}catch(e){}}
 };
 muted=store.get('muted',false);applyMute(); // Ton-Einstellung überlebt einen Reload
-let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,biologie:0,chemie:0,geographie:0,gesundheit:0,informatik:0,geschichte:0,philosophie:0,simon:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
+let BEST=store.get('best',{mathe:0,deutsch:0,englisch:0,portugues:0,francais:0,geometrie:0,literatur:0,kunst:0,physik:0,biologie:0,chemie:0,geographie:0,gesundheit:0,informatik:0,geschichte:0,philosophie:0,hamster:0,simon:0,hamsterBefehle:0,hamsterSammeln:0,soko:0,mario:0,geschichten:[0,0,0],entdeckungen:[],advent:[]});
 // Alte Spielstände ergänzen: fehlende Fächer bekommen 0 Sterne
-const STAR_KEYS=['mathe','deutsch','englisch','portugues','francais','geometrie','literatur','kunst','physik','biologie','chemie','geographie','gesundheit','informatik','geschichte','philosophie'];
-STAR_KEYS.concat(['simon']).forEach(k=>{if(BEST[k]==null)BEST[k]=0});
+const STAR_KEYS=['mathe','deutsch','englisch','portugues','francais','geometrie','literatur','kunst','physik','biologie','chemie','geographie','gesundheit','informatik','geschichte','philosophie','hamster'];
+STAR_KEYS.concat(['simon','hamsterBefehle','hamsterSammeln','soko','mario']).forEach(k=>{if(BEST[k]==null)BEST[k]=0});
 if(!Array.isArray(BEST.entdeckungen))BEST.entdeckungen=[]; // alter Spielstand ohne Mathe-Entdeckungen
 for(let i=0;i<19;i++)if(BEST.entdeckungen[i]==null)BEST.entdeckungen[i]=0; // 19 Themen
 if(!Array.isArray(BEST.advent))BEST.advent=[]; // alter Spielstand ohne Adventskalender
 for(let i=0;i<24;i++)if(BEST.advent[i]==null)BEST.advent[i]=-1; // 24 Türen, -1 = noch nicht beantwortet
 function saveBest(){store.set('best',BEST)}
-function totalStars(){return STAR_KEYS.reduce((a,k)=>a+(BEST[k]||0),0)+BEST.simon+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
+function totalStars(){return STAR_KEYS.reduce((a,k)=>a+(BEST[k]||0),0)+(BEST.simon||0)+(BEST.hamsterBefehle||0)+(BEST.hamsterSammeln||0)+(BEST.soko||0)+(BEST.mario||0)+BEST.geschichten.reduce((a,b)=>a+b,0)+BEST.entdeckungen.reduce((a,b)=>a+b,0)+BEST.advent.filter(b=>b>0).length}
 // Höchstzahl aus den Daten ableiten – neue Fächer zählen automatisch mit
-function maxStars(){return STAR_KEYS.length*3+3+GESCH.length*3+ENTDECKUNGEN.length*2+ADVENT.length}
+function maxStars(){return STAR_KEYS.length*3+15+GESCH.length*3+ENTDECKUNGEN.length*2+ADVENT.length} // 15 = Simon, Hamster x2, Sokoban, Mario
 function updateStars(){const el=$id('starcount');if(el)el.textContent='⭐ '+totalStars()+' / '+maxStars()}
 
 /* ---------- Mathe-Fragen ---------- */
@@ -546,6 +580,1067 @@ const INFORMATIK=[
 ];
 function buildInformatikRound(){
   return [...INFORMATIK].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Hamster ---------- */
+const HAMSTER=[
+{q:'Welche Hamsterart ist der bekannteste Haustier-Hamster?',options:['Der Goldhamster','Der Feldhamster','Der Zwerghamster','Der Riesenhamster'],a:0,hint:'Der Goldhamster heißt auch Syrischer Hamster. Er ist der größte und bekannteste Hamster im Kinderzimmer.'},
+{q:'Wann sind Hamster am aktivsten?',options:['Am Abend und in der Nacht','Am hellen Mittag','Nur im Winter','Nur am frühen Morgen'],a:0,hint:'Hamster sind dämmerungs- und nachtaktiv. Am Tag schlafen sie meist.'},
+{q:'Was fressen Hamster am liebsten?',options:['Körner und Sämereien','Pizza und Pommes','Nur Gras','Nur Obst'],a:0,hint:'Hamster fressen Körner, Sämereien, etwas Gemüse und Insekten.'},
+{q:'Wozu dienen die Backentaschen?',options:['Zum Transportieren von Futter','Zum Hören','Zum Atmen','Zum Klettern'],a:0,hint:'Mit den Backentaschen tragen Hamster Futter in ihren Bau – sie reichen bis zu den Schultern.'},
+{q:'Wie viele Zehen hat ein Goldhamster an einer Vorderpfote?',options:['Vier','Fünf','Drei','Sechs'],a:0,hint:'Vorne hat der Goldhamster vier Zehen, hinten fünf.'},
+{q:'Was machen Hamster, wenn sie sich bedroht fühlen?',options:['Sie stellen sich auf und quietschen','Sie singen','Sie schlafen ein','Sie werfen Körner'],a:0,hint:'Hamster richten sich auf, zeigen die Zähne und quietschen, um Feinde zu warnen.'},
+{q:'Wie alt wird ein Goldhamster meist?',options:['2 bis 3 Jahre','10 bis 12 Jahre','Ein halbes Jahr','20 Jahre'],a:0,hint:'Goldhamster werden meist 2 bis 3 Jahre alt.'},
+{q:'Wozu dient ein Laufrad im Hamsterkäfig?',options:['Zum Laufen und Bewegen','Zum Futter lagern','Zum Schlafen','Zum Trinken'],a:0,hint:'Hamster laufen in der Nacht viele Kilometer. Das Laufrad braucht einen geschlossenen Boden.'},
+{q:'Was bedeutet das Wort „hamstern“?',options:['Viel auf Vorrat sammeln','Schnell rennen','Laut singen','Tief schlafen'],a:0,hint:'„Hamstern“ heißt, Vorräte für schlechte Zeiten anzulegen – so wie der Hamster sein Futter.'},
+{q:'Welche Hamsterart lebt wild in Deutschland?',options:['Der Feldhamster','Der Goldhamster','Der Dschungarische Zwerghamster','Der Roborowski-Zwerghamster'],a:0,hint:'Der Feldhamster lebt in Feldern und Wiesen. Er ist in Deutschland stark gefährdet.'},
+{q:'Hamster sind Einzelgänger. Was heißt das?',options:['Sie leben lieber allein','Sie leben in großen Gruppen','Sie teilen ihr Futter','Sie schlafen zusammen'],a:0,hint:'Hamster wollen allein wohnen. Zusammen in einem Käfig streiten sie meist.'},
+{q:'Was braucht ein Hamster im Käfig zum Graben?',options:['Viel Einstreu','Einen Spiegel','Ein Radio','Eine Wärmelampe'],a:0,hint:'Hamster graben gern Gänge. Sie brauchen mindestens 15 bis 20 cm tiefes Einstreu.'},
+{q:'Warum gräbt der Hamster Gänge?',options:['Zum Schlafen und für Vorräte','Zum Spielen mit Freunden','Zum Wasserholen','Zum Zählen der Körner'],a:0,hint:'Im Bau schläft der Hamster geschützt und legt seine Vorräte an.'},
+{q:'Welches Futter ist für Hamster gefährlich?',options:['Schokolade','Sonnenblumenkerne','Gurke','Haferflocken'],a:0,hint:'Schokolade und andere Süßigkeiten sind für Hamster giftig.'},
+{q:'Zu welcher Tierfamilie gehören Hamster?',options:['Zu den Wühlern','Zu den Katzen','Zu den Vögeln','Zu den Fischen'],a:0,hint:'Hamster gehören zu den Wühlern – wie Wühlmäuse und Rennmäuse.'},
+{q:'Was machen Hamster mit Futter, das sie nicht sofort fressen?',options:['Sie legen Vorratskammern an','Sie werfen es weg','Sie vergraben es im Garten','Sie geben es der Katze'],a:0,hint:'Hamster sammeln Futter in Vorratskammern in ihrem Bau.'},
+{q:'Was haben Hamster für Zähne?',options:['Nagezähne, die nachwachsen','Zähne wie ein Elefant','Keine Zähne','Nur Milchzähne'],a:0,hint:'Die Schneidezähne der Nager wachsen ein Leben lang nach.'},
+{q:'Wie sieht der Bauch eines Goldhamsters meist aus?',options:['Hell bis weiß','Schwarz','Grün','Rot'],a:0,hint:'Der Rücken ist goldbraun, der Bauch hell bis weiß – darum heißt er Goldhamster.'},
+{q:'Was unterscheidet Hamster von Meerschweinchen?',options:['Hamster leben allein, Meerschweinchen in Gruppen','Hamster können fliegen','Meerschweinchen fressen Fleisch','Hamster sind größer'],a:0,hint:'Meerschweinchen brauchen Gesellschaft, Hamster wollen allein leben.'},
+{q:'Wann kann man einen Hamster gut beobachten?',options:['Am Abend, wenn er wach wird','Am frühen Morgen','Mittags beim Fressen','Um Mitternacht beim Baden'],a:0,hint:'Hamster werden am Abend munter. Dann kann man sie gut beobachten.'},
+{q:'Was ist das Besondere an Hamsteraugen?',options:['Sie sehen im Dunkeln gut','Sie leuchten grün','Sie sind immer geschlossen','Sie sehen nur Farben'],a:0,hint:'Hamster sehen bei schwachem Licht gut, Farben erkennen sie aber schlechter.'}
+];
+function buildHamsterRound(){
+  return [...HAMSTER].sort(()=>Math.random()-.5).slice(0,10).map(shuffleOpts);
+}
+
+/* ---------- Hamster: Befehle geben ---------- */
+const HDIR=[[1,0],[0,1],[-1,0],[0,-1]]; // 0 rechts, 1 unten, 2 links, 3 oben
+const HAMSTER_LEVEL=[
+  {titel:'Geradeaus zum Korn',size:5,start:{x:0,y:2,dir:0},corn:[[1,2],[2,2]],nest:[3,2],tipp:'Zwei Körner liegen vor dir. Nimm beide und lauf dann ins Nest.'},
+  {titel:'Erst nach unten',size:5,start:{x:0,y:0,dir:1},corn:[[0,1],[0,2]],nest:[1,2],tipp:'Du schaust nach unten. Sammle beide Körner und biege dann links ab.'},
+  {titel:'Der lange Weg',size:6,start:{x:2,y:0,dir:1},corn:[[2,1],[2,3]],nest:[5,3],tipp:'Drei Schritte nach unten, Korn, nochmal zwei Schritte. Dann links um und nach rechts bis zum Nest.'}
+];
+let hamsterTok=0;
+function hamsterLive(tok){return S.screen==='hamster-befehle'&&S.tok===tok} // alte Timer verwerfen
+function runHamster(lv,cmds){
+  let x=lv.start.x,y=lv.start.y,dir=lv.start.dir;
+  const taken=[],frames=[{x,y,dir,taken:[]}];
+  for(const c of cmds){
+    let bonk=false;
+    if(c==='vor'){
+      const nx=x+HDIR[dir][0],ny=y+HDIR[dir][1];
+      if(nx<0||ny<0||nx>=lv.size||ny>=lv.size)bonk=true;else{x=nx;y=ny}
+    }else if(c==='links'){dir=(dir+3)%4}
+    else if(c==='nimm'){const k=lv.corn.findIndex(e=>e[0]===x&&e[1]===y);if(k>=0&&taken.indexOf(k)<0)taken.push(k)}
+    frames.push({x,y,dir,taken:taken.slice(),bonk});
+    if(bonk)break;
+  }
+  const all=lv.corn.every((e,k)=>taken.indexOf(k)>=0);
+  const onNest=(x===lv.nest[0]&&y===lv.nest[1]);
+  return {frames,ok:all&&onNest,got:taken.length,total:lv.corn.length,onNest,bonk:frames[frames.length-1].bonk};
+}
+function startHamsterBefehle(){S={screen:'hamster-befehle',level:0,cmds:[],phase:'plan',res:null,frame:0,solved:0,tok:++hamsterTok};render()}
+function hbAdd(c){if(S.phase!=='plan'||S.cmds.length>=14)return;S.cmds.push(c);render()}
+function hbUndo(){if(S.phase!=='plan')return;S.cmds.pop();render()}
+function hbPlay(){
+  if(S.phase!=='plan')return;
+  const res=runHamster(HAMSTER_LEVEL[S.level],S.cmds);
+  S.res=res;S.phase='run';S.frame=0;S.tok=++hamsterTok;render();
+  const tok=S.tok;
+  const step=()=>{
+    if(!hamsterLive(tok))return;
+    S.frame++;
+    if(S.frame>=res.frames.length){S.frame=res.frames.length-1;hbFinish();return}
+    render();setTimeout(step,320);
+  };
+  setTimeout(step,320);
+}
+function hbFinish(){
+  const res=S.res;
+  if(res.ok){
+    sndOk();S.phase='ok';
+    if(S.level+1>S.solved)S.solved=S.level+1;
+    if(S.solved>(BEST.hamsterBefehle||0)){BEST.hamsterBefehle=Math.min(3,S.solved);saveBest()}
+    if(S.level===HAMSTER_LEVEL.length-1){sndWin();confetti()}
+  }else{sndNo();S.phase='fail'}
+  render();updateStars();
+}
+function renderHamsterBefehle(){
+  const lv=HAMSTER_LEVEL[S.level],res=S.res;
+  const fr=res?res.frames[Math.min(S.frame,res.frames.length-1)]:{x:lv.start.x,y:lv.start.y,dir:lv.start.dir,taken:[]};
+  let grid='<div class="hgrid" style="grid-template-columns:repeat('+lv.size+',1fr);max-width:'+(lv.size*58)+'px">';
+  for(let y=0;y<lv.size;y++)for(let x=0;x<lv.size;x++){
+    let ic='';
+    if(lv.nest[0]===x&&lv.nest[1]===y)ic+='<span class="hic">🏠</span>';
+    for(let k=0;k<lv.corn.length;k++)if(lv.corn[k][0]===x&&lv.corn[k][1]===y&&fr.taken.indexOf(k)<0)ic+='<span class="hic">🌰</span>';
+    if(fr.x===x&&fr.y===y)ic+='<span class="hic">🐹</span><span class="hdir">'+['→','↓','←','↑'][fr.dir]+'</span>';
+    grid+='<div class="hcell'+(fr.x===x&&fr.y===y?' hcell-here':'')+'">'+ic+'</div>';
+  }
+  grid+='</div>';
+  const cfgs={vor:'⬆️ vor',links:'↩️ links um',nimm:'🌰 nimm'};
+  const chain='<div class="cmds">'+(S.cmds.length?S.cmds.map(c=>'<span class="cmd-chip">'+cfgs[c]+'</span>').join(''):'<span style="color:#8d6e63">Noch keine Befehle – tippe unten.</span>')+'</div>';
+  let status='',controls='';
+  if(S.phase==='plan'){
+    status='<p>'+lv.tipp+'</p>';
+    controls='<div class="cmd-btns">'+
+      '<button class="btn" data-c="vor">⬆️ vor</button>'+
+      '<button class="btn" data-c="links">↩️ links um</button>'+
+      '<button class="btn" data-c="nimm">🌰 nimm</button>'+
+    '</div>'+
+    '<button class="btn green" id="hgo"'+(S.cmds.length?'':' disabled')+'>▶ Los, Hamster!</button>'+
+    '<button class="btn alt" id="hund">⌫ Löschen</button>';
+  }else if(S.phase==='run'){
+    status='<p>🐹 Der Hamster läuft…</p>';
+  }else if(S.phase==='ok'){
+    status='<div class="hint">🎉 Geschafft! '+res.got+' von '+res.total+' Körnern sind im Nest.</div>';
+    controls=S.level<HAMSTER_LEVEL.length-1?'<button class="btn green" id="hlvl">Nächstes Level ▶</button>':'<button class="btn green" id="hagain">🔄 Nochmal</button>';
+  }else{
+    status='<div class="hint">'+(res.bonk?'Autsch, gegen die Wand! ':'Noch nicht ganz. ')+'Du hast '+res.got+' von '+res.total+' Körnern'+(res.onNest?'':' und das Nest noch nicht erreicht')+'.</div>';
+    controls='<button class="btn" id="hretry">🔄 Nochmal</button>';
+  }
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Hamster-Befehle · Level '+(S.level+1)+' von '+HAMSTER_LEVEL.length+' · '+starStr(BEST.hamsterBefehle||0)+'</div>'+
+    '<h2>🐹 '+lv.titel+'</h2>'+
+    status+grid+chain+controls+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>hbAdd(b.dataset.c));
+  const bind=(id,fn)=>{const el=$id(id);if(el)el.onclick=fn}; // Knoepfe gibt es nur in manchen Phasen
+  bind('hgo',()=>hbPlay());
+  bind('hund',()=>hbUndo());
+  bind('hlvl',()=>{S.level++;S.cmds=[];S.phase='plan';S.res=null;S.frame=0;render()});
+  bind('hagain',()=>{S.level=0;S.cmds=[];S.phase='plan';S.res=null;S.frame=0;S.solved=0;render()});
+  bind('hretry',()=>{S.cmds=[];S.phase='plan';S.res=null;S.frame=0;render()});
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+
+/* ---------- Hamster: Sammel-Spiel ---------- */
+const SAMMEL_W=7,SAMMEL_H=5,SAMMEL_MOVES=20;
+function starsFromSammel(n){return n>=5?3:n>=3?2:n>=1?1:0}
+function startHamsterSammeln(){
+  const free=[];
+  for(let y=0;y<SAMMEL_H;y++)for(let x=0;x<SAMMEL_W;x++)if(!(y===2&&(x===0||x===SAMMEL_W-1)))free.push([x,y]); // Startfeld und Katzenfeld frei halten
+  const corn=[];
+  for(let i=0;i<5;i++){const c=free.splice(rnd(0,free.length-1),1)[0];corn.push([c[0],c[1],false])}
+  S={screen:'hamster-sammeln',phase:'play',hx:0,hy:2,corn,cat:{x:SAMMEL_W-1,y:2},moves:0,got:0,tok:++hamsterTok};
+  render();
+}
+function finishSammel(){
+  const st=starsFromSammel(S.got);
+  if(st>(BEST.hamsterSammeln||0)){BEST.hamsterSammeln=st;saveBest()}
+  if(st===3){sndWin();confetti()}else sndNo();
+}
+function catStep(){
+  const dx=S.hx-S.cat.x,dy=S.hy-S.cat.y;
+  if(dx!==0)S.cat.x+=Math.sign(dx);
+  else if(dy!==0)S.cat.y+=Math.sign(dy);
+}
+function sammelMove(dx,dy){
+  if(S.screen!=='hamster-sammeln'||S.phase!=='play')return;
+  S.moves++;
+  S.hx=Math.max(0,Math.min(SAMMEL_W-1,S.hx+dx));
+  S.hy=Math.max(0,Math.min(SAMMEL_H-1,S.hy+dy));
+  const k=S.corn.findIndex(c=>!c[2]&&c[0]===S.hx&&c[1]===S.hy);
+  if(k>=0){S.corn[k][2]=true;S.got++}
+  if(S.got>=S.corn.length){S.phase='done';finishSammel()}
+  else{
+    if(S.moves%2===0)catStep(); // die Katze ist langsamer als der Hamster
+    if(S.cat.x===S.hx&&S.cat.y===S.hy){S.phase='over';finishSammel()}
+    else if(S.moves>=SAMMEL_MOVES){S.phase='over';finishSammel()}
+  }
+  render();updateStars();
+}
+function renderHamsterSammeln(){
+  let grid='<div class="hgrid" style="grid-template-columns:repeat('+SAMMEL_W+',1fr);max-width:440px">';
+  for(let y=0;y<SAMMEL_H;y++)for(let x=0;x<SAMMEL_W;x++){
+    let ic='';
+    for(const c of S.corn)if(!c[2]&&c[0]===x&&c[1]===y)ic+='<span class="hic">🌰</span>';
+    if(S.cat.x===x&&S.cat.y===y)ic+='<span class="hic">🐱</span>';
+    if(S.hx===x&&S.hy===y)ic+='<span class="hic">🐹</span>';
+    grid+='<div class="hcell'+((S.hx===x&&S.hy===y)?' hcell-here':'')+'">'+ic+'</div>';
+  }
+  grid+='</div>';
+  const head='<div class="qmeta">Hamster-Sammeln · '+S.got+' von '+S.corn.length+' Kernen · '+(SAMMEL_MOVES-S.moves)+' Schritte übrig · '+starStr(BEST.hamsterSammeln||0)+'</div>';
+  if(S.phase!=='play'){
+    const st=starsFromSammel(S.got);
+    app.innerHTML=
+    '<div class="card" style="text-align:center">'+
+      '<h2>'+(S.phase==='done'?'🐹 Alle Kerne gesammelt!':'🐱 Die Katze war schneller')+'</h2>'+
+      head+grid+
+      '<div class="bigstars">'+starStr(st)+'</div>'+
+      '<p><b>'+S.got+' von '+S.corn.length+' Kernen</b></p>'+
+      '<p>'+praise(st)+'</p>'+
+      '<button class="btn" id="again">🔄 Nochmal</button>'+
+      '<button class="btn alt" id="menu">🎒 Zum Menü</button>'+
+    '</div>';
+    $id('again').onclick=()=>startHamsterSammeln();
+    $id('menu').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
+  app.innerHTML=
+  '<div class="card">'+head+grid+
+    '<div class="cmd-btns" style="justify-content:center">'+
+      '<button class="btn" data-m="up" aria-label="hoch">⬆️</button>'+
+      '<button class="btn" data-m="left" aria-label="links">⬅️</button>'+
+      '<button class="btn" data-m="down" aria-label="runter">⬇️</button>'+
+      '<button class="btn" data-m="right" aria-label="rechts">➡️</button>'+
+    '</div>'+
+    '<p class="track-label">Die Pfeiltasten auf der Tastatur gehen auch.</p>'+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  const MM={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=MM[b.dataset.m];sammelMove(m[0],m[1])});
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(typeof S==='undefined'||S.screen!=='hamster-sammeln'||S.phase!=='play')return;
+    const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(!m)return;
+    e.preventDefault();sammelMove(m[0],m[1]);
+  });
+}
+
+/* ---------- Sokoban (Kisten schieben) ---------- */
+// Klein und blockig wie auf dem TI-83: nur Zeichen, ein grüner Bildschirm.
+// # Wand · . Ziel · $ Kiste · * Kiste auf Ziel · @ Spieler · + Spieler auf Ziel
+const SOKO_LEVELS=[
+  ["#####","#@$.#","#####"],
+  ["######","#    #","# .$ #","# @  #","######"],
+  ["#######","#  .  #","#  $  #","#  @  #","#     #","#######"],
+  ["#########","#  . .  #","#  $ $  #","#   @   #","#########"],
+  ["##########","#        #","#  $  .  #","#  @     #","#        #","##########"],
+  ["#######","#     #","# .$  #","#   @ #","#     #","#######"],
+  ["#######","#  .  #","#  $  #","#  .  #","#  $  #","#  @  #","#######"],
+  ["########","#      #","#  $   #","#   .  #","#  @   #","########"],
+  ["#########","#       #","# .$ $. #","#       #","#   @   #","#########"],
+  ["########","#      #","# #### #","# .$@  #","#      #","########"],
+  ["#########","#  ...  #","#  $$$  #","#   @   #","#       #","#########"],
+  ["########","#      #","#  $   #","#  .   #","#  $   #","#  .   #","#  @   #","########"],
+  ["#########","#       #","#  $ $  #","# .   . #","#   @   #","#########"],
+  ["##########","#        #","#  $  .  #","#  @     #","#     $  #","#  .     #","##########"],
+  ["#########","#       #","#  ###  #","#  $.   #","#  @    #","#########"],
+  ["########","#      #","# .$   #","#  $ . #","#  @   #","########"],
+  ["#########","#       #","#  $$$  #","#  ...  #","#   @   #","#########"],
+  ["########","# .  . #","#  $   #","#  $   #","#  @   #","########"],
+  ["#########","#   .   #","#  $    #","# . $   #","#    @  #","#########"],
+  ["##########","#  ....  #","#  $$$$  #","#        #","#   @    #","##########"],
+  ["###################","#####   ###########","#####$  ###########","#####  $###########","###  $ $ ##########","### # ## ##########","#   # ## #####  ..#","# $  $          ..#","##### ### #@##  ..#","#####     #########","###################"],
+  ["##############","#..  #     ###","#..  # $  $  #","#..  #$####  #","#..    @ ##  #","#..  # #  $ ##","###### ##$ $ #","### $  $ $ $ #","###    #     #","##############"],
+  ["#################","#########     @##","######### $#$ ###","######### $  $###","##########$ $ ###","######### $ # ###","#....  ## $  $  #","##...    $  $   #","#....  ##########","#################"],
+  ["###################","############  ....#","############  ....#","#    #  $ $   ....#","# $$$#$  $ #  ....#","#  $     $ #  ....#","# $$ #$ $ $########","#  $ #     ########","## ################","#    #    #########","#     $   #########","#  $$#$$  @########","#    #    #########","###################"],
+  ["#################","#########   #####","######### #$##  #","#########     $ #","######### ###   #","#....  ## $  $###","#....    $ $$ ###","#....  ##$  $ @##","#########  $  ###","######### $ $  ##","########### ## ##","###########    ##","#################"],
+  ["############","#..  ####@##","#..  ###   #","#..     $$ #","#..  # # $ #","#..### # $ #","#### $ #$  #","####  $# $ #","#### $  $  #","####  ##   #","############"],
+  ["#############","########   ##","## # @## $$ #","#    $      #","#  $  ###   #","### #####$###","# $  ### ..##","# $ $ $ ...##","#    ###...##","# $$ ###...##","#  ##########","#############"],
+  ["################","###  ###########","###    $   $ $ #","### $# $ #  $  #","###  $ $  #    #","### $# #  #### #","#@#$ $ $  ##   #","#    $ #$#   # #","#   $    $ $ $ #","#####  #########","###      #######","###      #######","###......#######","###......#######","###......#######","################"],
+  ["#################","###########  ...#","###########  ...#","#######      . .#","#######  ##  ...#","######## ##  ...#","######## ########","###### $$$ ######","######  $ $ #####","##   #$ $   #   #","#@ $  $    $  $ #","###### $$ $ #####","######      #####","#################"],
+  ["###################","##@####       #   #","# $$   $$  $ $ ...#","#  $$$#    $  #...#","# $   # $$ $$ #...#","###   #  $    #...#","#     # $ $ $ #...#","#    ###### ###...#","## #  #  $ $  #...#","#  ## # $$ $ $##..#","# ..# #  $      #.#","# ..# # $$$ $$$ #.#","##### #       # #.#","##### ######### #.#","#####           #.#","###################"],
+  ["###################","###########  ######","###### @###$ ######","####      $  ######","###  $ $$## #######","##  #$##     ######","## # $ $$ # #######","##   $ #  # $ #####","####    #  $$ #   #","#### ## $         #","#.    ###  ########","#.. ..#############","#...#.#############","#.....#############","###################"],
+  ["#################","#              ##","# # ######     ##","# #  $ $ $ $#  ##","# #   $@$   ## ##","# #  $ $ $###...#","# #   $ $  ##...#","# ###$$$ $ ##...#","#     # ## ##...#","#####   ## ##...#","#########     ###","#########     ###","#################"],
+  ["###################","####   ##  ########","###     #  #    ###","#  $ #$ #  #  ... #","# # $#@$## # #.#. #","#  # #$  #    . . #","# $    $ # # #.#. #","#   ##  ##$ $ . . #","# $ #   #  #$#.#. #","## $  $   $  $... #","##$ ######    ##  #","##  ###############","###################"],
+  ["##################","########     #####","##     # $@$ #####","##$$ #   #########","## ###......##   #","##   $......## # #","## ###......     #","##   #### ### #$##","#  #$   #  $  # ##","#  $ $$$  # $## ##","#   $ $ ###$$ # ##","#####     $   # ##","####### ###   # ##","#######     #   ##","##############  ##","##################"],
+  ["#################","####   #  #######","####  $   #######","#### #$   #######","##  $  ##$   ####","##  # @ $ # $####","##  #      $ ####","### ####$##     #","## $#.....# #   #","##  $..**. $# ###","##  #.....#   ###","#   ### #########","# $$  #  ########","#  #     ########","######   ########","#################"],
+  ["##############","#   ##########","#    #########","# $  ####  ###","#  $$ $   $###","###@ #$    ###","##  ##  $ $ ##","## $  ## ## .#","##  #$##$  #.#","####   $..##.#","###    #.*...#","### $$ #.....#","###  #########","###  #########","##############"],
+  ["################","####..  #   ####","####..      ####","####..  #  #####","#########  #  ##","###            #","###  #  ##  #  #","#### ##  #### ##","#  $  ##### #  #","# # $  $  # $  #","# @$  $   #   ##","#### ## ########","####    ########","################"],
+  ["###################","######  .  #   ####","###### #.    @ ####","###### ##..# ######","##  # ..###     ###","# $ #...   $ #  $ #","#    .. ##  ## ## #","####$##$# $ #   # #","#### #    #$ $$ # #","###  $ # #  # $## #","###               #","###  ###########  #","###################"],
+  ["###################","###   @############","##### $   #########","#   ##    #########","# $ #  ##    ######","# $ #  ##### ######","## $  $    # ######","## $ $ ### # ######","## #  $  # # ######","## # #$#   # ######","## ###   # # ######","#  $  #### # #....#","#    $    $   ..#.#","####$  $# $   ....#","#       #  ## ....#","###################"],
+  ["###################","#####        ######","#     #   $  #@ ###","# #######$####  ###","# #    ## #  #$ ..#","# # $     #  #  #.#","# # $  #     #$ ..#","# #  ### ##     #.#","# ###  #  #  #$ ..#","# #    #  ####  #.#","# #$   $  $  #$ ..#","#    $ # $ $ #  #.#","#### $###    #$ ..#","####    $$ ###....#","####      #########","###################"],
+  ["###############","#       #######","#       #######","## #### #  ####","## #@##    ####","# $$$ $  $$####","#  # ## $  ####","#  # ##  $ ####","####  $$$ $#  #","##   ##   ....#","## #   # #.. .#","##   # # ##...#","###### $  #...#","#######   #####","###############"],
+  ["###################","#    #######  #####","#   $#  #  $  #   #","#  $  $  $ # $ $  #","##$ $   # @# $    #","#  $ ########### ##","# #   #.......# $##","# ##  # ......#  ##","# #   $........$ ##","# # $ #.... ..#  ##","#  $ $####$#### $##","# $   ### $   $  ##","# $     $ $  $    #","## ###### $ ##### #","#         #       #","###################"],
+  ["###################","#####  #  #########","##### $#$ #  ######","#.. #  #  #   #####","#.. # $#$ #  $#####","#.  #     #$  #  ##","#..   $#  # $    ##","#..@#  #$ #$  #  ##","#.. # $#     $#  ##","#.. #  #$$#$  #  ##","#.. # $#  #  $#$  #","#.. #  #  #   #   #","##. ####  #####   #","###################"],
+  ["###################","#..........  .#####","#..........$$.#  ##","###########$ #   ##","#      $  $     $ #","## ####   #  $ #  #","#      #   ##  # ##","#  $#  # ##  ### ##","# $ #$###    ### ##","###  $ #  #  ### ##","###    $ ## #  # ##","## $  #  $  $ $   #","##  $  $#$$$  #   #","##  #  $      #####","## @##  #  #  #####","###################"],
+  ["###################","#  ################","#  #   ..#......###","#  # # ##### ...###","##$#    ........###","#   ##$######  ####","# $ #     ######@ #","##$ # $   ######  #","#  $ #$$$##       #","#      #    #$#$###","# #### #$$$$$    ##","# #    $     #   ##","# #   ##        ###","# ######$###### $ #","#        ######   #","###################"],
+  ["###############","##  #  ########","##  #  #...####","#  $#  #...  ##","# $ #$$ ...  ##","#  $#  #... .##","#   # $########","##$       $ $ #","##  #  $$ #   #","#######  ##$$@#","#######      ##","###############"],
+  ["###################","##...   #    #   ##","##.....  $## # #$ #","#......#  $  #    #","#......#  #  # #  #","######### $  $ $  #","###     #$##$ ##$##","###   $    # $    #","##  ## ### #  ##$ #","## $ $$     $  $  #","## $    $##$ ######","########  @ #######","###################"],
+  ["#################","##########   ####","###### $  $  ####","##### $  $ $ ##.#","#       $$  ##..#","#  ###### ###.. #","## #  #    #... #","# $   #    #... #","#@ #$ ## ####...#","####  $ $$  ##..#","#####  $ $  $...#","##### $$  $ #  .#","#####   $ $  ####","##########   ####","#################"],
+  ["###################","#   ###############","# $  ##############","## # #       ######","## #   $#$#@  #   #","#  #      $ #   $ #","#  ### ######### ##","#  ## ..*..... # ##","## ## *.*..*.* # ##","# $########## ##$ #","#  $   $  $    $  #","#  #   #   #   #  #","###################"],
+  ["###################","########   #     ##","########     $ $ ##","#   ##### $## # ###","# $ ##   # ## $  ##","# $  @$$ # ##$$$ ##","## ###   # ##    ##","## #   ### #####$##","## #     $  #....##","#  ### ## $ #....##","# $   $ #   #..$. #","#  ## $ #  ##.... #","#####   ######...##","###################"],
+  ["##################","###  #############","###  ##  #   #####","##  $# $@$   #####","##$  $  # $ $#  ##","##  $## #$ $     #","#  #  # #   $$$  #","# $    $  $## ####","# $ $ #$#  #  ####","##  ###  ###$ ####","##  #....     ####","#####......#######","####....##########","####...###########","####...###########","##################"],
+  ["#############","#######  ####","###     $####","## $  ## ####","#@$ $ # $  ##","#### ##   $##","##....#$ $ ##","##....#   $##","##....  $$ ##","##... # $   #","#######$ $  #","#######   ###","#######$ ####","#######  ####","#############"],
+  ["############","##     ##  #","##   $   $ #","#### ## $$ #","#   $ #    #","# $$$ # ####","#   # # $ ##","#  #  #  $ #","# $# $#    #","#   ..# ####","####.. $ #@#","#.....# $# #","##....#  $ #","###..##    #","############"],
+  ["##############","##....   #####","##.#.#  $ ####","##....# # @###","# ....#  #  ##","#     #$ ##$ #","## ###  $    #","##$  $ $ $#  #","## #  $ $ ## #","##  ###  ##  #","##    ## ## ##","##  $ #  $  ##","####$ $   ####","####  ########","##############"],
+  ["###################","#   #    # ###....#","#   $$#   @  .....#","#   # ###   # ....#","## ## ###  #  ....#","## $ $     # # ####","##  $ $##  #      #","#### #  #### # ## #","#  # #$   ## #    #","# $  $  # ## #   ##","# # $ $    # #   ##","#  $ ## ## # ######","# $$     $$  ######","## ## ### $  ######","##    ###    ######","###################"],
+  ["###################","#############   ###","#   ####  $ $ $ ###","# $   ## ## ##  ###","#   $ $     $  $ ##","### $  ## ##     ##","### ##### #####$$ #","###$##### @##     #","## $  ###$### $  ##","## $  #   ###  ####","## $$ $ #   $$ ####","##     #   ##  ####","########.. .#######","#####.........#####","#####.........#####","###################"],
+  ["###################","#......   #########","#......   #  ##   #","#..### $    $     #","#... $ $ #   ##   #","#...#$#####    #  #","###    #   #$  #$ #","###  $$ $ $  $##  #","###  $   #$#$ ##$ #","##### ## #    ##  #","####  $ $ ## ######","####    $  $  #####","#####   # #   #####","#########@#########","###################"],
+  ["###########","####### @##","#     $  ##","#   $## $##","##$#...# ##","## $...  ##","## #. .# ##","##   # #$ #","##$  $    #","##  #######","###########"],
+  ["###################","##############....#","##   ##     ##....#","#  $$##  $ @##....#","#      $$ $#  ....#","#  $ ## $$ # # ...#","#  $ ## $  #  ....#","## ##### ### ##.###","##   $  $ ##   .  #","# $###  # ##### ###","#   $   #       ###","#  $ #$ $ $###  ###","# $$$# $   ########","#    #  $$ ########","######   ##########","###################"],
+  ["#################","#####          ##","#####  # #$$ $  #","#####$ #$#  ## @#","##### ## # $ # ##","####   $ #$  # ##","####   # $   # ##","##### $ $   ## ##","####  #  ##  $ ##","####    ## $$# ##","######$$   #   ##","#....#  #########","#.#... ##########","#....   #########","#....   #########","#################"],
+  ["###################","############   ####","###########     ###","##########  $$  ###","######### $$  $ ###","######## $    $ ###","########   $$ #####","#  ######## ##    #","#.            $$$@#","#.# ####### ##   ##","#.# #######. #$ $##","#........... #    #","##############  $ #","###############  ##","###################"],
+  ["##################","######      ######","###    ## $ $   @#","### ## ##$#$ $ $##","### ......#  $$ ##","#   ......#  #   #","# # ......#$  $  #","# #$...... $$# $ #","#   ### ###$  $ ##","###  $  $  $  $ ##","###  $  $  $  $ ##","########   #######","##################"],
+  ["###################","#########  #  #####","#####   #   $    ##","##### #$$ ## ##  ##","##      # #  ## ###","#  ### $#$  $  $  #","#...    # ##  #   #","#...#    @ # ### ##","#...#  ###  $  $  #","###########   #   #","###################"],
+  ["###################","##   ##############","## # ##############","##      $@#########","## $ ##$ ###   ####","## #### $    $ ####","## ##### #  #$ ####","##  #### ##$      #","#  $#  $  # ## ## #","#         # #...# #","######  ###  ...  #","########### #...# #","########### ### # #","###########       #","###################"],
+  ["################","#...###  #######","#...###  $  ####","#....## $  $####","##....##   $  ##","###... ## $ $ ##","# ##    #  $  ##","#  ## # ### ####","# $ # #$  $    #","#  $ @ $    $  #","#   # $ $$ $ ###","#  ######  #####","# ##############","################"],
+  ["##############","#        #####","# ###### #  ##","# # $ $ $  $ #","#       #$   #","###$  $$#  ###","###  ## # $###","####$#   $ @##","####  $ $ ####","#### #   $  ##","#### ##   # ##","####  ##### ##","###         ##","###.......####","###.......####","##############"],
+  ["##################","##########  ######","##  $      $ #####","#   ## ##   ##...#","# #$$ $ $$#$##...#","# #   @   #   ...#","#  $# ###$$   ...#","# $  $$  $ ##....#","###$       #######","###  #############","##################"],
+  ["#############","###*.*#*.*###","###.*.*.*.###","###*.*.*.*###","###.*.*.*.###","###*.*.*.*###","#####   #####","#####   #####","###### ######","#           #","# $ $ $ $ $ #","## $ $ $ $ ##","##$ $ $ $ $##","##   $@$   ##","##  #####  ##","#############"],
+  ["################","########  ######","########   #####","######## $$ ####","########$  $ ###","######    $   ##","###  # #####  ##","#    # #....$ ##","# #   $ ....# ##","#  $ # #.*..# ##","###  #### ### ##","###### @$  ##$##","######## $     #","########  ##   #","################"],
+  ["###################","#######..    #   ##","######..* $    $ ##","#####..*.# # # $###","####..*.# # # $  ##","####...#  #    # ##","#  ## #          ##","# @$ $ ###  #   ###","# $   $   # #   ###","###$$   # # # # ###","###   $   # # #####","### $# #####      #","###$   #####    # #","###  ########     #","###  ########    ##","###################"],
+  ["##############","##       #####","## $ $$ $#####","### #  $ #####","#.#   $$ #####","#.###   $ ####","#.#. $ ## ####","#...  $## $  #","#...$   $    #","#..###$### #@#","#..###     ###","##############"],
+  ["###################","############......#","############......#","####  #########...#","#### $   $    #...#","####  # # # # #   #","##### # # #@# #   #","#   # ### ### ## ##","#    $ # $ $ $ # ##","# $$$  $   #     ##","#   # ###$###$## ##","### #  $   #     ##","### $  # $ $ $ ####","##  # ### ### #####","## $          #####","##  ###############","###################"],
+  ["####################","#                ###","# $#   $ ##  $    ##","#    $###    # $$ ##","#.###     $ $ ##  ##","#...#  #  #    #$  #","#..##$$#### $  #   #","#...#      $ ##  ###","#...$  ###  #    # #","##..  $#  ##   ##@ #","###.#              #","####################"],
+  ["####################","#   #    #   #   #@#","# $      $   $   # #","## ###..## ###     #","#   #....#$#  $### #","# $ #....#  $  $ $ #","#   #....# # # $ $ #","#   ##..##   #$#   #","##$##    ##  #  #$##","#   $  $     #  #  #","#   #    #   #     #","####################"],
+  ["####################","#    @##      #   ##","#    ##    $    $ ##","#  ###....# # #  ###","#   #....# # # $   #","### #...#  #       #","##  ##.#     $   $ #","##  $ $ ###  # # ###","## $       # # $   #","#### $  $# # # # $ #","####         # #  ##","####################"],
+  ["####################","#  #  ##    #   @###","##    $    # $###  #","##$# $ ##$# $ $    #","#   $#    $      ###","# ##   $ ###  #....#","# # $# # # # #....##","#    $ $ #  #....###","##$ ###  $ #....####","#  # $        ######","#      # #    ######","####################"],
+  ["####################","#@     ###   #  #  #","# # #  #  $  $     #","#####     # $ $#$# #","#.#..#    ##$ $    #","#.....    $   #   ##","#.....    ###$##$###","#.#..#    $    #   #","#####     #  #$  $ #","#####  #  $    $ $ #","#####  #  #  #  #  #","####################"],
+  ["####################","##...   ## #    #  #","#....         $ ## #","#....# # #$###$    #","#...#    #       # #","##.#  #$ #     $## #","#  #  # $ $ ###  $ #","#     $  $ #  # ## #","## # ## #$$# $#  # #","#  #   $ $ #      ##","#    #     #  #   @#","####################"],
+  ["####################","#   #  #@# ##  #####","# # #  $    $  #####","# #    ###### $  ###","#   #  #....#  $$  #","##$##$##....#      #","#      #....##$##$##","#  $$  #....#      #","# $  $  #  #  ###  #","#####  $   $    $  #","##### #    #  #   ##","####################"],
+  ["####################","# #     #          #","#       $  ## ### ##","#####  ##   $  $   #","##..##  # # $ # #  #","#....  $     ##$# ##","#....  $#####   #$##","##..# #  #   #  $  #","###.# #  $   $  # @#","##  $  $ #   #  ####","##       ###########","####################"],
+  ["####################","#     ###..###     #","# $$  ###..###  $@ #","#  # ##......#  $  #","#     #......#  $  #","####  ###..######$ #","#   $$$ #..#    #  #","# $#   $  $  $$ #$ #","#  #  ## $  ##  #  #","# $    $ ## $    $ #","#  #  ##    ##  #  #","####################"],
+  ["####################","#    #  # #  #  #  #","# @# # ## $   $   ##","#### #    #  # $   #","#    # ## #$ ## ## #","#      $   $   $   #","#..###$$## $##$ ## #","#..#.#  # $   $ #  #","#....# $$   ##$ ####","#....#  #####      #","#...###        ##  #","####################"],
+  ["####################","#....#       #  #  #","#....# # $  $      #","#.... ##  $# # $#$ #","#...#   $   $#  $  #","#..####  # $   $$  #","#      #### #### ###","#        #   #     #","# ##   #   $ # $ $ #","# ##    $ ## $  $  #","#     @#     #   # #","####################"],
+  ["####################","#....###           #","#....##### #  #$# ##","#....###   #$  $   #","#....###    $  #$$##","##  #### $#  #$ $  #","##  ####  $  $  #  #","#@  ####$###$## $  #","##        #  #  $  #","##   ###  #  $  ####","########  #  #     #","####################"],
+  ["####################","#     #     @#...###","#     #      ##...##","# # # ##$## ## ....#","#   $ #   $$$  ....#","###$### $$  ### ##.#","#     $  #    # ####","#  $  #  ###  # #  #","## #$##    $  $$   #","#   $ ##   #  # #  #","#     #    #  #    #","####################"],
+  ["####################","#     #  #...#@    #","# #       ....#    #","#  $  #   #....#   #","# ##$#### ##....#  #","# $   $  #  #...#  #","# $$ #   #   # $$  #","###  $$$#   $$  $  #","# $  #  #    # $#  #","#   $#  #       $  #","#  #    #    #  #  #","####################"],
+  ["####################","#####@###.##...##  #","#####$  ..#...#    #","####    ......#  $ #","###  $ #.....## # ##","##  $$# #####  $ $ #","## $# $    ##  $$  #","##  #  #    # $  $ #","##   $$ ### #$##   #","## $#      $ $  $ ##","###    #    #    ###","####################"],
+  ["####################","#@     #   #       #","## ### ##  #### # ##","#    # #  $$       #","#  # # # $ # $ ## ##","#     $ #  #$$ #   #","#  ###  #      ## ##","#..#.# $ #  $ #    #","#..#.#  $ # ## $$  #","#....##   $$  $  # #","#.....##        #  #","####################"],
+  ["####################","#  #      #   #   ##","# $# $ $ ##...$  $ #","#  $  # ##....# $  #","# ## $ ##....#   $ #","# $    #....## $   #","# $##  #...#       #","#   $$$##$##  ### ##","# # #  #   #  #    #","# $ #  $  ##       #","#    #    #@       #","####################"],
+  ["####################","#  #  # #    #  #  #","#   $      $ $     #","## #  #$###$##  ## #","#   $     $  #  $  #","# ###$##$#   # $   #","# #   $ $  ###### $#","# $  $$ $  #@#.#...#","# #     #  # #.#...#","# ########## #.....#","#            #.....#","####################"],
+  ["####################","#  #     #  ##    ##","# $#   $ #     ##  #","# $  $  #..#     $ #","# $ $  #....#   # ##","# $#  #......### $ #","#   #  #....#  #$  #","# $  ####..#   #   #","## $   ## # # $  $##","### $    $#@$ $#   #","####   #       #   #","####################"],
+  ["####################","#      ....#    ####","#      ....        #","# # ##########     #","# #$   #      ###..#","#  $   #$$###   #..#","# $ ### $   $   #..#","# $ #   $ $ #  ##..#","#  #  $$ # $ ##   ##","#@## $#  $  $     ##","##       ##   #  ###","####################"],
+  ["####################","#        #   #@ #  #","# $$  #$$# # #  ## #","#  # $ $ #$$ #     #","## #  #  # # #  #  #","#   ##       #     #","#   # $ #   #   #  #","# $ #$ #   #  $ #..#","##$ #  ####    #...#","#  $          #....#","#   #  #     #.....#","####################"],
+  ["####################","#     #   #####    #","## $  #   ####  $  #","#### $$   #..#  #  #","#  $  $  ##..#### ##","# $   ###....   $$ #","#  #$#   ....# # $ #","# #  # $ ..###$#   #","# #   $ #..#   ##  #","#   $#  ####   # $##","# #  #    @#      ##","####################"],
+  ["####################","#   #   #    #   #@#","#   $  $     # $ # #","##$# $### #    $$# #","#  #  #.###  #$ $  #","#  #$#....#  # ### #","# $  #.....##    # #","##$  #.#....#$$ $  #","#  ######..## #  # #","#  $         $ ### #","#   #   #        # #","####################"],
+  ["####################","# # # #   #@##   # #","#             $    #","#  ##$# ##### $ # ##","##    ##.....#  #  #","##$##$#.....###$#$ #","#   # ##.....#  # ##","#  $    ##..##  #  #","# $ #   $   $  $$$ #","## $  $# #  #  $   #","#   ##   #  #      #","####################"],
+  ["####################","#    ##   #    #   #","#  $  $     ## $   #","## #####  .###### ##","## ##  ##....#### ##","## ##$ ###..##     #","#      #... .# $ $ #","# $ ## ## . ### ####","# # $    #.## # ####","# $ $ #   .#### ####","# #  ## # ##  #  ###","#######  $##$   $ ##","########      $ #@##","########  ## #######","####################"],
+  ["###################","########         ##","########    $ $  ##","######## $ ##### ##","#    ##### $  ##$##","#       $ $      ##","#          ## ## ##","#    ##@##### ## ##","#    ######## ## ##","#....######## $   #","#....########     #","###################"],
+  ["###################","#           #######","# ### $$    #######","#   # $  $  #######","#  $####$##########","# $ ##        #####","#  $$ $        ...#","### ## $$#     ...#","### ##   #     ...#","###      #     ...#","#####@#############","###################"],
+  ["###################","###@##         ...#","#    #         ...#","# $  #         ...#","# $$ #         ...#","## $ ###$##########","## ###  $ #########","##   $  $ #########","#  $ #  $ #########","# $  #    #########","#  $ #    #########","#    #    #########","###################"],
+  ["###################","###############   #","######        #   #","######  $ $    $$ #","###### ##### ## $ #","######$$   #$## $ #","###### ### # ##$  #","###### ### $ $    #","#....        ##   #","#....        ######","#....        ######","###########@#######","###################"],
+  ["#################","#####    ########","##    ## ########","## $     ########","### #### ########","#  $   $ ##  ...#","#   $$ $$    ...#","#    $  $##  ...#","##@## ## ##  ...#","####  $  ########","##   $$  ########","##    #  ########","#################"],
+  ["#################","#     ###   ##  #","# ### ###   $   #","# # $ ###   $   #","#   $$      ##$ #","#    ####   ##  #","#@############ ##","###..    #####$ #","###..    ####   #","###..       $$  #","###..    #### $ #","###..    ####   #","#################"],
+  ["################","#     ##########","#     #    #  ##","# $   #   $ $  #","#  $  #  $ ##  #","# $$  ##$ $    #","## #  ## #######","## #  ##    ...#","#  #$       ...#","#   $$      ...#","#     ##@#  ...#","################"],
+  ["####################","#      #   #########","# $  $   #  ########","####  #####      ###","##..  #     #### ###","##.####  ####    ###","##....    #  $ #####","## ...#   # $$$#  ##","###.#### ##  $@$   #","#     ##### $ #    #","# #.# $      $###$ #","# #.########  #  $ #","# #..        ##  $ #","# # ####### $ # #  #","#   #######       ##","####################"],
+  ["#################","#       #@ #   ##","# # # # # $  $$##","# #...# #$$$   ##","#  ...# # $  $$##","# ##.## # ##    #","# #...     $    #","# ## ###  #######","#    ############","#################"],
+  ["################","#####   ########","##  $    ###   #","## $@$ $    $  #","## #$######## ##","## #  $  #     #","## # $ $ # #   #","## #  $# # #####","#  ##    #     #","#    $ # ###   #","##### ##  #....#","#    $     ....#","#         #....#","################"],
+  ["#################","#........########","#...#### #  #####","#...#  ###    $ #","#...$$     $ $  #","#  .#  $ $# $  ##","#...# #$#   $  ##","#.# # $   $    ##","#.  #$###$####$##","##  #   $ $    ##","##  #  $@$  #  ##","##  # #### $  $##","##  #    ###   ##","##  # $$ ########","##  #    ########","#################"],
+  ["####################","##   $       ...#.##","##       ####..... #","## #######  #..... #","## #    $ $ ##....##","## #  $ # # ###...##","## # $@$ $  ##### ##","## #  $  $ $$   $ ##","#  #$# $#   # $## ##","# ##    ## ## $ # ##","# # $# $ $  #     ##","# #         ########","# ########$##   ####","#        #  $   ####","########    ########","##########  ########","####################"],
+  ["####################","#..#    #          #","#.$  $  #$$  $## $##","#.$#  ###  ## ##   #","#  # $ #  $$   $   #","# ###  # #  #$  ####","#  ## # $   #@ #   #","# $    $  ##.##  $ #","#  # $# $# $     ###","#  #  #  #   ###   #","#  ######## #      #","#           #  #.#.#","##$########$#   ...#","#    .*  #    ##.#.#","# .*...*   $  .....#","####################"]
+];
+const SOKO_MAX=SOKO_LEVELS.length; // Sterne: ab 10 % = 1, ab der Hälfte = 2, alle Level = 3
+function starsFromSoko(n){return n>=SOKO_MAX?3:n>=Math.ceil(SOKO_MAX/2)?2:n>=Math.ceil(SOKO_MAX/10)?1:0}
+function parseSoko(rows){
+  const h=rows.length,w=Math.max(...rows.map(r=>r.length));
+  const wall=[],goals=[],boxes=[];let px=0,py=0;
+  for(let y=0;y<h;y++){
+    const row=rows[y].padEnd(w,' ');
+    wall.push([...row].map(c=>c==='#'?'#':' '));
+    for(let x=0;x<w;x++){
+      const c=row[x];
+      if(c==='.'||c==='*'||c==='+')goals.push([x,y]);
+      if(c==='$'||c==='*')boxes.push([x,y]);
+      if(c==='@'||c==='+'){px=x;py=y}
+    }
+  }
+  return {wall,w,h,goals,boxes,px,py,moves:0,pushes:0,history:[]};
+}
+function startSoko(){
+  const cleared=Math.max(0,Math.min(BEST.soko||0,SOKO_LEVELS.length-1)); // beim letzten offenen Level weitermachen
+  S=Object.assign({screen:'soko',li:cleared,cleared,phase:'play'},parseSoko(SOKO_LEVELS[cleared]));
+  render();
+}
+function sokoWall(x,y){return y<0||y>=S.h||x<0||x>=S.w||S.wall[y][x]==='#'}
+function sokoSolved(){return S.goals.every(g=>S.boxes.some(b=>b[0]===g[0]&&b[1]===g[1]))}
+function sokoWin(){
+  S.phase='ok';
+  S.cleared=Math.max(S.cleared,S.li+1);
+  if(S.cleared>(BEST.soko||0)){BEST.soko=S.cleared;saveBest()} // BEST.soko = Anzahl geschaffter Level
+  if(S.li===SOKO_LEVELS.length-1){sndWin();confetti()}else sndOk();
+}
+function sokoMove(dx,dy){
+  if(S.screen!=='soko'||S.phase!=='play')return;
+  const nx=S.px+dx,ny=S.py+dy;
+  if(sokoWall(nx,ny))return;
+  const bi=S.boxes.findIndex(b=>b[0]===nx&&b[1]===ny);
+  if(bi>=0){
+    const tx=nx+dx,ty=ny+dy;
+    if(sokoWall(tx,ty)||S.boxes.some(b=>b[0]===tx&&b[1]===ty))return;
+  }
+  S.history.push({px:S.px,py:S.py,boxes:S.boxes.map(b=>b.slice()),moves:S.moves,pushes:S.pushes});
+  if(bi>=0){S.boxes[bi]=[nx+dx,ny+dy];S.pushes++}
+  S.px=nx;S.py=ny;S.moves++;
+  if(sokoSolved())sokoWin();
+  render();
+}
+function sokoUndo(){
+  if(S.screen!=='soko'||!S.history.length)return;
+  const h=S.history.pop();
+  S.px=h.px;S.py=h.py;S.boxes=h.boxes;S.moves=h.moves;S.pushes=h.pushes;S.phase='play';
+  render();
+}
+function sokoRestart(){if(S.screen!=='soko')return;Object.assign(S,parseSoko(SOKO_LEVELS[S.li]));S.phase='play';render()}
+function sokoGo(n){
+  if(S.screen!=='soko')return;
+  n=Math.max(0,Math.min(SOKO_LEVELS.length-1,n));
+  Object.assign(S,parseSoko(SOKO_LEVELS[n]));
+  S.li=n;S.phase='play';render();
+}
+function sokoNext(){
+  S.li++;
+  if(S.li>=SOKO_LEVELS.length){S.phase='end';render();return}
+  Object.assign(S,parseSoko(SOKO_LEVELS[S.li]));
+  S.phase='play';render();
+}
+function sokoCell(){ // Zelle so gross wie moeglich, aber immer in den Bildschirm passend
+  const box=(typeof app!=='undefined'&&app.clientWidth)?app.clientWidth-60:420;
+  const avail=Math.max(180,Math.min(420,box));
+  const byW=Math.floor((avail-(S.w-1)-6)/S.w);
+  const byH=Math.floor((300-(S.h-1))/S.h);
+  return Math.max(12,Math.min(46,Math.min(byW,byH)));
+}
+function renderSoko(){
+  if(S.phase==='end'){
+    const st=starsFromSoko(S.cleared);
+    app.innerHTML=
+    '<div class="card" style="text-align:center">'+
+      '<h2>📦 Sokoban – Ergebnis</h2>'+
+      '<div class="bigstars">'+starStr(st)+'</div>'+
+      '<p style="font-size:1.2rem"><b>'+S.cleared+' von '+SOKO_LEVELS.length+' Level geschafft</b></p>'+
+      '<p>'+praise(st)+'</p>'+
+      '<button class="btn" id="again">🔄 Nochmal</button>'+
+      '<button class="btn alt" id="menu">🎒 Zum Menü</button>'+
+    '</div>';
+    $id('again').onclick=()=>startSoko();
+    $id('menu').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
+  const onGoal=S.goals.filter(g=>S.boxes.some(b=>b[0]===g[0]&&b[1]===g[1])).length;
+  let cells='';
+  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++){
+    const wall=S.wall[y][x]==='#',goal=S.goals.some(g=>g[0]===x&&g[1]===y);
+    const box=S.boxes.some(b=>b[0]===x&&b[1]===y),me=S.px===x&&S.py===y;
+    let cls='scell',ch='';
+    if(wall){cls+=' s-wall';ch='█'}
+    else if(me){cls+=' s-me';ch=goal?'☻':'☺'}
+    else if(box){cls+=goal?' s-box s-done':' s-box';ch='▣'}
+    else if(goal){cls+=' s-goal';ch='·'}
+    cells+='<div class="'+cls+'">'+ch+'</div>';
+  }
+  const status=S.phase==='ok'
+    ?'<div class="hint" style="margin:8px 0 0">🎉 Alle Kisten sind auf den Zielen!</div>'
+    :'<div class="ti-tip">Pfeiltasten schieben · R = neu · Z = zurück · N/P = Level</div>';
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Sokoban · Level '+(S.li+1)+' von '+SOKO_LEVELS.length+' · '+starStr(starsFromSoko(BEST.soko||0))+'</div>'+
+    '<div class="soko-jump">'+
+      '<button class="soko-btn" id="s-prev" aria-label="voriges Level"'+(S.li===0?' disabled':'')+'>◀</button>'+
+      '<select id="s-pick" aria-label="Level wählen">'+SOKO_LEVELS.map((_,i)=>'<option value="'+i+'"'+(i===S.li?' selected':'')+'>Level '+(i+1)+'</option>').join('')+'</select>'+
+      '<button class="soko-btn" id="s-nextl" aria-label="nächstes Level"'+(S.li===SOKO_LEVELS.length-1?' disabled':'')+'>▶</button>'+
+    '</div>'+
+    '<div class="ti-case">'+
+      '<div class="ti-screen">'+
+        '<div class="ti-top"><span>SOKOBAN</span><span>ZÜGE '+S.moves+'</span><span>KISTEN '+onGoal+'/'+S.goals.length+'</span></div>'+
+        '<div class="sgrid" style="grid-template-columns:repeat('+S.w+',var(--cell));--cell:'+sokoCell()+'px">'+cells+'</div>'+
+      '</div>'+
+      '<div class="ti-keys">'+
+        '<button class="ti-key" data-k="up" aria-label="hoch">⬆️</button>'+
+        '<button class="ti-key" data-k="left" aria-label="links">⬅️</button>'+
+        '<button class="ti-key" data-k="down" aria-label="runter">⬇️</button>'+
+        '<button class="ti-key" data-k="right" aria-label="rechts">➡️</button>'+
+        '<button class="ti-key" id="s-undo" aria-label="Zug zurück">Z</button>'+
+        '<button class="ti-key" id="s-new" aria-label="Level neu">R</button>'+
+      '</div>'+
+    '</div>'+
+    status+
+    (S.phase==='ok'?'<button class="btn green" id="s-next">'+(S.li===SOKO_LEVELS.length-1?'Ergebnis 🎉':'Nächstes Level ▶')+'</button>':'')+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  const KM={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=KM[b.dataset.k];sokoMove(k[0],k[1])});
+  $id('s-undo').onclick=()=>sokoUndo();
+  $id('s-new').onclick=()=>sokoRestart();
+  $id('s-prev').onclick=()=>sokoGo(S.li-1);
+  $id('s-nextl').onclick=()=>sokoGo(S.li+1);
+  $id('s-pick').onchange=e=>sokoGo(+e.target.value);
+  const nx=$id('s-next');if(nx)nx.onclick=()=>sokoNext();
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(typeof S==='undefined'||S.screen!=='soko')return;
+    const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(m){e.preventDefault();sokoMove(m[0],m[1]);return}
+    if(e.key==='r'||e.key==='R'){e.preventDefault();sokoRestart()}
+    else if(e.key==='z'||e.key==='Z'||e.key==='Backspace'){e.preventDefault();sokoUndo()}
+    else if(e.key==='n'||e.key==='N'){e.preventDefault();sokoGo(S.li+1)}
+    else if(e.key==='p'||e.key==='P'){e.preventDefault();sokoGo(S.li-1)}
+  });
+}
+
+/* ---------- Mario (32 Level wie auf der 8-Bit-Konsole) ---------- */
+// 8 Welten mit je 4 Level: -1 Wiese, -2 Untergrund, -3 Himmel, -4 Burg.
+// Bewegung wie auf der Konsole: beschleunigen, rutschen, Sprung nach Tempo,
+// Sprung abbrechen durch Loslassen. Pilze, Feuerblume, Ziegel, Röhren,
+// Schildkröten mit Panzer, Zeit, Leben, Punkte. Level selbst gebaut.
+const MARIO_T=24, MARIO_W=480, MARIO_H=270;
+const MARIO_G=1800;                 // Fall
+const MARIO_JUMP=480;               // Grundsprung
+const MARIO_RUN=180;                // Höchsttempo
+const MARIO_ACC=900, MARIO_DEC=1100, MARIO_SKID=1900;
+const MARIO_PW=18, MARIO_PH=24, MARIO_BH=36;   // klein / groß
+const MARIO_TIME=300;
+const MARIO_WORLDS=8, MARIO_PER_WORLD=4, MARIO_MAX=MARIO_WORLDS*MARIO_PER_WORLD; // 32
+const MARIO_THEMES=[
+  {name:'Wiese',     sky:['#8fd3ff','#d6f0ff'],grass:'#57a740',edge:'#3f8a2e',dirt:'#7a4a1f',brick:'#b36a2e',top:'#e0a35a',pipe:'#3aa03a',pipeDark:'#1f6b1f',clouds:true, hud:'#123'},
+  {name:'Untergrund',sky:['#050a18','#0c1830'],grass:'#3d7d9a',edge:'#2a5c76',dirt:'#2a4560',brick:'#3b6b86',top:'#5f9db8',pipe:'#2f8f8f',pipeDark:'#175c5c',clouds:false,hud:'#cfe6ff'},
+  {name:'Himmel',    sky:['#9fdcff','#f4fdff'],grass:'#7fd06a',edge:'#4ea63c',dirt:'#8a5a2b',brick:'#f0c060',top:'#ffe6a0',pipe:'#46b0d6',pipeDark:'#1f7898',clouds:true, hud:'#123'},
+  {name:'Burg',      sky:['#241026','#4a1a24'],grass:'#8a8f96',edge:'#5b6068',dirt:'#3a3d44',brick:'#6b7078',top:'#b9bec6',pipe:'#6b7078',pipeDark:'#3a3d44',clouds:false,hud:'#ffd9c8'}
+];
+// --- Figuren: eigene Pixelbilder, 12 Spalten breit ---
+const MARIO_PAL={R:'#e53935',S:'#f6cb9f',K:'#2b1d12',B:'#1e64c8',G:'#ffd54f',O:'#5d3a1a',W:'#ffffff',Y:'#f2b134'};
+const MARIO_PAL_FIRE={R:'#e53935',S:'#f6cb9f',K:'#2b1d12',B:'#ffffff',G:'#e53935',O:'#c62828',W:'#ffffff',Y:'#f2b134'};
+const DM_PAL={B:'#8e5a2b',W:'#ffffff',K:'#241a12',O:'#5d3a1a'};
+const KP_PAL={G:'#2e7d32',L:'#a5d6a7',Y:'#f7d9a0',K:'#241a12',O:'#1b5e20',W:'#ffffff'};
+const MUSH_PAL={R:'#e53935',W:'#ffffff',K:'#241a12',S:'#fff3d6'};
+const MARIO_HEAD=[
+  '...RRRRRR...',
+  '..RRRRRRRRR.',
+  '..SSSRRSSS..',
+  '..SSSKSSSS..',
+  '..SSSKSSSS..',
+  '..SSSSSSSS..',
+  '..SSKKKKSS..',
+  '...SSSSSS...'
+];
+const MARIO_BODY_S=['..BBBBBBBB..','.SBBBBBBBBS.','.SBBBBBBBBS.'];
+const MARIO_BODY_B=['..RRRRRRRR..','.SRRRRRRRRS.','.SRRRRRRRRS.','..RRRRRRRR..','..BBBBBBBB..','..BBGBBGBB..','..BBBBBBBB..','..BBBBBBBB..','..BBBBBBBB..'];
+const MARIO_LEGS={
+  stand:['..BBB.BBB...','..BBB.BBB...','..OOO.OOO...','..OOO.OOO...','............'],
+  walk:['..BBBB.BB...','.BBBB...BB..','.OOO.....OO.','OOO.......OO','............'],
+  jump:['..BBB.BBB...','.BBB...BBB..','OOO.....OOO.','............','............'],
+  skid:['..BBBBBB....','.OOOOOOO....','.OOOOOOO....','............','............']
+};
+const GOOMBA_ROWS=[
+  '...BBBBBB...',
+  '..BBBBBBBB..',
+  '.BBWWBBWWBB.',
+  '.BBWKBBWKBB.',
+  '.BBBBBBBBBB.',
+  '.BBBBBBBBBB.',
+  '..BBBBBBBB..',
+  '..BB.BB.BB..',
+  '.OOO.BB.OOO.',
+  '............'
+];
+const KOOPA_ROWS=[
+  '.........YY.',
+  '........YYYY',
+  '........YKYY',
+  '...GGGGGGGGG',
+  '..GGLLGGGGGG',
+  '..GGLLGGGGGG',
+  '..GGGGGGGGGG',
+  '..GGGGGGGGGG',
+  '...GGGGGGGG.',
+  '...GGGGGGG..',
+  '..OOO...OOO.',
+  '............'
+];
+const SHELL_ROWS=[
+  '..GGGGGGGG..',
+  '.GGLLGGLLGG.',
+  '.GLLLGGLLLG.',
+  '.GGGGGGGGGG.',
+  '..GGGGGGGG..',
+  '...OOOOOO...'
+];
+const MUSH_ROWS=[
+  '...RRRRRR...',
+  '..RRWWRRWR..',
+  '.RRRWWRRWRR.',
+  '.RRRRRRRRRR.',
+  '..WWWWWWWW..',
+  '..WWKWWKWW..',
+  '..SSSSSSSS..',
+  '...SSSSSS...'
+];
+function drawRows(ctx,rows,k,px,py,pal,flip){
+  const w=rows[0].length;
+  for(let y=0;y<rows.length;y++){
+    const row=rows[y];
+    for(let x=0;x<w;x++){
+      const c=row[x];
+      if(c==='.')continue;
+      ctx.fillStyle=pal[c]||'#000';
+      const dx=flip?px+(w-1-x)*k:px+x*k;
+      ctx.fillRect(dx,py+y*k,k,k);
+    }
+  }
+}
+const MARIO_LEGS_TALL=['..BBB.BBB...','..BBB.BBB...'];
+function marioRows(big,pose){
+  const legs=MARIO_LEGS[pose]||MARIO_LEGS.stand;
+  return MARIO_HEAD.concat(big?MARIO_BODY_B:MARIO_BODY_S,big?MARIO_LEGS_TALL.concat(legs):legs);
+}
+// --- Level ---
+function marioRng(n){let s=(n*7919+104729)%2147483647;return()=>{s=(s*48271)%2147483647;return s/2147483647}}
+function marioWorld(n){return Math.floor((n-1)/MARIO_PER_WORLD)+1}
+function marioTheme(n){return (n-1)%MARIO_PER_WORLD}
+function marioLabel(n){return marioWorld(n)+'-'+(marioTheme(n)+1)}
+function buildMarioLevel(n){
+  const world=marioWorld(n), kind=marioTheme(n);
+  const r=marioRng(n*13+7+world*101);
+  const len=55+world*7+kind*5;
+  const ground=[],pipes=[],coins=[],foes=[],blocks=[];
+  const wbase=[6,6,7,6][kind], wspan=[2,2,2,2][kind];
+  const foeChance=[0.18+world*0.05,0.08+world*0.04,0,0.25+world*0.05][kind];
+  let y=10,x=0;
+  const startY=y,startW=8;
+  ground.push({x:0,w:startW,y});x=startW;
+  blocks.push({x:4,y:startY-4,type:'m',gy:startY,from:0.4,to:startW-0.4}); // Pilz-Block am Start
+  while(x<len){
+    const gap=1+Math.floor(r()*2); // 1..2 Felder Lücke
+    if(r()<0.45)y+=r()<0.5?-1:1;
+    y=Math.max(6,Math.min(10,y));
+    const w=wbase+Math.floor(r()*wspan);
+    const gx=x+gap;
+    ground.push({x:gx,w,y});
+    coins.push({x:x+gap/2,y:y-3});                       // Münze über der Lücke
+    const nc=Math.min(1+Math.floor(r()*3)+(kind===2?1:0),w);
+    for(let c=0;c<nc;c++)coins.push({x:gx+0.6+c*0.9,y:y-1});
+    const g=Math.floor(r()*3);
+    if(g===0){                                            // Treppe aus Ziegeln
+      const h=Math.min(3,1+Math.floor(r()*3));
+      for(let k=0;k<h;k++)blocks.push({x:gx+1+k,y:y-4-k,type:'b',gy:y,from:gx+0.2,to:gx+w-0.8});
+    }else if(g===1){                                       // Ziegelreihe mit Fragezeichen
+      blocks.push({x:gx+1,y:y-4,type:'q',gy:y,from:gx+0.2,to:gx+w-0.8});
+      if(w>=6)blocks.push({x:gx+2,y:y-4,type:'b',gy:y,from:gx+0.2,to:gx+w-0.8});
+    }else{                                                 // Röhre
+      const h=r()<0.6?2:1;
+      pipes.push({x:gx+3,y:y-h,w:2,h,gy:y});
+    }
+    if(w>=5&&r()<Math.min(0.85,foeChance))foes.push({kind:r()<0.45?'koopa':'goomba',x:gx+1.1,y,from:gx+0.5,to:gx+w-0.5,dir:1});
+    x=gx+w;
+  }
+  const endX=x+2;
+  ground.push({x:endX,w:7,y});
+  for(let c=0;c<3;c++)coins.push({x:endX+1+c,y:y-1});
+  const castle=(kind===3);
+  const flag={x:endX+4,y:y-3};
+  const rects=[];
+  ground.forEach(g=>rects.push({x:g.x*MARIO_T,y:g.y*MARIO_T,w:g.w*MARIO_T,h:(14-g.y)*MARIO_T,kind:'ground'}));
+  pipes.forEach(p=>rects.push({x:p.x*MARIO_T,y:p.y*MARIO_T,w:p.w*MARIO_T,h:p.h*MARIO_T,kind:'pipe'}));
+  blocks.forEach((b,i)=>rects.push({x:b.x*MARIO_T,y:b.y*MARIO_T,w:MARIO_T,h:MARIO_T,kind:'block',bi:i}));
+  return {n,world,theme:kind,area:MARIO_THEMES[kind].name,width:(endX+7+2)*MARIO_T,ground,pipes,coins,foes,blocks,rects,flag,
+    castle,lava:castle,
+    start:{x:1.5*MARIO_T,y:(startY-1)*MARIO_T}};
+}
+const MARIO_LEVELS=[];
+for(let i=1;i<=MARIO_MAX;i++)MARIO_LEVELS.push(buildMarioLevel(i));
+function starsFromMario(n){const m=MARIO_LEVELS.length;return n>=m?3:n>=Math.ceil(m/2)?2:n>=Math.ceil(m/10)?1:0}
+// --- Zustand ---
+function marioRect(){return {x:S.x,y:S.y,w:MARIO_PW,h:S.big?MARIO_BH:MARIO_PH}}
+function marioHits(r,o){return r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y}
+function marioRestart(){
+  const L=MARIO_LEVELS[S.li];
+  S.x=L.start.x;S.y=L.start.y;S.vx=0;S.vy=0;S.onGround=false;S.got=0;S.phase='play';
+  S.big=false;S.fire=false;S.hurt=0;S.camX=0;S.facing=1;S.anim=0;S.jumping=false;S.jumpHold=false;
+  S.time=MARIO_TIME;S.items=[];S.shots=[];
+  S.coins=L.coins.map(c=>Object.assign({},c));
+  S.foes=L.foes.map(f=>Object.assign({},f));
+  S.blocks=L.blocks.map(b=>Object.assign({},b));
+  S.rects=L.rects.map(r=>Object.assign({},r));
+  render();
+}
+function marioGo(n){
+  if(!S||S.screen!=='mario')return;
+  n=Math.max(0,Math.min(MARIO_LEVELS.length-1,n));
+  S.li=n;S.cleared=Math.min(S.cleared||0,MARIO_LEVELS.length);
+  marioRestart();
+}
+function startMario(){
+  const cleared=Math.max(0,Math.min(BEST.mario||0,MARIO_LEVELS.length-1));
+  S={screen:'mario',li:cleared,cleared,phase:'play',got:0,score:0,lives:3,time:MARIO_TIME,
+     camX:0,ml:0,mr:0,jump:false,jumpWant:false,jumpHold:false,big:false,fire:false,
+     items:[],shots:[],hurt:0,facing:1,anim:0};
+  marioRestart();
+}
+function marioWin(){
+  S.phase='ok';
+  S.score+=1000;
+  S.cleared=Math.max(S.cleared,S.li+1);
+  if(S.cleared>(BEST.mario||0)){BEST.mario=S.cleared;saveBest()}
+  if(S.li===MARIO_LEVELS.length-1){sndWin();confetti()}else sndOk();
+  render();
+}
+function marioNext(){
+  if(S.li>=MARIO_LEVELS.length-1){S.phase='end';render();return}
+  S.li++;marioRestart();
+}
+function marioHurt(){
+  if(S.hurt>0)return false;
+  if(S.big){S.big=false;S.fire=false;S.y+=MARIO_BH-MARIO_PH;S.hurt=1.6;sndOk();return false}
+  return marioDie();
+}
+function marioDie(){
+  S.lives=(S.lives||0)-1;
+  if(S.lives<=0){S.lives=0;S.phase='end';render();return true}
+  marioRestart();return true;
+}
+// Block von unten: Ziegel zerbricht (nur groß), ?-Block gibt Münze, Pilz oder Blume.
+function marioBump(rect){
+  if(!S.blocks)return;
+  const b=S.blocks[rect.bi];
+  if(!b||b.used)return;
+  if(b.type==='b'){
+    if(!S.big){sndJump();return}
+    b.used=true;
+    const k=S.rects.indexOf(rect);if(k>=0)S.rects.splice(k,1);
+    S.score+=50;sndOk();return;
+  }
+  b.used=true;
+  if(b.type==='m'){
+    S.items.push({kind:S.big?'flower':'mush',x:b.x,y:b.gy,from:b.from,to:b.to,vx:S.big?0:50,gy:b.gy});
+    sndOk();
+  }else{S.got++;S.score+=100;sndOk()}
+}
+function marioFire(){
+  if(!S||S.screen!=='mario'||S.phase!=='play'||!S.fire)return;
+  if(S.shots.length>=2)return;
+  S.shots.push({x:S.x+(S.facing>0?MARIO_PW:0),y:S.y+(S.big?14:6),vx:S.facing*300,vy:60,life:2.5});
+  sndJump();
+}
+function marioStep(dt){
+  if(!S||S.screen!=='mario'||S.phase!=='play')return;
+  const L=MARIO_LEVELS[S.li];
+  const rects=S.rects||L.rects;
+  const ph=S.big?MARIO_BH:MARIO_PH;
+  if(S.hurt>0)S.hurt=Math.max(0,S.hurt-dt);
+  S.time=Math.max(0,S.time-dt);
+  if(S.time===0){if(marioDie())return}
+  // laufen: beschleunigen, bremsen, beim Umdrehen rutschen
+  const dir=(S.mr?1:0)-(S.ml?1:0);
+  if(dir!==0){
+    S.facing=dir;
+    if(S.vx*dir<0)S.vx+=dir*MARIO_SKID*dt;
+    else S.vx+=dir*MARIO_ACC*dt;
+    if(Math.abs(S.vx)>MARIO_RUN)S.vx=MARIO_RUN*dir;
+  }else{
+    if(Math.abs(S.vx)<=MARIO_DEC*dt)S.vx=0;
+    else S.vx-=Math.sign(S.vx)*MARIO_DEC*dt;
+  }
+  // Sprung: höher bei Tempo, kürzer wenn man loslässt
+  if(S.jumpWant&&S.onGround){
+    S.vy=-(MARIO_JUMP+Math.min(120,Math.abs(S.vx)*0.4));
+    S.onGround=false;S.jumping=true;sndJump();
+  }
+  S.jumpWant=false;
+  if(S.jumping&&!S.jumpHold&&S.vy<0){S.vy*=0.5;S.jumping=false}
+  // erst fallen und landen, dann seitwärts laufen
+  S.vy+=MARIO_G*dt;
+  if(S.vy>900)S.vy=900;
+  S.y+=S.vy*dt;
+  S.onGround=false;
+  let R2=marioRect();
+  for(let i=0;i<rects.length;i++){
+    const r=rects[i];
+    if(!marioHits(R2,r))continue;
+    if(S.vy>0){S.y=r.y-ph;S.vy=0;S.onGround=true;S.jumping=false}
+    else if(S.vy<0){
+      S.y=r.y+r.h;S.vy=0;S.jumping=false;
+      if(r.kind==='block'){marioBump(r);break}
+    }
+    R2=marioRect();
+  }
+  S.x+=S.vx*dt;
+  let R=marioRect();
+  for(const r of rects){
+    if(!marioHits(R,r))continue;
+    if(R.y+R.h<=r.y+2)continue; // Boden unter den Füßen ist keine Wand
+    if(S.vx>0)S.x=r.x-MARIO_PW;else if(S.vx<0)S.x=r.x+r.w;
+    S.vx=0;R=marioRect();
+  }
+  if(S.x<0){S.x=0;S.vx=0}
+  if(S.y>14*MARIO_T){if(marioDie())return}
+  // Münzen
+  for(let i=S.coins.length-1;i>=0;i--){
+    const c=S.coins[i];
+    if(Math.abs(S.x+MARIO_PW/2-c.x*MARIO_T)<16&&Math.abs(S.y+ph/2-c.y*MARIO_T)<20){
+      S.coins.splice(i,1);S.got++;S.score+=100;sndOk();
+    }
+  }
+  // Pilze und Blumen
+  for(let i=S.items.length-1;i>=0;i--){
+    const it=S.items[i];
+    if(it.vx){it.x+=it.vx*dt;
+      if(it.x<=it.from){it.x=it.from;it.vx=Math.abs(it.vx)}
+      if(it.x>=it.to){it.x=it.to;it.vx=-Math.abs(it.vx)}
+    }
+    if(marioHits(marioRect(),{x:it.x*MARIO_T,y:(it.y-1)*MARIO_T+4,w:20,h:20})){
+      S.items.splice(i,1);
+      if(it.kind==='mush'&&!S.big){S.big=true;S.y-=MARIO_BH-MARIO_PH;S.hurt=0}
+      if(it.kind==='flower'){S.big=true;S.fire=true;S.y-=MARIO_BH-MARIO_PH;S.hurt=0}
+      S.score+=1000;sndOk();
+    }
+  }
+  // Feuerkugeln
+  for(let i=S.shots.length-1;i>=0;i--){
+    const sh=S.shots[i];
+    sh.life-=dt;sh.vy+=MARIO_G*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;
+    if(sh.y>14*MARIO_T){S.shots.splice(i,1);continue}
+    if(sh.life<=0||sh.x<0||sh.x>L.width){S.shots.splice(i,1);continue}
+    for(const r of rects){
+      if(!marioHits({x:sh.x,y:sh.y,w:8,h:8},r))continue;
+      sh.y=r.y-8;sh.vy=-260;break;
+    }
+    for(let j=S.foes.length-1;j>=0;j--){
+      const f=S.foes[j];
+      if(marioHits({x:sh.x,y:sh.y,w:8,h:8},{x:f.x*MARIO_T,y:(f.y-1)*MARIO_T+4,w:20,h:20})){
+        S.foes.splice(j,1);S.shots.splice(i,1);S.score+=200;sndOk();break;
+      }
+    }
+  }
+  // Gegner: laufen zwischen from/to. Draufspringen besiegt sie.
+  for(let i=S.foes.length-1;i>=0;i--){
+    const f=S.foes[i];
+    const shell=f.kind==='koopa'&&f.shell;
+    if(shell&&f.slide){
+      f.x+=f.vx*dt;
+      if(f.x<f.from){f.x=f.from;f.vx=Math.abs(f.vx)}
+      if(f.x>f.to){f.x=f.to;f.vx=-Math.abs(f.vx)}
+      for(let j=S.foes.length-1;j>=0;j--){
+        const o=S.foes[j];
+        if(o!==f&&!o.shell&&Math.abs(o.x-f.x)<1.4){S.foes.splice(j,1);S.score+=200}
+      }
+      if(marioHits(marioRect(),{x:f.x*MARIO_T,y:(f.y-1)*MARIO_T+10,w:22,h:14})){
+        if(marioHurt())return;
+      }
+      continue;
+    }
+    if(!shell){
+      f.x+=f.dir*(f.kind==='koopa'?2.2:1.6)*dt; // Felder pro Sekunde
+      if(f.x<f.from){f.x=f.from;f.dir=1}
+      if(f.x>f.to){f.x=f.to;f.dir=-1}
+    }
+    const fr=f.kind==='koopa'
+      ?{x:f.x*MARIO_T,y:(f.y-1)*MARIO_T+(shell?10:2),w:22,h:shell?14:22}
+      :{x:f.x*MARIO_T,y:(f.y-1)*MARIO_T+4,w:20,h:20};
+    const pr=marioRect();
+    if(!marioHits(pr,fr))continue;
+    const stomp=S.vy>100&&pr.y+pr.h<fr.y+16;
+    if(stomp){
+      if(f.kind==='koopa'){f.shell=true;f.slide=false}
+      else S.foes.splice(i,1);
+      S.vy=-300;sndOk();S.score+=200;
+    }else if(shell&&!f.slide){
+      f.slide=true;
+      f.vx=(pr.x+pr.w/2<f.x*MARIO_T)?7.5:-7.5; // Felder pro Sekunde
+      sndOk();
+    }else if(marioHurt())return;
+  }
+  if(S.x+MARIO_PW>L.flag.x*MARIO_T-4)marioWin();
+  S.camX=Math.max(0,Math.min(L.width-MARIO_W,S.x-200));
+  S.anim+=dt;
+}
+function marioDraw(){
+  const cv=$id('mario-canvas');
+  if(!cv||typeof cv.getContext!=='function')return;
+  const ctx=cv.getContext('2d');
+  if(!ctx)return;
+  const L=MARIO_LEVELS[S.li];
+  const cam=S.camX||0;
+  const th=MARIO_THEMES[L.theme]||MARIO_THEMES[0];
+  const sky=ctx.createLinearGradient?ctx.createLinearGradient(0,0,0,MARIO_H):null;
+  if(sky){sky.addColorStop(0,th.sky[0]);sky.addColorStop(1,th.sky[1]);ctx.fillStyle=sky}else ctx.fillStyle=th.sky[0];
+  ctx.fillRect(0,0,MARIO_W,MARIO_H);
+  if(th.clouds){
+    ctx.fillStyle='#ffffff';
+    for(let i=0;i<8;i++){
+      const cx=(i*260-cam*0.3)%(MARIO_W+200)-60;
+      ctx.beginPath();ctx.arc(cx,40+(i%3)*22,16,0,7);ctx.arc(cx+18,40+(i%3)*22,20,0,7);ctx.arc(cx+38,40+(i%3)*22,14,0,7);ctx.fill();
+    }
+  }
+  ctx.save();ctx.translate(-Math.round(cam),0);
+  if(L.lava){
+    ctx.fillStyle='#b71c1c';ctx.fillRect(0,10*MARIO_T,L.width,4*MARIO_T);
+    ctx.fillStyle='#ff7043';
+    for(let lx=0;lx<L.width;lx+=56)ctx.fillRect(lx+((Math.floor((S.anim||0)*4)%2)?10:0),10*MARIO_T+6,34,7);
+  }
+  for(const r of L.rects){
+    if(r.kind==='block')continue;
+    if(r.kind==='pipe')continue;
+    ctx.fillStyle=th.dirt;ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.fillStyle=th.grass;ctx.fillRect(r.x,r.y,r.w,10);
+    ctx.fillStyle=th.edge;
+    for(let bx=r.x;bx<r.x+r.w;bx+=24)ctx.fillRect(bx+4,r.y+10,8,6);
+  }
+  // Röhren
+  for(const p of L.pipes){
+    const px=p.x*MARIO_T,py=p.y*MARIO_T,pw=p.w*MARIO_T,phh=p.h*MARIO_T;
+    ctx.fillStyle=th.pipe;ctx.fillRect(px+4,py+8,pw-8,phh-8);
+    ctx.fillStyle=th.pipeDark;ctx.fillRect(px+4,py+8,4,phh-8);
+    ctx.fillStyle=th.pipe;ctx.fillRect(px,py,pw,12);
+    ctx.fillStyle=th.pipeDark;ctx.fillRect(px,py+9,pw,3);ctx.fillRect(px,py,3,12);
+  }
+  // Blöcke
+  for(const b of (S.blocks||[])){
+    if(b.used&&b.type==='b')continue;
+    const bx=b.x*MARIO_T,by=b.y*MARIO_T;
+    if(b.type==='b'){
+      ctx.fillStyle=th.brick;ctx.fillRect(bx,by,MARIO_T,MARIO_T);
+      ctx.fillStyle='rgba(0,0,0,.32)';
+      ctx.fillRect(bx,by+11,MARIO_T,2);ctx.fillRect(bx+11,by,2,11);ctx.fillRect(bx+11,by+13,2,11);
+      ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by,MARIO_T,2);
+    }else{
+      ctx.fillStyle=b.used?'#8d8d8d':'#e0a020';ctx.fillRect(bx,by,MARIO_T,MARIO_T);
+      ctx.fillStyle=b.used?'#a9a9a9':'#ffd166';ctx.fillRect(bx+2,by+2,20,20);
+      ctx.fillStyle=b.used?'#8d8d8d':'#8a5a10';
+      ctx.fillRect(bx+4,by+4,2,2);ctx.fillRect(bx+18,by+4,2,2);ctx.fillRect(bx+4,by+18,2,2);ctx.fillRect(bx+18,by+18,2,2);
+      if(!b.used){
+        ctx.fillStyle='#7a4a0f';ctx.font='bold 15px monospace';ctx.textAlign='center';
+        ctx.fillText('?',bx+12,by+17);ctx.textAlign='left';
+      }
+    }
+  }
+  if(L.castle){
+    // Burg am Ziel (wie am Ende einer Burg-Welt)
+    const cx=L.flag.x*MARIO_T-MARIO_T,base=L.ground[L.ground.length-1].y*MARIO_T;
+    ctx.fillStyle=th.edge;ctx.fillRect(cx,base-4*MARIO_T,5*MARIO_T,4*MARIO_T);
+    for(let i=0;i<5;i+=2)ctx.fillRect(cx+i*MARIO_T,base-4*MARIO_T-10,MARIO_T,10);
+    ctx.fillStyle='#2b1d12';ctx.fillRect(cx+2*MARIO_T-4,base-2*MARIO_T-6,MARIO_T+8,2*MARIO_T+6);
+    ctx.fillStyle='#ffcc80';ctx.fillRect(cx+2*MARIO_T+2,base-3*MARIO_T,MARIO_T-4,12);
+    ctx.fillStyle=th.brick;ctx.fillRect(cx+MARIO_T*0.5,base-3.4*MARIO_T,MARIO_T*0.8,MARIO_T*0.8);
+    ctx.fillRect(cx+3.6*MARIO_T,base-3.4*MARIO_T,MARIO_T*0.8,MARIO_T*0.8);
+  }else{
+    // Flagge
+    const fx=L.flag.x*MARIO_T,fy=L.flag.y*MARIO_T;
+    ctx.fillStyle='#6d4c41';ctx.fillRect(fx,fy,3,3*MARIO_T);
+    ctx.fillStyle='#e53935';ctx.beginPath();ctx.moveTo(fx+3,fy+4);ctx.lineTo(fx+3+26,fy+14);ctx.lineTo(fx+3,fy+24);ctx.fill();
+  }
+  // Münzen
+  for(const c of S.coins){
+    const cx=c.x*MARIO_T,cy=c.y*MARIO_T;
+    ctx.fillStyle='#f2b134';ctx.fillRect(cx-5,cy-8,10,16);
+    ctx.fillStyle='#ffe08a';ctx.fillRect(cx-2,cy-5,4,10);
+  }
+  // Pilze und Blumen
+  for(const it of (S.items||[])){
+    const ix=it.x*MARIO_T,iy=(it.y-1)*MARIO_T;
+    if(it.kind==='flower'){
+      drawRows(ctx,['..RRRR..','.RWWWWR.','RRWWWWRR','.RWWWWR.','..GGGG..','..GGGG..','...GG...','..GGGG..'],2.5,ix,iy,MUSH_PAL,false);
+    }else{
+      drawRows(ctx,MUSH_ROWS,2.5,ix,iy+4,MUSH_PAL,false);
+    }
+  }
+  // Feuerkugeln
+  for(const sh of (S.shots||[])){
+    ctx.fillStyle='#ff7043';ctx.beginPath();ctx.arc(sh.x+4,sh.y+4,5,0,7);ctx.fill();
+    ctx.fillStyle='#ffe082';ctx.beginPath();ctx.arc(sh.x+4,sh.y+4,2.5,0,7);ctx.fill();
+  }
+  // Gegner
+  for(const f of S.foes){
+    const ex=f.x*MARIO_T,ey=(f.y-1)*MARIO_T;
+    if(f.kind==='koopa'){
+      if(f.shell)drawRows(ctx,SHELL_ROWS,2,ex,ey+10,KP_PAL,false);
+      else drawRows(ctx,KOOPA_ROWS,2,ex,ey+2,KP_PAL,f.dir<0);
+    }else{
+      drawRows(ctx,GOOMBA_ROWS,2,ex,ey+6,DM_PAL,false);
+    }
+  }
+  // Spieler
+  const px=Math.round(S.x),py=Math.round(S.y);
+  const pose=!S.onGround?'jump':(S.vx*((S.mr?1:0)-(S.ml?1:0))<0?'skid':(Math.abs(S.vx)>25?(Math.floor(S.anim*10)%2?'walk':'stand'):'stand'));
+  const rows=marioRows(S.big,pose);
+  const k=(S.big?MARIO_BH:MARIO_PH)/rows.length;
+  if(!(S.hurt>0&&Math.floor(S.hurt*12)%2)){
+    drawRows(ctx,rows,k,px,py,S.fire?MARIO_PAL_FIRE:MARIO_PAL,S.facing<0);
+  }
+  ctx.restore();
+  // HUD
+  ctx.fillStyle=th.hud;
+  ctx.font='bold 13px monospace';
+  ctx.fillText('PUNKTE '+S.score,10,18);
+  ctx.fillText('MÜNZEN '+S.got+(S.fire?' 🔥':(S.big?' GROSS':'')),10,34);
+  ctx.fillText('WELT '+marioLabel(S.li+1)+'  ZEIT '+Math.ceil(S.time)+'  LEBEN '+S.lives,10,50);
+  if(S.phase==='ok'){
+    ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(60,MARIO_H/2-44,MARIO_W-120,88);
+    ctx.fillStyle='#123';ctx.font='bold 20px monospace';ctx.textAlign='center';
+    ctx.fillText('GESCHAFFT!',MARIO_W/2,MARIO_H/2-10);
+    ctx.font='bold 13px monospace';
+    ctx.fillText('Münzen: '+S.got+'   Punkte: '+S.score,MARIO_W/2,MARIO_H/2+16);
+    ctx.textAlign='left';
+  }
+}
+let marioRAF=null,marioLast=0;
+function marioLoop(ts){
+  if(typeof S==='undefined'||S.screen!=='mario'){marioRAF=null;return}
+  const dt=Math.min(0.033,marioLast?Math.max(0.001,(ts-marioLast)/1000):0.016);
+  marioLast=ts;
+  marioStep(dt);marioDraw();
+  if(typeof requestAnimationFrame==='function')marioRAF=requestAnimationFrame(marioLoop);
+}
+function marioStartLoop(){
+  if(typeof requestAnimationFrame!=='function')return;
+  if(marioRAF)cancelAnimationFrame(marioRAF);
+  marioLast=0;marioRAF=requestAnimationFrame(marioLoop);
+}
+function renderMario(){
+  if(S.phase==='end'){
+    const st=starsFromMario(S.cleared);
+    app.innerHTML=
+    '<div class="card" style="text-align:center">'+
+      '<h2>🍄 Mario – Ergebnis</h2>'+
+      '<div class="bigstars">'+starStr(st)+'</div>'+
+      '<p style="font-size:1.2rem"><b>'+S.cleared+' von '+MARIO_LEVELS.length+' Level geschafft</b></p>'+
+      '<p>'+praise(st)+'</p>'+
+      '<button class="btn" id="again">🔄 Nochmal</button>'+
+      '<button class="btn alt" id="menu">🎒 Zum Menü</button>'+
+    '</div>';
+    $id('again').onclick=()=>startMario();
+    $id('menu').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
+  app.innerHTML=
+  '<div class="card">'+
+    '<div class="qmeta">Mario · Welt '+marioLabel(S.li+1)+' · Level '+(S.li+1)+' von '+MARIO_LEVELS.length+' · '+starStr(starsFromMario(BEST.mario||0))+'</div>'+
+    '<div class="soko-jump">'+
+      '<button class="soko-btn" id="m-prev" aria-label="voriges Level"'+(S.li===0?' disabled':'')+'>◀</button>'+
+      '<select id="m-pick" aria-label="Level wählen">'+MARIO_LEVELS.map((_,i)=>'<option value="'+i+'"'+(i===S.li?' selected':'')+'>Welt '+marioLabel(i+1)+'</option>').join('')+'</select>'+
+      '<button class="soko-btn" id="m-nextl" aria-label="nächstes Level"'+(S.li===MARIO_LEVELS.length-1?' disabled':'')+'>▶</button>'+
+    '</div>'+
+    '<div class="mario-wrap"><canvas id="mario-canvas" width="'+MARIO_W+'" height="'+MARIO_H+'"></canvas></div>'+
+    '<div class="mario-pad">'+
+      '<button class="ti-key" id="m-left" aria-label="links">⬅️</button>'+
+      '<button class="ti-key" id="m-right" aria-label="rechts">➡️</button>'+
+      '<button class="ti-key" id="m-jump" aria-label="springen">⬆️</button>'+
+      '<button class="ti-key" id="m-fire" aria-label="Feuer">🔥</button>'+
+      '<button class="ti-key" id="m-new" aria-label="Level neu">R</button>'+
+    '</div>'+
+    '<div class="ti-tip">Pfeiltasten laufen · Leertaste springen (halten = höher) · X = Feuer · R = neu · N/P = Level</div>'+
+    (S.phase==='ok'?'<button class="btn green" id="m-done">'+(S.li===MARIO_LEVELS.length-1?'Ergebnis 🎉':'Nächstes Level ▶')+'</button>':'')+
+    '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+  '</div>';
+  const hold=(el,on,off)=>{
+    if(!el)return;
+    el.onpointerdown=e=>{e.preventDefault();on()};
+    el.onpointerup=off;el.onpointerleave=off;el.onpointercancel=off;
+  };
+  hold($id('m-left'),()=>{S.ml=1},()=>{S.ml=0});
+  hold($id('m-right'),()=>{S.mr=1},()=>{S.mr=0});
+  hold($id('m-jump'),()=>{S.jumpWant=true;S.jumpHold=true},()=>{S.jumpHold=false});
+  hold($id('m-fire'),()=>marioFire(),()=>{});
+  $id('m-new').onclick=()=>marioRestart();
+  $id('m-prev').onclick=()=>marioGo(S.li-1);
+  $id('m-nextl').onclick=()=>marioGo(S.li+1);
+  $id('m-pick').onchange=e=>marioGo(+e.target.value);
+  const dn=$id('m-done');if(dn)dn.onclick=()=>marioNext();
+  $id('back').onclick=()=>{S={screen:'menu'};render()};
+  marioStartLoop();
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',e=>{
+    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){S.ml=1;e.preventDefault()}
+    else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){S.mr=1;e.preventDefault()}
+    else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W'){S.jumpWant=true;S.jumpHold=true;e.preventDefault()}
+    else if(e.key==='x'||e.key==='X'){e.preventDefault();marioFire()}
+    else if(e.key==='r'||e.key==='R'){e.preventDefault();marioRestart()}
+    else if(e.key==='n'||e.key==='N'){e.preventDefault();marioGo(S.li+1)}
+    else if(e.key==='p'||e.key==='P'){e.preventDefault();marioGo(S.li-1)}
+  });
+  document.addEventListener('keyup',e=>{
+    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')S.ml=0;
+    else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')S.mr=0;
+    else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')S.jumpHold=false;
+  });
 }
 
 /* ---------- Geschichte ---------- */
@@ -1196,6 +2291,31 @@ function renderMenu(){
     '<div><h2>Philosophie &amp; Psychologie</h2><p>Gefühle, Denken und die Menschen</p></div>'+
     '<div class="stars-mini">'+starStr(BEST.philosophie)+'</div>'+
   '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-hamster">'+
+    '<div class="menu-emoji">🐹</div>'+
+    '<div><h2>Hamster</h2><p>21 Fragen über Hamster, Futter und wilde Verwandte</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.hamster)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-hamster-befehle">'+
+    '<div class="menu-emoji">🥜</div>'+
+    '<div><h2>Hamster-Befehle</h2><p>Programmiere den Hamster: vor, links um, nimm</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.hamsterBefehle||0)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-hamster-sammeln">'+
+    '<div class="menu-emoji">🌰</div>'+
+    '<div><h2>Hamster-Sammeln</h2><p>Sammle Kerne und lauf vor der Katze weg!</p></div>'+
+    '<div class="stars-mini">'+starStr(BEST.hamsterSammeln||0)+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-soko">'+
+    '<div class="menu-emoji">📦</div>'+
+    '<div><h2>Sokoban</h2><p>'+SOKO_LEVELS.length+' Level: Kisten schieben wie auf dem TI-83 – grüner Bildschirm, Pfeiltasten</p></div>'+
+    '<div class="stars-mini">'+starStr(starsFromSoko(BEST.soko||0))+'</div>'+
+  '</div>'+
+  '<div class="card menu-card" tabindex="0" role="button" id="m-mario">'+
+    '<div class="menu-emoji">🍄</div>'+
+    '<div><h2>Mario</h2><p>32 Level in 8 Welten: laufen, springen, Münzen sammeln und zur Flagge</p></div>'+
+    '<div class="stars-mini">'+starStr(starsFromMario(BEST.mario||0))+'</div>'+
+  '</div>'+
   '<div class="card menu-card" tabindex="0" role="button" id="m-lesen">'+
     '<div class="menu-emoji">📖</div>'+
     '<div><h2>Lesen</h2><p>Geschichten &amp; Sternchen</p></div>'+
@@ -1230,6 +2350,11 @@ function renderMenu(){
   $id('m-lesen').onclick=()=>{S={screen:'lesen'};render()};
   $id('m-advent').onclick=()=>{S={screen:'advent'};render()};
   $id('m-simon').onclick=()=>startSimon();
+  $id('m-hamster').onclick=()=>startQuiz('Hamster',buildHamsterRound(),'hamster',null);
+  $id('m-hamster-befehle').onclick=()=>startHamsterBefehle();
+  $id('m-hamster-sammeln').onclick=()=>startHamsterSammeln();
+  $id('m-soko').onclick=()=>startSoko();
+  $id('m-mario').onclick=()=>startMario();
 }
 
 function renderMathDiff(){
@@ -1248,12 +2373,21 @@ function renderMathDiff(){
 }
 
 function startQuiz(label,items,bestKey,storyIdx,arrKey,builder){
-  S={screen:'quiz',label,items,i:0,correct:0,answered:false,bestKey:bestKey||null,storyIdx:(storyIdx==null?null:storyIdx),arrKey:arrKey||null,build:builder||ROUND_BUILDERS[bestKey]||null};
+  S={screen:'quiz',label,items,i:0,correct:0,answered:false,answers:{},bestKey:bestKey||null,storyIdx:(storyIdx==null?null:storyIdx),arrKey:arrKey||null,build:builder||ROUND_BUILDERS[bestKey]||null};
   render();
+}
+
+function quizCorrect(){
+  let n=0;
+  S.items.forEach((it,k)=>{if(S.answers[k]===it.a)n++});
+  return n;
 }
 
 function renderQuiz(){
   const it=S.items[S.i],n=S.items.length;
+  const given=S.answers[S.i];
+  S.answered=(given!=null);
+  S.correct=quizCorrect();
   toTop();
   app.innerHTML=
   '<div class="card">'+
@@ -1262,31 +2396,44 @@ function renderQuiz(){
     '<h2 style="margin-top:14px">'+it.q+'</h2>'+
     '<div id="opts">'+it.options.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div>'+
     '<div id="after" aria-live="polite"></div>'+
-    '<button class="btn alt" id="back">← Menü</button>'+
+    '<div class="navrow">'+
+      '<button class="btn alt" id="prev"'+(S.i===0?' disabled':'')+'>← Vorherige</button>'+
+      '<button class="btn alt" id="back">🎒 Menü</button>'+
+      '<button class="btn alt" id="nextq">'+(S.i+1<n?'Nächste →':'Ergebnis 🎉')+'</button>'+
+    '</div>'+
   '</div>';
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(parseInt(b.dataset.i,10)));
+  $id('prev').onclick=()=>{if(S.i>0){S.i--;renderQuiz()}};
   $id('back').onclick=()=>{S={screen:'menu'};render()};
+  $id('nextq').onclick=()=>goNext();
+  if(S.answered)markAnswer(given,false); // alte Antwort zeigen, ohne Ton und ohne neue Punkte
+}
+
+function goNext(){
+  if(S.i+1<S.items.length){S.i++;renderQuiz()}
+  else finishQuiz();
 }
 
 function answer(i){
   if(S.answered)return;
+  S.answers[S.i]=i;
   S.answered=true;
-  const it=S.items[S.i];
-  const ok=i===it.a;
-  if(ok){S.correct++;sndOk()}else{sndNo()}
+  markAnswer(i,true);
+}
+
+function markAnswer(given,withSound){
+  const it=S.items[S.i],ok=given===it.a;
+  S.correct=quizCorrect();
+  if(withSound){if(ok)sndOk();else sndNo();}
   app.querySelectorAll('.opt').forEach((b,j)=>{
     b.disabled=true;
     if(j===it.a){b.classList.add('correct');b.innerHTML+='<span class="mark">✓</span>'}
-    else if(j===i){b.classList.add('wrong');b.innerHTML+='<span class="mark">✗</span>'}
+    else if(j===given){b.classList.add('wrong');b.innerHTML+='<span class="mark">✗</span>'}
   });
   const msg=ok?'Richtig! ⭐':'Leider falsch.'+(it.hint?(' '+it.hint):'');
   $id('after').innerHTML='<div class="hint">'+msg+'</div>'+
     '<button class="btn green" id="next">'+(S.i+1<S.items.length?'Weiter →':'Ergebnis 🎉')+'</button>';
-  $id('next').onclick=()=>{
-    S.i++;
-    if(S.i>=S.items.length)finishQuiz();
-    else{S.answered=false;renderQuiz()}
-  };
+  $id('next').onclick=()=>goNext();
 }
 
 function finishQuiz(){
@@ -1549,12 +2696,12 @@ function renderSimon(){
 const ROUND_BUILDERS={deutsch:buildDeutschRound,englisch:buildEnglischRound,portugues:buildPortuguesRound,francais:buildFrancaisRound,
   geometrie:buildGeometrieRound,literatur:buildLiteraturRound,kunst:buildKunstRound,physik:buildPhysikRound,
   biologie:buildBiologieRound,chemie:buildChemieRound,geographie:buildGeographieRound,gesundheit:buildGesundheitRound,
-  informatik:buildInformatikRound,geschichte:buildGeschichteRound,philosophie:buildPhilosophieRound};
+  informatik:buildInformatikRound,geschichte:buildGeschichteRound,philosophie:buildPhilosophieRound,hamster:buildHamsterRound};
 function toTop(){try{if(typeof window!=='undefined'&&typeof window.scrollTo==='function')window.scrollTo(0,0)}catch(e){}}
 function render(){
   toTop();
   updateStars();
-  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon})[S.screen]();
+  ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon,'hamster-befehle':renderHamsterBefehle,'hamster-sammeln':renderHamsterSammeln,soko:renderSoko,mario:renderMario})[S.screen]();
 }
 render();
 </script>

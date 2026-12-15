@@ -62,7 +62,7 @@ assert(BEST.advent[11]===1,'Tür 12 richtig -> 1 Stern');
 assert($id('after').innerHTML.indexOf('Richtig')>0,'Feedback: Richtig');
 assert($id('after').innerHTML.indexOf(ADVENT[11].fakt)>0,'Fakt zur Tür angezeigt');
 assert(totalStars()===7,'totalStars zählt Adventstern (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 122')>0,'Header zeigt / 122');
+assert($id('starcount').textContent.indexOf('/ 137')>0,'Header zeigt / 137');
 
 /* --- Erneut öffnen: Nur-Lesen-Ansicht --- */
 $id('back').onclick();

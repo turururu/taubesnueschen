@@ -1,6 +1,6 @@
 # 🛷 TaubesNüsschen – Das Lernspiel
 
-Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Biologie, Chemie, Geographie, Körper & Gesundheit, Informatik, Geschichte, Philosophie, Entdeckungen, Lesegeschichten und Sternchen-Simon. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
+Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, Biologie, Chemie, Geographie, Körper & Gesundheit, Informatik, Geschichte, Philosophie, Entdeckungen, Lesegeschichten, Sternchen-Simon, drei Hamster-Spiele, Sokoban und Mario. Keine Abhängigkeiten, kein Build: einfach `index.html` im Browser öffnen.
 
 ## 🎮 Spielen
 
@@ -31,8 +31,13 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, B
 | 📖 Lesen | 3 Lesegeschichten mit Fragen – Sternchen sammeln |
 | 🎄 Adventskalender | 24 Türchen – im Dezember öffnet jeden Tag ein Türchen |
 | 🌟 Sternchen-Simon | Merkspiel: Sternchen-Reihe merken, piepsen & nachtippen – immer eine Runde länger |
+| 🐹 Hamster | 21 Fragen: Futter, Fell & wilde Verwandte |
+| 🥜 Hamster-Befehle | 3 Level: den Hamster programmieren mit „vor“, „links um“ und „nimm“ |
+| 🌰 Hamster-Sammeln | Mit Pfeiltasten Kerne sammeln und der Katze ausweichen |
+| 🍄 Mario | 32 Level in 8 Welten (Wiese, Untergrund, Himmel, Burg): laufen mit Anlauf und Rutschen, Sprung nach Tempo (Taste halten = höher), Münzen, Röhren, Gegner von oben treffen, Feuerkugeln (X), Flagge; Burg-Level (x-4) mit Lava in den Gruben und Burg am Ziel. Pilze machen Mario groß, dann zerbricht er Ziegel und die Blume gibt Feuer; Schildkröten verlieren ihren Panzer. Zeit, Leben, Punkte. Level-Auswahl (Dropdown, ◀ ▶, N/P) |
+| 📦 Sokoban | 110 Level im TI-83-Look: Kisten auf die Ziele schieben, grüner Bildschirm, Pfeiltasten. Level-Auswahl (Dropdown, ◀ ▶, N/P) – auch ohne Spielstand. Level 1–20 sind eigene kleine Level, Level 21–110 der vollständige XSokoban-Satz mit 90 Leveln (Thinking Rabbit, 1988; Screens aus dem XSokoban-Quelltext von Andrew Myers) |
 
-⭐ **Sternesammeln:** max. 122 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Biologie 3 + Chemie 3 + Geographie 3 + Gesundheit 3 + Informatik 3 + Geschichte 3 + Philosophie 3 + Simon 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
+⭐ **Sternesammeln:** max. 137 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Biologie 3 + Chemie 3 + Geographie 3 + Gesundheit 3 + Informatik 3 + Geschichte 3 + Philosophie 3 + Hamster 3 + Simon 3 + Hamster-Befehle 3 + Hamster-Sammeln 3 + Sokoban 3 + Mario 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
 
 ## 🧪 Tests
 
@@ -53,6 +58,9 @@ Der Runner extrahiert den Spielcode aus `index.html` und prüft pro Suite:
 - **Physik:** Daten-Audit, Runden-Smoke, Perfekt-Lauf, Nochmal-Button
 - **Neue Fächer:** Biologie, Chemie, Geographie, Körper & Gesundheit, Informatik, Geschichte, Philosophie – Daten-Audits, Runden-Smokes, Perfekt-Läufe, Nochmal-Buttons
 - **Sternchen-Simon:** Sterne-Schwellen, Spielablauf (Runden, Richtig/Falsch tippen, Ergebnis, Menükarte)
+- **Hamster:** Quiz-Daten-Audit, Befehls-Logik (3 Level, Wand, Körner), Sammel-Spiel, Menükarten
+- **Mario:** 32 fest erzeugte Level in 8 Welten (4 Areale je Welt), Aufbau (Lücken ≤ 2 Felder, Stufen ≤ 1 Feld), Beschleunigen, Bremsen, Rutschen, Sprunghöhe nach Tempo, Sprung abbrechen, jede Lücke und jede Stufe rechnerisch überspringbar, Lauf-Test, Pilz-Block, großer und kleiner Mario, Ziegel zerschlagen, Feuerblume, Feuerkugel besiegt einen Gumba, Schildkröten-Panzer, Zeit, Leben, Sterne-Schwellen, Start-Level, Level-Auswahl
+- **Sokoban:** alle 108 Level auf Bauform geprüft (Kisten = Ziele, ein Spieler, geschlossene Wände, keine Kiste in der Ecke), die 20 eigenen Level zusätzlich mit einem Löser; Wand, Kisten schieben, Undo, Neustart, Sterne, Weiterkommen, Level-Auswahl ohne Lösung
 - **Migration:** alter Spielstand ohne neue Fächer → korrekt ergänzt
 - **Adventskalender:** Daten-Audit aller 24 Türchen, Datumlogik (Öffnung pro Tag), Türchen-Flüsse, Klickschutz
 

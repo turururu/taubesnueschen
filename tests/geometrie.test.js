@@ -31,7 +31,7 @@ startQuiz('Geometrie',buildGeometrieRound(),'geometrie',null);
 for(let q=0;q<S.items.length;q++){answer(S.items[S.i].a);_els['next'].onclick();}
 assert(BEST.geometrie===3,'perfekte Geometrie-Runde -> 3 Sterne (bekam '+BEST.geometrie+')');
 assert(totalStars()===3,'totalStars zaehlt Geometrie (bekam '+totalStars()+')');
-assert($id('starcount').textContent.indexOf('/ 122')>0,'Sterne-Anzeige / 122');
+assert($id('starcount').textContent.indexOf('/ 137')>0,'Sterne-Anzeige / 137');
 _els['again'].onclick();
 assert(S.label==='Geometrie'&&S.bestKey==='geometrie','Nochmal startet Geometrie neu');
 
