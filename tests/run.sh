@@ -35,6 +35,7 @@ suite "Adventskalender"  "seed_old_save.js" "advent.test.js"
 suite "Hamster"          ""                 "hamster.test.js"
 suite "Sokoban"          ""                 "soko.test.js"
 suite "Tetris & Schlange" ""                "tetris-snake.test.js"
+suite "Arcade (7 neue Spiele)" ""        "arcade.test.js"
 suite "Mario"            ""                 "mario.test.js"
 
 if [ "$fail" -eq 0 ]; then echo "ALLES GRÜN ✔"; else echo "ES GIBT FEHLER ✘"; exit 1; fi
