@@ -246,6 +246,14 @@ assert(app.innerHTML.indexOf('id="mm-classic"')>0,'Modern-Modus zeigt Umschalter
 marioSetMode('classic');
 assert(S.mode==='classic'&&S.phase==='play','zurück im Klassik-Modus');
 assert(app.innerHTML.indexOf('id="mario-canvas"')>0,'Klassik zeigt wieder die eigene Canvas');
+{ /* Modern-Code (vendored) behält Röhren-Bonus + Kamera-Lock + ?-Block 18 */
+  let code = '';
+  try { code = require('fs').readFileSync(process.cwd() + '/modern-mario/code/levelState.js', 'utf8'); } catch(e) {}
+  assert(code.indexOf('Mario.LevelState.prototype.EnterBonus') > 0, 'Modern: EnterBonus vorhanden (Röhren-Bonus)');
+  assert(code.indexOf('Mario.LevelState.prototype.PipeBelow') > 0, 'Modern: PipeBelow vorhanden');
+  assert(code.indexOf('LockedCameraX') > 0, 'Modern: SMB1-Kamera-Lock vorhanden');
+  assert(code.indexOf('bonus.SetBlock(22, 10, 18)') > 0, 'Modern: Bonus-?-Block ist Tile 18 (nicht Kanonen-Tile 14)');
+}
 
 console.log(fails===0?'MARIO TESTS PASSED':'FAILURES: '+fails);
 process.exit(fails===0?0:1);

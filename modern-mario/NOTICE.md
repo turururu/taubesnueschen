@@ -14,6 +14,12 @@ ausgeliefert unter der [Unlicense](LICENSE) (Public Domain).
 - `index.html`: jQuery-CDN entfernt (nur für ein `document.ready` nötig),
   Start jetzt per `DOMContentLoaded`; responsive Canvas-Darstellung;
   deutscher Titel.
+- `code/levelState.js` (markiert mit „TaubesNüsschen“):
+  - **Betretbare Röhren wie in SMB1**: ↓ auf einer Röhre steigt in einen
+    Untergrund-Bonusräum (Münzen, ?-Block) ab, die rechte Röhre führt
+    zurück in die Oberflächenwelt an derselben Stelle (Level, Hintergrund,
+    Sprites, Kamera und Spielerzustand werden komplett gerettet/wiederhergestellt).
+  - **SMB1-Kamera-Lock**: Der Bildschirm scrollt nie nach links zurück.
 - Unveränderte Spiellogik, Grafiken und Sounds aus dem Upstream-Repo.
 
 Eingebettet wird das Spiel per `<iframe>` aus dem „Modern Mario“-Bereich

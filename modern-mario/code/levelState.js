@@ -77,6 +77,10 @@ Mario.LevelState.prototype.Enter = function() {
 
 	this.GotoMapState = false;
 	this.GotoLoseState = false;
+    // TaubesNüsschen: Kamera-Lock + Röhren-Bonus zurücksetzen
+    this.LockedCameraX = 0;
+    this.BonusSave = null;
+    this.PipeKeyWasDown = false;
 };
 
 Mario.LevelState.prototype.Exit = function() {
@@ -119,6 +123,11 @@ Mario.LevelState.prototype.Update = function(delta) {
     if (this.Camera.X < 0) {
         this.Camera.X = 0;
     }
+    // TaubesNüsschen: SMB1-Kamera – der Bildschirm scrollt nie zurück (wie auf dem NES).
+    if (this.Camera.X < (this.LockedCameraX || 0)) {
+        this.Camera.X = this.LockedCameraX;
+    }
+    this.LockedCameraX = this.Camera.X;
     if (this.Camera.X > this.Level.Width * 16 - 320) {
         this.Camera.X = this.Level.Width * 16 - 320;
     }
@@ -243,6 +252,111 @@ Mario.LevelState.prototype.Update = function(delta) {
 
     this.Camera.X = (Mario.MarioCharacter.XOld + (Mario.MarioCharacter.X - Mario.MarioCharacter.XOld) * delta) - 160;
     this.Camera.Y = (Mario.MarioCharacter.YOld + (Mario.MarioCharacter.Y - Mario.MarioCharacter.YOld) * delta) - 120;
+    // TaubesNüsschen: Kamera-Lock auch für die interpolierte Kamera (s. o.).
+    if (this.Camera.X < (this.LockedCameraX || 0)) {
+        this.Camera.X = this.LockedCameraX;
+    }
+    this.LockedCameraX = this.Camera.X;
+
+    // TaubesNüsschen: Betretbare Röhren wie in SMB1 – ↓ auf einer Röhre
+    // (Auslösung nur beim Niederdrücken, nicht beim Halten) wechselt in
+    // den Bonusräum (Untergrund) bzw. zurück.
+    var pipeDown = Enjine.KeyboardInput.IsKeyDown(Enjine.Keys.Down);
+    var pipePressed = pipeDown && !this.PipeKeyWasDown;
+    this.PipeKeyWasDown = pipeDown;
+    if (pipePressed && !this.Paused && this.PipeBelow() !== 0) {
+        if (this.BonusSave) {
+            this.ExitBonus();
+        } else {
+            this.EnterBonus();
+        }
+    }
+};
+
+/* TaubesNüsschen: Liegt unter Mario eine Röhren-Oberkante (Block 10/11)?
+   Liefert die Block-ID oder 0. Funktioniert für klein und groß. */
+Mario.LevelState.prototype.PipeBelow = function() {
+    var p = Mario.MarioCharacter, belowY = 0, centerX = 0;
+    if (!p.OnGround) { return 0; }
+    belowY = ((p.Y + p.Height + 2) / 16) | 0;
+    centerX = (p.X / 16) | 0;
+    var b = this.Level.GetBlock(centerX, belowY);
+    return (b === 10 || b === 11) ? b : 0;
+};
+
+/* TaubesNüsschen: In die Röhre hinabsteigen – Untergrund-Bonusräum mit
+   Münzen und einem ?-Block; die Oberflächenwelt wird komplett gerettet
+   (Level, Hintergrund, Sprites) und beim Ausgang wiederhergestellt. */
+Mario.LevelState.prototype.EnterBonus = function() {
+    var p = Mario.MarioCharacter, x = 0, y = 0, i = 0, scrollSpeed = 0, w = 0, h = 0, bgLevelGenerator = null;
+    this.BonusSave = {
+        Level: this.Level, Layer: this.Layer, BgLayer: this.BgLayer,
+        Sprites: this.Sprites, Shells: this.ShellsToCheck, Fires: this.FireballsToCheck,
+        X: p.X, Y: p.Y
+    };
+    var bonus = new Mario.Level(320, 15);
+    bonus.ExitX = 9999; // kein Levelende im Bonusräum
+    for (x = 0; x < 320; x++) {
+        bonus.SetBlock(x, 0, 144);            // Decke
+        bonus.SetBlock(x, 13, 144);           // Boden
+        bonus.SetBlock(x, 14, 144);
+        if (x === 0 || x === 319) {
+            for (y = 1; y < 13; y++) { bonus.SetBlock(x, y, 144); }
+        }
+    }
+    // Einstiegs-Röhre links, Ausgangs-Röhre rechts (Oberkante 10/11)
+    for (x = 2; x <= 3; x++) { bonus.SetBlock(x, 11, 10 + (x - 2)); bonus.SetBlock(x, 12, 26 + (x - 2)); }
+    for (x = 28; x <= 29; x++) { bonus.SetBlock(x, 11, 10 + (x - 28)); bonus.SetBlock(x, 12, 26 + (x - 28)); }
+    // Münzreihen (Block 32 = Münze, wird beim Berühren eingesammelt)
+    for (x = 8; x <= 13; x++) { bonus.SetBlock(x, 8, 32); }
+    for (x = 18; x <= 23; x++) { bonus.SetBlock(x, 6, 32); }
+    bonus.SetBlock(22, 10, 18); // ?-Block (Block 18 = Special/Bumpable; Block 14 wäre eine Kanone!)
+
+    this.Level = bonus;
+    this.Layer = new Mario.LevelRenderer(bonus, 320, 240);
+    this.BgLayer = [];
+    for (i = 0; i < 2; i++) {
+        scrollSpeed = 4 >> i;
+        w = ((((bonus.Width * 16) - 320) / scrollSpeed) | 0) + 320;
+        h = ((((bonus.Height * 16) - 240) / scrollSpeed) | 0) + 240;
+        bgLevelGenerator = new Mario.BackgroundGenerator(w / 32 + 1, h / 32 + 1, i === 0, Mario.LevelType.Underground);
+        this.BgLayer[i] = new Mario.BackgroundRenderer(bgLevelGenerator.CreateLevel(), 320, 240, scrollSpeed);
+    }
+    this.Sprites = new Enjine.DrawableManager();
+    this.ShellsToCheck = [];
+    this.FireballsToCheck = [];
+    Enjine.Resources.PlaySound("pipe");
+    Mario.PlayUndergroundMusic();
+    Mario.MarioCharacter.Initialize(this);
+    this.Sprites.Add(Mario.MarioCharacter);
+    this.LockedCameraX = 0;
+    this.StartTime = 1;
+    this.Paused = false;
+};
+
+/* TaubesNüsschen: Ausgangs-Röhre im Bonusräum – zurück in die Oberflächenwelt. */
+Mario.LevelState.prototype.ExitBonus = function() {
+    var s = this.BonusSave, p = Mario.MarioCharacter;
+    if (!s) { return; }
+    this.Level = s.Level;
+    this.Layer = s.Layer;
+    this.BgLayer = s.BgLayer;
+    this.Sprites = s.Sprites;
+    this.ShellsToCheck = s.Shells;
+    this.FireballsToCheck = s.Fires;
+    this.BonusSave = null;
+    p.X = s.X; p.Y = s.Y; p.Xa = 0; p.Ya = 0;
+    p.Facing = 1; p.OnGround = false; p.Ducking = false; p.Sliding = false;
+    p.World = this;
+    this.LockedCameraX = 0;
+    this.StartTime = 1;
+    this.Paused = false;
+    Enjine.Resources.PlaySound("pipe");
+    if (this.LevelType === Mario.LevelType.Castle) {
+        Mario.PlayCastleMusic();
+    } else {
+        Mario.PlayOvergroundMusic();
+    }
 };
 
 Mario.LevelState.prototype.Draw = function(context) {
