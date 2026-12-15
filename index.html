@@ -1969,7 +1969,9 @@ function snakeStep(dt){
     S.tAcc-=snakeInterval();
     if(S.pending.length)S.dir=S.pending.shift();
     const head={x:S.snake[0].x+S.dir.x,y:S.snake[0].y+S.dir.y};
-    if(head.x<0||head.x>=SN_W||head.y<0||head.y>=SN_H){snakeGameOver();return}
+    // Wände sind Durchgänge: an einer Seite raus, an der anderen wieder rein
+    head.x=((head.x%SN_W)+SN_W)%SN_W;
+    head.y=((head.y%SN_H)+SN_H)%SN_H;
     const eating=S.food&&head.x===S.food.x&&head.y===S.food.y;
     const body=eating?S.snake:S.snake.slice(0,-1);
     if(body.some(s=>s.x===head.x&&s.y===head.y)){snakeGameOver();return}
@@ -2056,7 +2058,7 @@ function renderSnake(){
       '<button class="ti-key sp-right" id="sn-right" aria-label="rechts">➡️</button>'+
       '<button class="ti-key sp-down" id="sn-down" aria-label="runter">⬇️</button>'+
     '</div>'+
-    '<div class="ti-tip">Pfeiltasten oder WASD · oder über das Spielfeld wischen · P = Pause</div>'+
+    '<div class="ti-tip">Pfeiltasten oder WASD · oder über das Spielfeld wischen · P = Pause · an den Rändern geht es auf der anderen Seite weiter</div>'+
     (S.phase==='over'?'<div style="text-align:center;margin-top:10px"><button class="btn green" id="sn-again">🔄 Nochmal</button></div>':'')+
     '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
   '</div>';

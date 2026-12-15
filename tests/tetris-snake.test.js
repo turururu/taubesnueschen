@@ -74,7 +74,11 @@ startSnake();
 S.snake=[{x:19,y:10},{x:18,y:10},{x:17,y:10}];
 S.dir={x:1,y:0};S.pending=[];S.food={x:0,y:0};
 snakeStep(200);
-assert(S.phase==='over','Wandtreffer = Game Over');
+assert(S.phase==='play'&&S.snake[0].x===0&&S.snake[0].y===10,'rechte Wand: Schlange erscheint links wieder');
+S.snake=[{x:5,y:0},{x:5,y:1},{x:5,y:2}];
+S.dir={x:0,y:-1};S.pending=[];S.food={x:0,y:0};S.phase='play';
+snakeStep(200);
+assert(S.phase==='play'&&S.snake[0].y===SN_H-1,'obere Wand: Schlange erscheint unten wieder');
 
 startSnake();
 S.snake=[{x:5,y:5},{x:5,y:6},{x:6,y:6},{x:6,y:5},{x:7,y:5}];
