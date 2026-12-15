@@ -1111,6 +1111,8 @@ const MARIO_T=24, MARIO_W=480, MARIO_H=270;
 const MARIO_G=1800;                 // Fall
 const MARIO_JUMP=480;               // Grundsprung
 const MARIO_RUN=180;                // Höchsttempo
+const MARIO_MUSH_SPEED=48;          // Pilztempo px/s (~2 Felder/s, wie ein Gegner)
+const MARIO_RISE_TIME=0.85;         // s: Pilz/Blume wachsen langsam aus dem Block
 const MARIO_ACC=900, MARIO_DEC=1100, MARIO_SKID=1900;
 const MARIO_PW=18, MARIO_PH=24, MARIO_BH=36;   // klein / groß
 const MARIO_TIME=300;
@@ -1325,7 +1327,7 @@ function marioBump(rect){
   }
   b.used=true;
   if(b.type==='m'){
-    S.items.push({kind:S.big?'flower':'mush',x:b.x,y:b.gy,from:b.from,to:b.to,vx:S.big?0:50,gy:b.gy});
+    S.items.push({kind:S.big?'flower':'mush',x:b.x*MARIO_T+2,y:b.y*MARIO_T,by:b.y,rise:0,vx:S.big?0:MARIO_MUSH_SPEED,vy:0});
     sndOk();
   }else{S.got++;S.score+=100;sndOk()}
 }
@@ -1394,14 +1396,31 @@ function marioStep(dt){
       S.coins.splice(i,1);S.got++;S.score+=100;sndOk();
     }
   }
-  // Pilze und Blumen
+  // Pilze und Blumen: erst langsam aus dem Block wachsen, dann läuft der Pilz
+  // (Schwerkraft, Wenden an Wänden, fällt über Kanten), die Blume bleibt stehen.
   for(let i=S.items.length-1;i>=0;i--){
     const it=S.items[i];
-    if(it.vx){it.x+=it.vx*dt;
-      if(it.x<=it.from){it.x=it.from;it.vx=Math.abs(it.vx)}
-      if(it.x>=it.to){it.x=it.to;it.vx=-Math.abs(it.vx)}
+    if(it.rise<1){
+      it.rise=Math.min(1,it.rise+dt/MARIO_RISE_TIME);
+      it.y=it.by*MARIO_T-20*it.rise; // aus dem Block herauswachsen, bis er auf dem Block steht
+    }else if(it.kind==='mush'){
+      it.vy=Math.min(900,it.vy+MARIO_G*dt);
+      it.x+=it.vx*dt;
+      for(const r of rects){
+        if(!marioHits({x:it.x,y:it.y,w:20,h:20},r))continue;
+        if(it.vx>0)it.x=r.x-20;else if(it.vx<0)it.x=r.x+r.w;
+        it.vx=-it.vx;if(it.vx===0)it.vx=MARIO_MUSH_SPEED;
+      }
+      it.y+=it.vy*dt;
+      for(const r of rects){
+        if(!marioHits({x:it.x,y:it.y,w:20,h:20},r))continue;
+        if(it.vy>0){it.y=r.y-20;it.vy=0}
+        else if(it.vy<0){it.y=r.y+r.h;it.vy=0}
+      }
+      if(it.x<0){it.x=0;it.vx=Math.abs(it.vx)}
+      if(it.y>14*MARIO_T){S.items.splice(i,1);continue}
     }
-    if(marioHits(marioRect(),{x:it.x*MARIO_T,y:(it.y-1)*MARIO_T+4,w:20,h:20})){
+    if(marioHits(marioRect(),{x:it.x,y:it.y,w:20,h:20})){
       S.items.splice(i,1);
       if(it.kind==='mush'&&!S.big){S.big=true;S.y-=MARIO_BH-MARIO_PH;S.hurt=0}
       if(it.kind==='flower'){S.big=true;S.fire=true;S.y-=MARIO_BH-MARIO_PH;S.hurt=0}
@@ -1548,14 +1567,17 @@ function marioDraw(){
     ctx.fillStyle='#f2b134';ctx.fillRect(cx-5,cy-8,10,16);
     ctx.fillStyle='#ffe08a';ctx.fillRect(cx-2,cy-5,4,10);
   }
-  // Pilze und Blumen
+  // Pilze und Blumen (Pixel-Koordinaten, 20×20). Beim Wachsen wird der Teil
+  // unter der Blockoberkante weggeclippt – es sieht aus wie Herauswachsen.
   for(const it of (S.items||[])){
-    const ix=it.x*MARIO_T,iy=(it.y-1)*MARIO_T;
+    const emerging=it.rise<1;
+    if(emerging&&ctx.save&&ctx.clip){ctx.save();ctx.beginPath();ctx.rect(0,0,100000,it.by*MARIO_T);ctx.clip()}
     if(it.kind==='flower'){
-      drawRows(ctx,['..RRRR..','.RWWWWR.','RRWWWWRR','.RWWWWR.','..GGGG..','..GGGG..','...GG...','..GGGG..'],2.5,ix,iy,MUSH_PAL,false);
+      drawRows(ctx,['..RRRR..','.RWWWWR.','RRWWWWRR','.RWWWWR.','..GGGG..','..GGGG..','...GG...','..GGGG..'],2.5,it.x,it.y,MUSH_PAL,false);
     }else{
-      drawRows(ctx,MUSH_ROWS,2.5,ix,iy+4,MUSH_PAL,false);
+      drawRows(ctx,MUSH_ROWS,2.5,it.x,it.y,MUSH_PAL,false);
     }
+    if(emerging&&ctx.restore)ctx.restore();
   }
   // Feuerkugeln
   for(const sh of (S.shots||[])){

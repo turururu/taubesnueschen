@@ -126,8 +126,21 @@ const mb=S.blocks.find(b=>b.type==='m');
 S.ml=0;S.mr=0;S.vx=0;
 S.x=mb.x*MARIO_T+3;S.y=mb.gy*MARIO_T-MARIO_PH;
 S.vy=0;S.onGround=true;S.jumpWant=true;S.jumpHold=true;
-for(let i=0;i<80&&!S.big;i++)marioStep(1/60);
+for(let i=0;i<40&&!mb.used;i++)marioStep(1/60);
 assert(mb.used===true,'der Pilz-Block ist danach leer');
+assert(S.items.length===1&&S.items[0].kind==='mush','ein Pilz erscheint');
+const mit=S.items[0];
+assert(mit.rise<1,'Pilz wächst langsam aus dem Block (nicht sofort voll da)');
+for(let i=0;i<90&&mit.rise<1;i++)marioStep(1/60);
+assert(mit.rise>=1,'Pilz ist nach der Wachszeit voll da');
+assert(Math.abs((mit.y+20)-mit.by*MARIO_T)<0.01,'Pilz steht auf dem Block');
+const mx0=mit.x;
+for(let i=0;i<30;i++)marioStep(1/60); // 0,5 s laufen
+const moved=(mit.x-mx0)/MARIO_T;
+assert(moved>0.5&&moved<1.5,'Pilz läuft langsam (~2 Felder/s, bekam '+moved.toFixed(2)+')');
+// Mario stellt sich dem Pilz auf dem Boden in den Weg
+S.x=mit.x+36;S.y=mb.gy*MARIO_T-MARIO_PH;S.vy=0;S.vx=0;S.ml=0;S.mr=0;
+for(let i=0;i<180&&!S.big;i++)marioStep(1/60);
 assert(S.big===true,'der Pilz macht Mario groß');
 assert(S.phase==='play','Mario lebt nach dem Pilz');
 
@@ -136,8 +149,19 @@ marioGo(0);S.foes=[];S.big=true;S.ml=0;S.mr=0;S.vx=0;
 const mb2=S.blocks.find(b=>b.type==='m');
 S.x=mb2.x*MARIO_T+3;S.y=mb2.gy*MARIO_T-MARIO_BH;
 S.vy=0;S.onGround=true;S.jumpWant=true;S.jumpHold=true;
+for(let i=0;i<40&&!mb2.used;i++)marioStep(1/60);
+assert(mb2.used===true,'der Blume-Block ist danach leer');
+assert(S.items.length===1&&S.items[0].kind==='flower','eine Blume erscheint');
+const flw=S.items[0];
+assert(flw.rise<1,'Blume wächst langsam aus dem Block');
+for(let i=0;i<90&&flw.rise<1;i++)marioStep(1/60);
+assert(flw.rise>=1,'Blume ist nach der Wachszeit voll da');
+// Mario stellt sich auf den Block zur Blume
+S.x=flw.x;S.y=flw.by*MARIO_T-MARIO_BH;S.vy=0;S.vx=0;S.ml=0;S.mr=0;
 for(let i=0;i<60&&!S.fire;i++)marioStep(1/60);
 assert(S.fire===true,'die Blume gibt Feuer');
+// Für die Feuerkugel-Tests zurück auf den Boden stellen
+S.x=mb2.x*MARIO_T+3;S.y=mb2.gy*MARIO_T-MARIO_BH;S.vy=0;S.vx=0;S.onGround=true;
 
 /* --- Feuerkugel besiegt einen Gumba --- */
 S.foes=[{kind:'goomba',x:S.x/MARIO_T+1.4,y:S.blocks[0].gy,from:0,to:999,dir:1}];
