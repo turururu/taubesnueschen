@@ -95,6 +95,10 @@ assert(modernHtml.indexOf('touch-controls')>0,'Modern: Touch-Steuerung vorhanden
 assert(modernHtml.indexOf('data-key="83"')>0,'Modern: Touch-Sprung (S) vorhanden');
 assert(modernHtml.indexOf('data-key="39"')>0&&modernHtml.indexOf('data-key="37"')>0,'Modern: Touch-links/rechts vorhanden');
 assert(modernHtml.indexOf('data-key="40"')>0,'Modern: Touch-Ducken/Röhre (↓) vorhanden');
+let kbAliase='';
+try{kbAliase=require('fs').readFileSync(process.cwd()+'/modern-mario/Enjine/keyboardInput.js','utf8')}catch(e){}
+assert(kbAliase.indexOf('38: 83')>0,'Modern: Pfeil-oben ist Alias für S (Springen)');
+assert(kbAliase.indexOf('32: 65')>0,'Modern: Leertaste ist Alias für A (Rennen/Schießen)');
 
 console.log(fails===0?'TETRIS-SNAKE TESTS PASSED':'FAILURES: '+fails);
 process.exit(fails===0?0:1);

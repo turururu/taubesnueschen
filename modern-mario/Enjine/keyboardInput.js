@@ -33,8 +33,14 @@ Enjine.Keys = {
     Left: 37,
     Up: 38,
     Right: 39,
-    Down: 40
+    Down: 40,
+    Space: 32
 };
+
+// TaubesNüsschen: ↑ gilt wie S (Springen), Leertaste wie A (Rennen/Schießen) –
+// wie in vielen Plattformern. Die Aliase speisen denselben Pressed-State,
+// sodass alle bestehenden IsKeyDown(S/A)-Checks unverändert funktionieren.
+Enjine.KeyboardAliases = { 38: 83, 32: 65 };
 
 Enjine.KeyboardInput = {
     Pressed: new Array(),
@@ -53,17 +59,23 @@ Enjine.KeyboardInput = {
     
     KeyDownEvent: function(event) {
         this.Pressed[event.keyCode] = true;
+        if (Enjine.KeyboardAliases[event.keyCode] != null) {
+            this.Pressed[Enjine.KeyboardAliases[event.keyCode]] = true;
+        }
 	this.PreventScrolling(event);
     },
     
     KeyUpEvent: function(event) {
         this.Pressed[event.keyCode] = false;
+        if (Enjine.KeyboardAliases[event.keyCode] != null) {
+            this.Pressed[Enjine.KeyboardAliases[event.keyCode]] = false;
+        }
 	this.PreventScrolling(event);
     },
 
     PreventScrolling: function(event) {
-        // 37: left, 38: up, 39: right, 40: down
-        if(event.keyCode >= 37 && event.keyCode <= 40){
+        // 37: left, 38: up, 39: right, 40: down, 32: space
+        if(event.keyCode >= 37 && event.keyCode <= 40 || event.keyCode === 32){
             event.preventDefault();
         }
     }
