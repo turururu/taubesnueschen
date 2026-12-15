@@ -8,7 +8,7 @@ T="$ROOT/tests"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-sed -n '/<script>/,/<\/script>/p' "$ROOT/index.html" | sed '1d;$d' > "$WORK/game.js"
+awk '/^<script>/{inb=1;next} /^<\/script>/{inb=0} inb' "$ROOT/index.html" > "$WORK/game.js"
 node --check "$WORK/game.js" || { echo "FEHLER: Syntaxfehler in index.html"; exit 1; }
 
 fail=0

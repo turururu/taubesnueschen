@@ -5,7 +5,8 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, B
 ## 🎮 Spielen
 
 - **Lokal:** `index.html` doppelklicken (läuft komplett offline im Browser)
-- **Online:** [GitHub Pages](https://turururu.github.io/taubesnueschen/)
+- **Online:** [GitHub Pages](https://turururu.github.io/taubesnueschen/) – als PWA installierbar (Startbildschirm-Icon, Offline-Modus per Service Worker)
+- **Entwicklung lokal (optional):** `node tools/serve.mjs` startet einen Mini-Server ohne Abhängigkeiten auf http://127.0.0.1:8000/ mit Live-Reload (Seite lädt bei jeder Änderung neu). Fürs reine Spielen reicht weiterhin ein Doppelklick auf `index.html`.
 
 ## ✨ Inhalte
 
@@ -60,7 +61,7 @@ Der Runner extrahiert den Spielcode aus `index.html` und prüft pro Suite:
 - **Sternchen-Simon:** Sterne-Schwellen, Spielablauf (Runden, Richtig/Falsch tippen, Ergebnis, Menükarte)
 - **Hamster:** Quiz-Daten-Audit, Befehls-Logik (3 Level, Wand, Körner), Sammel-Spiel, Menükarten
 - **Mario:** 32 fest erzeugte Level in 8 Welten (4 Areale je Welt), Aufbau (Lücken ≤ 2 Felder, Stufen ≤ 1 Feld), Beschleunigen, Bremsen, Rutschen, Sprunghöhe nach Tempo, Sprung abbrechen, jede Lücke und jede Stufe rechnerisch überspringbar, Lauf-Test, Pilz-Block, großer und kleiner Mario, Ziegel zerschlagen, Feuerblume, Feuerkugel besiegt einen Gumba, Schildkröten-Panzer, Zeit, Leben, Sterne-Schwellen, Start-Level, Level-Auswahl
-- **Sokoban:** alle 108 Level auf Bauform geprüft (Kisten = Ziele, ein Spieler, geschlossene Wände, keine Kiste in der Ecke), die 20 eigenen Level zusätzlich mit einem Löser; Wand, Kisten schieben, Undo, Neustart, Sterne, Weiterkommen, Level-Auswahl ohne Lösung
+- **Sokoban:** alle 110 Level auf Bauform geprüft (Kisten = Ziele, ein Spieler, geschlossene Wände, keine Kiste in der Ecke), die 20 eigenen Level zusätzlich mit einem Löser; Wand, Kisten schieben, Undo, Neustart, Sterne, Weiterkommen, Level-Auswahl ohne Lösung
 - **Migration:** alter Spielstand ohne neue Fächer → korrekt ergänzt
 - **Adventskalender:** Daten-Audit aller 24 Türchen, Datumlogik (Öffnung pro Tag), Türchen-Flüsse, Klickschutz
 
@@ -70,9 +71,24 @@ Die Dateien in `tests/` sind die Einzigen Quellen für die Spiellogik-Prüfung �
 
 ```
 index.html          – das komplette Spiel (HTML + CSS + JS in einer Datei)
+sw.js               – Service Worker (Offline-Cache, nur auf GitHub Pages aktiv)
+manifest.webmanifest – PWA-Manifest (Installierbarkeit, Startbildschirm)
+icon.svg            – Vektor-Icon (Favicon-Vorlage)
+icon-192.png        – PWA-Icon 192×192 (erzeugt von tools/generate-icons.mjs)
+icon-512.png        – PWA-Icon 512×512 (erzeugt von tools/generate-icons.mjs)
+apple-touch-icon.png – iOS-Startbildschirm-Icon 180×180
+tools/serve.mjs     – lokaler Dev-Server mit Live-Reload (Node ≥18, ohne Abhängigkeiten)
+tools/generate-icons.mjs – PNG-Icons aus der Szene neu erzeugen
 tests/run.sh        – Test-Runner
 tests/*.test.js     – die Testsuiten
 tests/stubs.js      – DOM/localStorage-Stub für Node
 tests/seed_old_save.js – alter Spielstand für Migrations-Tests
+.github/workflows/tests.yml – CI: alle Tests bei jedem Push automatisch
 ```
+
+Hinweise:
+
+- Das Spiel erscheint automatisch im **Dark Mode**, wenn das Gerät ihn aktiviert, und respektiert `prefers-reduced-motion` (weniger Animationen).
+- Nach Änderungen an `index.html`/Assets die Cache-Version in `sw.js` (`CACHE`) erhöhen, damit GitHub-Pages-Nutzer die neue Version erhalten.
+- Für die GitHub-Pages-Version ist kein Build nötig: Das Repo wird unverändert ausgeliefert (statisch), `index.html` läuft auch per Doppelklick komplett offline.
 

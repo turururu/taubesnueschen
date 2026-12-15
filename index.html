@@ -2,21 +2,37 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="TaubesNüsschen – das kostenlose Lernspiel für Kinder: Mathe, Deutsch, Englisch, Naturwissenschaften, Hamster-Spiele, Sokoban und Mario. Ohne Installation, läuft offline.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#8ecdf5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12263a">
+<meta property="og:title" content="TaubesNüsschen – Das Lernspiel">
+<meta property="og:description" content="Mathe, Sprachen, Naturwissenschaften, Hamster-Spiele, Sokoban und Mario – 137 Sterne sammeln, komplett offline spielen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://turururu.github.io/taubesnueschen/">
+<meta property="og:image" content="https://turururu.github.io/taubesnueschen/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%9B%B7%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>TaubesNüsschen – Das Lernspiel</title>
 <style>
-:root{--blue:#1976d2;--green:#2e7d32;--red:#c62828;--amber:#f9a825}
+:root{--blue:#1976d2;--green:#2e7d32;--red:#c62828;--amber:#f9a825;
+  --card:#fff;--ink:#263238;--muted:#546e7a;--focus:#0d47a1;--header-bg:#ffffffcc;
+  color-scheme:light dark}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:ui-rounded,"Trebuchet MS","Segoe UI",system-ui,Verdana,sans-serif;
   background:linear-gradient(180deg,#8ecdf5 0%,#dceffd 45%,#fdf8e9 100%);
-  min-height:100vh;color:#263238}
+  min-height:100vh;min-height:100dvh;color:var(--ink);-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
-  padding:10px 16px;background:#ffffffcc;backdrop-filter:blur(6px);border-bottom:2px solid #ffffffaa}
-.h-title{font-weight:bold;font-size:1.05rem;cursor:pointer}
+  padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:var(--header-bg);backdrop-filter:blur(6px);border-bottom:2px solid #ffffffaa}
+.h-title{font-weight:bold;font-size:1.05rem;cursor:pointer;background:none;border:none;font-family:inherit;
+  color:inherit;padding:6px 4px;min-height:44px;text-align:left}
 .h-title:hover{text-decoration:underline}
 .h-right{display:flex;gap:10px;align-items:center;font-weight:bold}
-#mute{border:none;background:none;font-size:1.3rem;cursor:pointer}
-main{max-width:680px;margin:0 auto;padding:16px}
+#mute{border:none;background:none;font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+main{max-width:680px;margin:0 auto;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .card{background:#fff;border-radius:20px;box-shadow:0 6px 18px #0002;padding:22px;margin:14px 0}
 h1{font-size:2rem;margin:.2em 0}
 h2{margin:.2em 0 .4em}
@@ -48,11 +64,11 @@ h2{margin:.2em 0 .4em}
 .s-done{background:#7fae3a;color:#12300c}
 .s-me{color:#12300c;font-weight:bold}
 .soko-jump{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}
-.soko-jump select{flex:1;max-width:230px;padding:10px 8px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1rem;font-weight:bold}
-.soko-btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:12px;padding:8px 14px;font-size:1.15rem;font-weight:bold;cursor:pointer}
+.soko-jump select{flex:1;max-width:230px;padding:10px 8px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1rem;font-weight:bold;min-height:44px}
+.soko-btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:12px;padding:8px 14px;font-size:1.15rem;font-weight:bold;cursor:pointer;min-height:44px;min-width:44px}
 .soko-btn:disabled{opacity:.35;cursor:default}
 .ti-keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.ti-key{background:#56685c;color:#e8f0e6;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-family:inherit;box-shadow:0 3px 0 #2c3a31;cursor:pointer}
+.ti-key{background:#56685c;color:#e8f0e6;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-family:inherit;box-shadow:0 3px 0 #2c3a31;cursor:pointer;min-height:44px;min-width:44px}
 .ti-key:active{transform:translateY(2px);box-shadow:none}
 .ti-tip{font-size:.8rem;color:#546e7a;text-align:center;margin:8px 0}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.1rem;
@@ -113,19 +129,40 @@ h2{margin:.2em 0 .4em}
 .simon-star:disabled{cursor:default}
 .simon-star.lit{opacity:1;transform:scale(1.07)}
 .simon-star.lit svg{filter:drop-shadow(0 0 12px currentColor)}
-.opt:focus-visible,.btn:focus-visible,.door:focus-visible,.simon-star:focus-visible,.menu-card:focus-visible{outline:3px solid #0d47a1;outline-offset:2px}
+.opt:focus-visible,.btn:focus-visible,.door:focus-visible,.simon-star:focus-visible,.menu-card:focus-visible,.h-title:focus-visible,#mute:focus-visible,.ti-key:focus-visible,.soko-btn:focus-visible,.soko-jump select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [role="button"]{cursor:pointer}
 .mario-wrap{margin:10px auto 0;max-width:520px}
 .mario-wrap canvas{width:100%;height:auto;display:block;border-radius:10px;border:3px solid #2e3b33;background:#a8dcff;image-rendering:pixelated}
 .mario-pad{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
+@media(prefers-color-scheme:dark){
+  :root{--card:#1e2a32;--ink:#e8f1f5;--muted:#a7c0cc;--focus:#90caf9;--header-bg:#16242ecc}
+  body{background:linear-gradient(180deg,#12263a 0%,#16324a 45%,#2a2b22 100%)}
+  header{border-bottom-color:#ffffff22}
+  .card,.opt,.door,.btn.alt,.soko-jump select,.soko-btn{background:var(--card);color:var(--ink)}
+  .btn.alt,.soko-jump select,.soko-btn{border-color:var(--blue);color:#90caf9}
+  .qmeta,.track-label,.menu-card p,.door-no,.door-sub,.footer-note,.ti-tip{color:var(--muted)}
+  .door{border-color:#3d5462}.door-locked:hover{border-color:#3d5462}
+  .opt:hover:not(:disabled){background:#274050}
+  .opt.correct{background:#24402a}.opt.wrong{background:#4a2626}
+  .hint{background:#3a3320}
+  .track{background:#274050;border-color:#31556b}
+  .navrow{border-top-color:#3d5462}
+  .hgrid{background:#3a2c1c;border-color:#6d5626}.hcell{background:#2a3a41}.cmds{background:#33301e;border-color:#6d5626}
+  .topic-visual{background:#fff}
+  .vt{fill:#37474f}.vs{fill:#78909c}.vb{fill:#263238}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .confetti{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="h-title" id="htitle" title="Zurück zum Anfang">🛷 TaubesNüsschen · v16</div>
-  <div class="h-right"><span id="starcount">⭐ 0 / 131</span><button id="mute" title="Ton an/aus" aria-pressed="false">🔊</button></div>
+  <button class="h-title" id="htitle" title="Zurück zum Anfang" aria-label="Zurück zum Anfang">🛷 TaubesNüsschen</button>
+  <div class="h-right"><span id="starcount" role="status" aria-live="polite">⭐ 0 / 137</span><button id="mute" title="Ton an/aus" aria-label="Ton an/aus" aria-pressed="false">🔊</button></div>
 </header>
 <main id="app"></main>
 <script>
@@ -148,6 +185,7 @@ function beep(f,d,type,delay,g){
   if(muted)return;
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended'&&actx.resume)actx.resume();
     const t=actx.currentTime+(delay||0);
     const o=actx.createOscillator(),gn=actx.createGain();
     o.type=type||'sine';o.frequency.value=f;
@@ -2704,6 +2742,12 @@ function render(){
   ({start:renderStart,menu:renderMenu,'mathe-diff':renderMathDiff,entdecken:renderEntdecken,lesen:renderLesen,quiz:renderQuiz,advent:renderAdvent,'advent-door':renderAdventDoor,simon:renderSimon,'hamster-befehle':renderHamsterBefehle,'hamster-sammeln':renderHamsterSammeln,soko:renderSoko,mario:renderMario})[S.screen]();
 }
 render();
+
+/* PWA-Offline-Modus: Service Worker nur auf http(s) (GitHub Pages), nicht lokal per
+   file:// und nicht auf dem Dev-Server (dort würde der Cache Live-Reload stören). */
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'&&typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
 </script>
 </body>
 </html>
