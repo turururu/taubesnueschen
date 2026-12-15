@@ -134,6 +134,9 @@ h2{margin:.2em 0 .4em}
 .mario-wrap{margin:10px auto 0;max-width:520px}
 .mario-wrap canvas{width:100%;height:auto;display:block;border-radius:10px;border:3px solid #2e3b33;background:#a8dcff;image-rendering:pixelated}
 .mario-pad{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}
+.mario-modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mario-modes .btn{margin:0}
+.modern-frame{width:100%;aspect-ratio:4/3;display:block;border:3px solid #263238;border-radius:12px;background:#000}
 @media(max-width:479px){.door-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:560px){h1{font-size:2.4rem}}
 @media(prefers-color-scheme:dark){
@@ -1287,7 +1290,7 @@ function marioGo(n){
 }
 function startMario(){
   const cleared=Math.max(0,Math.min(BEST.mario||0,MARIO_LEVELS.length-1));
-  S={screen:'mario',li:cleared,cleared,phase:'play',got:0,score:0,lives:3,time:MARIO_TIME,
+  S={screen:'mario',mode:'classic',li:cleared,cleared,phase:'play',got:0,score:0,lives:3,time:MARIO_TIME,
      camX:0,ml:0,mr:0,jump:false,jumpWant:false,jumpHold:false,big:false,fire:false,
      items:[],shots:[],hurt:0,facing:1,anim:0};
   marioRestart();
@@ -1619,8 +1622,15 @@ function marioDraw(){
   }
 }
 let marioRAF=null,marioLast=0;
+function marioSetMode(mode){
+  if(typeof S==='undefined'||S.screen!=='mario')return;
+  S.mode=mode==='modern'?'modern':'classic';
+  if(S.mode==='classic'){S.phase='play';marioRestart()}
+  else S.phase='modern';
+  render();
+}
 function marioLoop(ts){
-  if(typeof S==='undefined'||S.screen!=='mario'){marioRAF=null;return}
+  if(typeof S==='undefined'||S.screen!=='mario'||S.mode==='modern'){marioRAF=null;return}
   const dt=Math.min(0.033,marioLast?Math.max(0.001,(ts-marioLast)/1000):0.016);
   marioLast=ts;
   marioStep(dt);marioDraw();
@@ -1647,8 +1657,30 @@ function renderMario(){
     $id('menu').onclick=()=>{S={screen:'menu'};render()};
     return;
   }
+  if(S.mode==='modern'){
+    app.innerHTML=
+    '<div class="card">'+
+      '<div class="mario-modes" role="group" aria-label="Mario-Version">'+
+        '<button class="btn alt" id="mm-classic" aria-pressed="false">🏁 Klassik</button>'+
+        '<button class="btn green" id="mm-modern" aria-pressed="true">✨ Modern</button>'+
+      '</div>'+
+      '<h2>✨ Moderner Mario</h2>'+
+      '<p>Original-Gefühl wie auf dem NES: Pilze wachsen heraus, Feuerblumen, Panzer treten, Ranken in den Himmel, dazu Untergrund- und Burg-Level über die Weltkarte – endlos generiert. Ins Spiel tippen und los geht’s!</p>'+
+      '<p><b>Steuerung:</b> Pfeiltasten laufen/ducken · <b>S</b> springen (halten = höher) · <b>A</b> rennen/schießen · <b>↓</b> ducken</p>'+
+      '<iframe class="modern-frame" src="modern-mario/index.html" title="Moderner Mario spielen" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>'+
+      '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
+    '</div>';
+    $id('mm-classic').onclick=()=>marioSetMode('classic');
+    $id('mm-modern').onclick=()=>marioSetMode('modern');
+    $id('back').onclick=()=>{S={screen:'menu'};render()};
+    return;
+  }
   app.innerHTML=
   '<div class="card">'+
+    '<div class="mario-modes" role="group" aria-label="Mario-Version">'+
+      '<button class="btn green" id="mm-classic" aria-pressed="true">🏁 Klassik</button>'+
+      '<button class="btn alt" id="mm-modern" aria-pressed="false">✨ Modern</button>'+
+    '</div>'+
     '<div class="qmeta">Mario · Welt '+marioLabel(S.li+1)+' · Level '+(S.li+1)+' von '+MARIO_LEVELS.length+' · '+starStr(starsFromMario(BEST.mario||0))+'</div>'+
     '<div class="soko-jump">'+
       '<button class="soko-btn" id="m-prev" aria-label="voriges Level"'+(S.li===0?' disabled':'')+'>◀</button>'+
@@ -1681,12 +1713,14 @@ function renderMario(){
   $id('m-nextl').onclick=()=>marioGo(S.li+1);
   $id('m-pick').onchange=e=>marioGo(+e.target.value);
   const dn=$id('m-done');if(dn)dn.onclick=()=>marioNext();
+  $id('mm-classic').onclick=()=>marioSetMode('classic');
+  $id('mm-modern').onclick=()=>marioSetMode('modern');
   $id('back').onclick=()=>{S={screen:'menu'};render()};
   marioStartLoop();
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   document.addEventListener('keydown',e=>{
-    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(typeof S==='undefined'||S.screen!=='mario'||S.mode==='modern')return;
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){S.ml=1;e.preventDefault()}
     else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){S.mr=1;e.preventDefault()}
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W'){S.jumpWant=true;S.jumpHold=true;e.preventDefault()}
@@ -1696,7 +1730,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(e.key==='p'||e.key==='P'){e.preventDefault();marioGo(S.li-1)}
   });
   document.addEventListener('keyup',e=>{
-    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(typeof S==='undefined'||S.screen!=='mario'||S.mode==='modern')return;
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')S.ml=0;
     else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')S.mr=0;
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')S.jumpHold=false;
@@ -2373,7 +2407,7 @@ function renderMenu(){
   '</div>'+
   '<div class="card menu-card" tabindex="0" role="button" id="m-mario">'+
     '<div class="menu-emoji">🍄</div>'+
-    '<div><h2>Mario</h2><p>32 Level in 8 Welten: laufen, springen, Münzen sammeln und zur Flagge</p></div>'+
+    '<div><h2>Mario</h2><p>32 Level in 8 Welten: laufen, springen, Münzen sammeln und zur Flagge – plus endloser Moderner Mario</p></div>'+
     '<div class="stars-mini">'+starStr(starsFromMario(BEST.mario||0))+'</div>'+
   '</div>'+
   '<div class="card menu-card" tabindex="0" role="button" id="m-lesen">'+

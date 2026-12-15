@@ -1,0 +1,20 @@
+# Modern Mario – Herkunft & Änderungen
+
+Dieses Verzeichnis enthält eine lokal eingebettete Kopie von
+[mariohtml5](https://github.com/robertkleffner/mariohtml5) (Infinite Mario,
+HTML5-Port von Rob Kleffner, 2011, basierend auf Notch' Infinite Mario),
+ausgeliefert unter der [Unlicense](LICENSE) (Public Domain).
+
+Änderungen gegenüber dem Upstream-Stand (Commit `1dcf623`):
+
+- Nur tatsächlich referenzierte Dateien übernommen (Code, Enjine-Engine,
+  Bilder, Sound-Effekte). Nicht übernommen: `.git`, Minified-Builds,
+  Testseiten, `midi/`-Musikdateien (die Musik-Wiedergabe ist upstream
+  bereits deaktiviert; MIDI.js wurde upstream entfernt).
+- `index.html`: jQuery-CDN entfernt (nur für ein `document.ready` nötig),
+  Start jetzt per `DOMContentLoaded`; responsive Canvas-Darstellung;
+  deutscher Titel.
+- Unveränderte Spiellogik, Grafiken und Sounds aus dem Upstream-Repo.
+
+Eingebettet wird das Spiel per `<iframe>` aus dem „Modern Mario“-Bereich
+im Mario-Tab des Hauptspiels (`../index.html`).

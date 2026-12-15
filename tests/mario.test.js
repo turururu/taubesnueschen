@@ -236,5 +236,16 @@ assert(app.innerHTML.indexOf('id="m-mario"')>0,'Menü zeigt Mario-Karte');
 assert(app.innerHTML.indexOf('32 Level in 8 Welten')>0,'Menükarte nennt 32 Level');
 assert(maxStars()===137,'maxStars 137 (bekam '+maxStars()+')');
 
+/* --- Modern-Modus (eingebettetes Infinite Mario per iframe) --- */
+startMario();
+assert(S.mode==='classic','Mario startet im Klassik-Modus');
+marioSetMode('modern');
+assert(S.mode==='modern'&&S.phase==='modern','Modern-Modus aktiv');
+assert(app.innerHTML.indexOf('modern-mario/index.html')>0,'Modern-Modus lädt das eingebettete Spiel (iframe)');
+assert(app.innerHTML.indexOf('id="mm-classic"')>0,'Modern-Modus zeigt Umschalter zurück zu Klassik');
+marioSetMode('classic');
+assert(S.mode==='classic'&&S.phase==='play','zurück im Klassik-Modus');
+assert(app.innerHTML.indexOf('id="mario-canvas"')>0,'Klassik zeigt wieder die eigene Canvas');
+
 console.log(fails===0?'MARIO TESTS PASSED':'FAILURES: '+fails);
 process.exit(fails===0?0:1);

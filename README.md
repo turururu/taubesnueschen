@@ -35,7 +35,8 @@ Ein einzelnes HTML-Lernspiel für Kinder – Mathe, Deutsch, Englisch, Physik, B
 | 🐹 Hamster | 21 Fragen: Futter, Fell & wilde Verwandte |
 | 🥜 Hamster-Befehle | 3 Level: den Hamster programmieren mit „vor“, „links um“ und „nimm“ |
 | 🌰 Hamster-Sammeln | Mit Pfeiltasten Kerne sammeln und der Katze ausweichen |
-| 🍄 Mario | 32 Level in 8 Welten (Wiese, Untergrund, Himmel, Burg): laufen mit Anlauf und Rutschen, Sprung nach Tempo (Taste halten = höher), Münzen, Röhren, Gegner von oben treffen, Feuerkugeln (X), Flagge; Burg-Level (x-4) mit Lava in den Gruben und Burg am Ziel. Pilze machen Mario groß, dann zerbricht er Ziegel und die Blume gibt Feuer; Schildkröten verlieren ihren Panzer. Zeit, Leben, Punkte. Level-Auswahl (Dropdown, ◀ ▶, N/P) |
+| 🍄 Mario – **Klassik** | 32 Level in 8 Welten (Wiese, Untergrund, Himmel, Burg): laufen mit Anlauf und Rutschen, Sprung nach Tempo (Taste halten = höher), Münzen, Röhren, Gegner von oben treffen, Feuerkugeln (X), Flagge; Burg-Level (x-4) mit Lava in den Gruben und Burg am Ziel. Pilze machen Mario groß, dann zerbricht er Ziegel und die Blume gibt Feuer; Schildkröten verlieren ihren Panzer. Zeit, Leben, Punkte. Level-Auswahl (Dropdown, ◀ ▶, N/P) |
+| 🍄 Mario – **Modern** ✨ | Endlos generiertes „Infinite Mario“ (HTML5-Port, Unlicense) im eingebetteten Fenster: Original-Lauf/Sprung/Physik, herauswachsende Pilze & Feuerblumen, Panzer, Ranken, Bullet Bills, Weltkarte mit Untergrund-/Himmel-/Burg-Leveln. Steuerung: Pfeiltasten, **S** = springen, **A** = rennen/schießen. Umschalter oben im Mario-Tab zwischen Klassik und Modern. Details & Lizenz: `modern-mario/NOTICE.md` |
 | 📦 Sokoban | 110 Level im TI-83-Look: Kisten auf die Ziele schieben, grüner Bildschirm, Pfeiltasten. Level-Auswahl (Dropdown, ◀ ▶, N/P) – auch ohne Spielstand. Level 1–20 sind eigene kleine Level, Level 21–110 der vollständige XSokoban-Satz mit 90 Leveln (Thinking Rabbit, 1988; Screens aus dem XSokoban-Quelltext von Andrew Myers) |
 
 ⭐ **Sternesammeln:** max. 137 Sterne (Mathe 3 + Geometrie 3 + Deutsch 3 + Literatur 3 + Englisch 3 + Portugiesisch 3 + Französisch 3 + Kunst 3 + Physik 3 + Biologie 3 + Chemie 3 + Geographie 3 + Gesundheit 3 + Informatik 3 + Geschichte 3 + Philosophie 3 + Hamster 3 + Simon 3 + Hamster-Befehle 3 + Hamster-Sammeln 3 + Sokoban 3 + Mario 3 + Geschichten 9 + Entdeckungen 38 + Advent 24). Der Spielstand liegt in `localStorage` und überlebt Reloads; alte Spielstände werden automatisch migriert.
@@ -71,6 +72,7 @@ Die Dateien in `tests/` sind die Einzigen Quellen für die Spiellogik-Prüfung �
 
 ```
 index.html          – das komplette Spiel (HTML + CSS + JS in einer Datei)
+modern-mario/       – eingebettetes „Infinite Mario“ (HTML5-Port, Unlicense) für den Modern-Modus, siehe modern-mario/NOTICE.md
 sw.js               – Service Worker (Offline-Cache, nur auf GitHub Pages aktiv)
 manifest.webmanifest – PWA-Manifest (Installierbarkeit, Startbildschirm)
 icon.svg            – Vektor-Icon (Favicon-Vorlage)
