@@ -26,8 +26,11 @@ Herkunftsverweis weitergeführt.
     zurück in die Oberflächenwelt an derselben Stelle (Level, Hintergrund,
     Sprites, Kamera und Spielerzustand werden komplett gerettet/wiederhergestellt).
   - **SMB1-Kamera-Lock**: Der Bildschirm scrollt nie nach links zurück.
-  - **Tasten-Aliase** (`Enjine/keyboardInput.js`): Pfeil-oben gilt wie **S**
-    (Springen), Leertaste wie **A** (Rennen/Schießen).
+  - **Tasten-Aliase** (`Enjine/keyboardInput.js`): Pfeil-oben und **Enter**
+    gelten wie **S** (Springen; Enter startet außerdem Titel-/Weltkarten-
+    Screens), Leertaste wie **A** (Rennen/Schießen). Eingabe über moderne
+    `code`/`key`-Felder mit `keyCode`-Fallback, Stuck-Key-Schutz bei
+    Fokusverlust sowie Key-Weiterleitung von der Elternseite (iPad/Bluetooth).
 - Unveränderte Spiellogik, Grafiken und Sounds aus dem Upstream-Repo.
 
 Eingebettet wird das Spiel per `<iframe>` aus dem „Modern Mario“-Bereich

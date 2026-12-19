@@ -2,11 +2,12 @@
 <html lang="de">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<title>Moderner Mario – TaubesNüsschen</title>
 		<style>
 			html,body{margin:0;padding:0;background:#000}
-			canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+			canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+			canvas:focus{outline:none}
 			/* TaubesNüsschen: Touch-Steuerung (nur auf Touch-Geräten sichtbar) */
 			.touch-controls{display:none}
 			@media(pointer:coarse){
@@ -21,7 +22,7 @@
 		</style>
 	</head>
 	<body>
-		<canvas id="canvas" width="640" height="480">
+		<canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Spielfeld – antippen zum Fokussieren, dann mit Pfeiltasten, S oder Enter spielen">
 			<p>Your browser does not support the canvas element.</p>
 		</canvas>
 		<!-- TaubesNüsschen: Touch-Buttons setzen denselben Key-State wie die Tastatur -->
@@ -37,15 +38,38 @@
 			</div>
 		</div>
 		<script>
+			function taubeSetKey(code, down) {
+				if (window.Enjine && Enjine.KeyboardInput) {
+					if (Enjine.KeyboardInput.SetKey) Enjine.KeyboardInput.SetKey(code, down);
+					else Enjine.KeyboardInput.Pressed[code] = down;
+				}
+			}
 			document.querySelectorAll('.touch-controls button').forEach(function(btn) {
 				var code = +btn.getAttribute('data-key');
-				function setOn(e) { e.preventDefault(); Enjine.KeyboardInput.Pressed[code] = true; }
-				function setOff(e) { e.preventDefault(); Enjine.KeyboardInput.Pressed[code] = false; }
+				function setOn(e) { e.preventDefault(); taubeSetKey(code, true); }
+				function setOff(e) { e.preventDefault(); taubeSetKey(code, false); }
 				btn.addEventListener('pointerdown', setOn);
 				btn.addEventListener('pointerup', setOff);
 				btn.addEventListener('pointercancel', setOff);
 				btn.addEventListener('pointerleave', setOff);
 				btn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+			});
+			// Tap/click on the canvas moves keyboard focus into the game (iPad/Bluetooth keyboard).
+			var taubeCanvas = document.getElementById('canvas');
+			if (taubeCanvas) {
+				taubeCanvas.addEventListener('pointerdown', function() {
+					try { taubeCanvas.focus({ preventScroll: true }); } catch (e) { try { taubeCanvas.focus(); } catch (e2) {} }
+				});
+			}
+			// Fallback for forwarded keys from the parent page (also handled in
+			// Enjine.KeyboardInput.Initialize; kept here so it works even if a
+			// message arrives before the engine scripts have run).
+			window.addEventListener('message', function(event) {
+				if (event.source !== window.parent) return;
+				var d = event.data;
+				if (!d || typeof d !== 'object') return;
+				if (d.type === 'taubes-modern-key') taubeSetKey(+d.code, !!d.down);
+				else if (d.type === 'taubes-modern-clear' && window.Enjine && Enjine.KeyboardInput.ClearAll) Enjine.KeyboardInput.ClearAll();
 			});
 		</script>
 

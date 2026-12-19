@@ -31,7 +31,7 @@ Mario.TitleState.prototype.Enter = function() {
     this.logo.X = 0, this.logo.Y = 0;
 
     this.font = Mario.SpriteCuts.CreateRedFont();
-    this.font.Strings[0] = { String: "Press UP or S to Start", X: 72, Y: 120 };
+    this.font.Strings[0] = { String: "Press UP, S or ENTER to Start", X: 56, Y: 120 };
 
     this.logoY = 20;
 

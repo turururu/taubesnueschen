@@ -1,6 +1,6 @@
 /* TaubesNüsschen Service Worker – Offline-Modus für GitHub Pages.
    Cache-Version bei Änderungen an index.html/Assets erhöhen. */
-const CACHE = 'taubesnueschen-v8';
+const CACHE = 'taubesnueschen-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

@@ -253,6 +253,16 @@ assert(app.innerHTML.indexOf('id="mario-canvas"')>0,'Klassik zeigt wieder die ei
   assert(code.indexOf('Mario.LevelState.prototype.PipeBelow') > 0, 'Modern: PipeBelow vorhanden');
   assert(code.indexOf('LockedCameraX') > 0, 'Modern: SMB1-Kamera-Lock vorhanden');
   assert(code.indexOf('bonus.SetBlock(22, 10, 18)') > 0, 'Modern: Bonus-?-Block ist Tile 18 (nicht Kanonen-Tile 14)');
+  let kb = '';
+  try { kb = require('fs').readFileSync(process.cwd() + '/modern-mario/Enjine/keyboardInput.js', 'utf8'); } catch(e) {}
+  assert(kb.indexOf('Enter: 13') > 0, 'Modern: Enter-Taste (13) definiert');
+  assert(kb.indexOf('13: 83') > 0, 'Modern: Enter gilt wie S (Alias 13->83)');
+  assert(kb.indexOf('CodeForEvent') > 0 && kb.indexOf('SetKey') > 0, 'Modern: code/key-basierte Eingabe mit SetKey');
+  assert(kb.indexOf('ClearAll') > 0 && kb.indexOf('visibilitychange') > 0, 'Modern: Stuck-Key-Schutz (Blur/Visibility)');
+  let idx = '';
+  try { idx = require('fs').readFileSync(process.cwd() + '/index.html', 'utf8'); } catch(e) {}
+  assert(idx.indexOf('id="modern-frame"') > 0, 'Modern: iframe hat id zum Fokussieren/Weiterleiten');
+  assert(idx.indexOf('marioModernSet') > 0 && idx.indexOf('taubes-modern-key') > 0, 'Modern: Parent leitet Tasten ins iframe weiter');
 }
 
 console.log(fails===0?'MARIO TESTS PASSED':'FAILURES: '+fails);

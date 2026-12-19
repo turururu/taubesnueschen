@@ -136,7 +136,7 @@ h2{margin:.2em 0 .4em}
 .mario-pad{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}
 .mario-modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .mario-modes .btn{margin:0}
-.modern-frame{width:100%;aspect-ratio:4/3;display:block;border:3px solid #263238;border-radius:12px;background:#000}
+.modern-frame{width:100%;aspect-ratio:4/3;display:block;border:3px solid #263238;border-radius:12px;background:#000;overscroll-behavior:contain}
 .tet-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start;margin-top:6px}
 #tet-canvas{width:min(220px,58vw);height:auto;display:block;border:3px solid #263238;border-radius:10px;background:#10242e}
 .tet-side{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -1688,13 +1688,26 @@ function renderMario(){
       '</div>'+
       '<h2>✨ Moderner Mario</h2>'+
       '<p>Original-Gefühl wie auf dem NES: Pilze wachsen heraus, Feuerblumen, Panzer treten, Ranken in den Himmel, dazu Untergrund- und Burg-Level über die Weltkarte – endlos generiert. Röhren kannst du mit <b>↓</b> betreten – darunter wartet ein Bonusraum!</p>'+
-      '<p><b>Steuerung:</b> Pfeiltasten laufen/ducken · <b>↑/S</b> springen (halten = höher) · <b>A/Leertaste</b> rennen/schießen · <b>↓</b> ducken/Röhre</p>'+
-      '<iframe class="modern-frame" src="modern-mario/index.html" title="Moderner Mario spielen" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>'+
+      '<p><b>Steuerung:</b> Pfeiltasten laufen/ducken · <b>↑/S/Enter</b> springen &amp; starten (halten = höher) · <b>A/Leertaste</b> rennen/schießen · <b>↓</b> ducken/Röhre</p>'+
+      '<iframe id="modern-frame" class="modern-frame" src="modern-mario/index.html" title="Moderner Mario spielen" tabindex="0" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>'+
       '<div class="navrow"><button class="btn alt" id="back">🎒 Menü</button></div>'+
     '</div>';
     $id('mm-classic').onclick=()=>marioSetMode('classic');
     $id('mm-modern').onclick=()=>marioSetMode('modern');
     $id('back').onclick=()=>{S={screen:'menu'};render()};
+    // Keyboard focus into the game (important on iPad Safari + Bluetooth keyboard):
+    // focus on load and again on tap/click. Guarded for the Node test stubs.
+    const mf=$id('modern-frame');
+    const focusModern=()=>{
+      try{mf.focus()}catch(e){}
+      try{if(mf.contentWindow)mf.contentWindow.focus()}catch(e){}
+    };
+    if(mf&&mf.addEventListener){
+      mf.addEventListener('load',focusModern);
+      mf.addEventListener('pointerdown',focusModern);
+      mf.addEventListener('click',focusModern);
+    }
+    setTimeout(focusModern,60);
     return;
   }
   app.innerHTML=
@@ -1741,8 +1754,53 @@ function renderMario(){
   marioStartLoop();
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  // Modern Mario keyboard forwarding: the game runs in an iframe whose key
+  // listener only fires while the iframe has focus – unreliable on iPad Safari
+  // with a Bluetooth keyboard. So while Modern mode is active, the parent
+  // forwards every relevant key straight into the game's Enjine key state
+  // (same-origin; postMessage fallback for file:// play). Enter maps to S,
+  // exactly like ↑, so Enter starts the game on title/world-map screens.
+  function marioModernCode(e){
+    const codeMap={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Space:32,Enter:13,NumpadEnter:13};
+    if(e.code&&codeMap[e.code]!=null)return codeMap[e.code];
+    if(e.code&&/^Key[A-Z]$/.test(e.code))return e.code.charCodeAt(3);
+    if(e.code&&/^Digit[0-9]$/.test(e.code))return e.code.charCodeAt(5);
+    const keyMap={ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,' ':32,Enter:13};
+    if(typeof e.key==='string'&&e.key){
+      if(keyMap[e.key]!=null)return keyMap[e.key];
+      if(e.key.length===1)return e.key.toUpperCase().charCodeAt(0);
+    }
+    return e.keyCode||e.which||null;
+  }
+  function marioModernSet(code,down){
+    if(code==null||isNaN(+code))return;
+    const fr=$id('modern-frame');if(!fr)return;
+    try{
+      const ki=fr.contentWindow&&fr.contentWindow.Enjine&&fr.contentWindow.Enjine.KeyboardInput;
+      if(ki&&typeof ki.SetKey==='function'){ki.SetKey(+code,down);return}
+    }catch(err){/* cross-origin/file: fall through to postMessage */}
+    try{fr.contentWindow.postMessage({type:'taubes-modern-key',code:+code,down:!!down},'*')}catch(err){}
+  }
+  function marioModernClear(){
+    const fr=$id('modern-frame');if(!fr)return;
+    try{
+      const ki=fr.contentWindow&&fr.contentWindow.Enjine&&fr.contentWindow.Enjine.KeyboardInput;
+      if(ki&&typeof ki.ClearAll==='function'){ki.ClearAll();return}
+    }catch(err){}
+    try{fr.contentWindow.postMessage({type:'taubes-modern-clear'},'*')}catch(err){}
+  }
+  const marioModernActive=()=>typeof S!=='undefined'&&S.screen==='mario'&&S.mode==='modern';
   document.addEventListener('keydown',e=>{
-    if(typeof S==='undefined'||S.screen!=='mario'||S.mode==='modern')return;
+    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(S.mode==='modern'){
+      const t=e.target;
+      if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+      const code=marioModernCode(e);
+      if(code==null)return;
+      if(code>=37&&code<=40||code===32||code===13)e.preventDefault();
+      marioModernSet(code,true);
+      return;
+    }
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){S.ml=1;e.preventDefault()}
     else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){S.mr=1;e.preventDefault()}
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W'){S.jumpWant=true;S.jumpHold=true;e.preventDefault()}
@@ -1752,11 +1810,15 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(e.key==='p'||e.key==='P'){e.preventDefault();marioGo(S.li-1)}
   });
   document.addEventListener('keyup',e=>{
-    if(typeof S==='undefined'||S.screen!=='mario'||S.mode==='modern')return;
+    if(typeof S==='undefined'||S.screen!=='mario')return;
+    if(S.mode==='modern'){marioModernSet(marioModernCode(e),false);return}
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')S.ml=0;
     else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')S.mr=0;
     else if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')S.jumpHold=false;
   });
+  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+    window.addEventListener('blur',()=>{if(marioModernActive())marioModernClear()});
+  }
 }
 
 /* ---------- Tetris & Schlange (eigene Rekorde, keine Sterne) ---------- */
